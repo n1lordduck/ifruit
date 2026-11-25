@@ -1,5 +1,5 @@
 local definitions = {
-    { "ifruit_key", tostring(KEY_B), "Key that opens the phone (key code)" },
+    { "ifruit_key", tostring(KEY_N), "Key that opens the phone (key code)" },
     { "ifruit_wallpaper", "1", "Wallpaper (1 to 3 built in, 4 gallery photo)" },
     { "ifruit_wallpaperphoto", "", "Gallery photo used as the wallpaper" },
     { "ifruit_brightness", "0.7", "Screen brightness (0.3 to 1)" },
@@ -30,16 +30,28 @@ for _, definition in ipairs(definitions) do
     CreateClientConVar(definition[1], definition[2], true, false, definition[3])
 end
 
-local PREFS_VERSION = 1
-local OLD_BRIGHTNESS_DEFAULT = 1
+local PREFS_VERSION = 2
+
+local function resetWhenStillOldDefault(name, oldDefault)
+    local convar = GetConVar(name)
+
+    if math.abs(convar:GetFloat() - oldDefault) < 0.001 then
+        RunConsoleCommand(name, convar:GetDefault())
+    end
+end
+
+local MIGRATIONS = {
+    [1] = function() resetWhenStillOldDefault("ifruit_brightness", 1) end,
+    [2] = function() resetWhenStillOldDefault("ifruit_key", KEY_B) end,
+}
 
 local function migratePreferences()
-    if GetConVar("ifruit_prefsversion"):GetInt() >= PREFS_VERSION then return end
+    local current = GetConVar("ifruit_prefsversion"):GetInt()
 
-    local brightness = GetConVar("ifruit_brightness")
+    if current >= PREFS_VERSION then return end
 
-    if math.abs(brightness:GetFloat() - OLD_BRIGHTNESS_DEFAULT) < 0.001 then
-        RunConsoleCommand("ifruit_brightness", brightness:GetDefault())
+    for version = current + 1, PREFS_VERSION do
+        MIGRATIONS[version]()
     end
 
     RunConsoleCommand("ifruit_prefsversion", tostring(PREFS_VERSION))

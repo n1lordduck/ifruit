@@ -41,7 +41,7 @@ From the Steam Workshop, subscribe to the addon. From source, copy the `addon` f
 cp -r addon "<garrysmod>/addons/ifruit"
 ```
 
-Restart the game or server. Press **B** (rebindable in the Q menu) to take the phone out. Arrow keys move, **ENTER** selects, **BACKSPACE** goes back.
+Restart the game or server. Press **N** (rebindable in the Q menu) to take the phone out. Arrow keys move, **ENTER** selects, **BACKSPACE** goes back.
 
 On a dedicated server with FastDL, also copy `addon/models` and `addon/materials` to the file server.
 
