@@ -19,6 +19,8 @@ addon/
 docs/                                API, architecture, operator guide, examples
 examples/ifruit_example/             a working addon that uses the API
 tests/                               headless Lua tests with GMod stubs
+lua/tests/ifruit/                    GLuaTest groups that run in a real server
+.github/workflows/                   CI: headless tests, docs check, GLuaTest, release
 assets/                              banner, icon and screenshots
 ```
 
@@ -80,7 +82,10 @@ While the phone is open the server removes attack, use and reload, clears impuls
 
 ## Tests
 
-`tests/*_test.lua` run with plain Lua against `tests/gmod_stubs.lua`:
+Two layers, both run by GitHub Actions (`.github/workflows`):
+
+- `lua/tests/ifruit/` are [GLuaTest](https://github.com/CFC-Servers/GLuaTest) groups that run in a real Garry's Mod server (public and x86-64 on every push, prerelease and dev weekly). They check that every file compiles, the net strings exist, languages stay in sync and the server API behaves. The workflow copies `addon/` into the test server's `addons/` folder.
+- `tests/*_test.lua` run with plain Lua against `tests/gmod_stubs.lua`, so they are fast and cover client logic that a dedicated server cannot reach:
 
 ```bash
 for t in tests/*_test.lua; do lua "$t" addon; done

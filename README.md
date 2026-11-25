@@ -66,7 +66,7 @@ hook.Add("DuckIFruitReady", "MyAddon_Phone", function(phone)
 end)
 ```
 
-More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Run the tests with plain Lua:
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Two test layers run on every push: fast headless tests with plain Lua, and [GLuaTest](https://github.com/CFC-Servers/GLuaTest) inside a real Garry's Mod server.
 
 ```bash
 for t in tests/*_test.lua; do lua "$t" addon; done

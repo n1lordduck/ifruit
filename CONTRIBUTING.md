@@ -14,14 +14,15 @@ Using AI tools to write code is fine. The engineer who opens the pull request is
    for t in tests/*_test.lua; do lua "$t" addon; done
    ```
 
-2. Test the change in game when it touches client code (drawing, input, the hand, the camera). The headless tests use stubs, so they cannot prove that client code works in the real engine. Say in the pull request what you tested and what you could not.
-3. If you changed or added a setting, regenerate the operator guide:
+2. The pull request also runs [GLuaTest](https://github.com/CFC-Servers/GLuaTest) in a real Garry's Mod server (the framework behind CFC's `gmod_tests`). Those tests live in `lua/tests/ifruit/` and cover loading, languages and the server API. Add a case there when you add server behavior.
+3. Test the change in game when it touches client code (drawing, input, the hand, the camera). The headless tests use stubs, so they cannot prove that client code works in the real engine. Say in the pull request what you tested and what you could not.
+4. If you changed or added a setting, regenerate the operator guide:
 
    ```bash
    lua tests/gen_operator_docs.lua addon > docs/OPERATORS.md
    ```
 
-4. If you changed the API, update `docs/API.md` and the example in `examples/ifruit_example`.
+5. If you changed the API, update `docs/API.md` and the example in `examples/ifruit_example`.
 
 ## Style
 
