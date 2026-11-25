@@ -1,0 +1,89 @@
+# Architecture
+
+## Layout
+
+```
+addon/
+  addon.json
+  lua/
+    autorun/duck_ifruit_init.lua     loader with a file manifest
+    duck_ifruit/
+      shared/                        framework, config, settings, languages, media limits, net strings
+      server/                        state, feed, media, chat relay, videos, payments, moderation
+      client/                        drawing, registry, state, input, render, camera, home, networking
+        hold/                        the phone in the player's hand: frame, arm IK, model, camera, occlusion
+        apps/                        one file per app
+        integrations/                optional adapters (gWeather, DarkRP)
+      utilities/                     operator tools: audit, inventory, admin actions, panel
+  materials/ models/                 compiled phone model and materials
+docs/                                API, architecture, operator guide, examples
+examples/ifruit_example/             a working addon that uses the API
+tests/                               headless Lua tests with GMod stubs
+assets/                              banner, icon and screenshots
+```
+
+## Loader
+
+`duck_ifruit_init.lua` loads the framework, then walks the manifest in the written order. On the server it includes the `server` files and sends the `client` files with `AddCSLuaFile`; on the client it includes the `client` files. Every `include` is wrapped in `pcall`, so a broken file is logged and the rest keeps loading. With `ifruit_debug 1` each loaded file is printed. Order matters: a file can only use what earlier files defined.
+
+## Apps and safety
+
+- `client/cl_registry.lua` holds the app registry (`RegisterApp`, `UnregisterApp`) and fires `DuckIFruitReady` on `InitPostEntity`.
+- Every call into an app (`Draw`, `Key`, `Open`, `Close`, `Back`, `HudDraw`, `Hidden`, `Badge`) goes through `Phone.CallApp`, which uses `pcall`. An error is logged once, and a failing `Draw` shows a failure screen with a way back.
+- The screen is drawn into a render target inside `pcall`, and the render target is always popped, even on error.
+- The phone closes on its own when the player dies, enters a vehicle or becomes a spectator.
+
+## Rendering
+
+The UI is 400x800 logical pixels, drawn into a 512x1024 render target in `PreRender`. The world gets no blur. Color grading and the vignette are turned off while the Camera app is open so the photo is not altered; the photo is captured from the screen and cropped to 3:4.
+
+## The phone in hand
+
+- `hold/cl_frame.lua` computes the phone position and orientation relative to the player.
+- `hold/cl_arm.lua` solves the right arm with IK in world space inside `BuildBonePositions`. The callback re-registers itself when the model changes, on respawn, or when it stops running for more than 90 frames. Weapons hidden while the phone is out are restored on release, death and disconnect.
+- `hold/cl_phonemodel.lua` draws the `.mdl` with the screen material swapped for a render target. Without the file it falls back to a generated mesh.
+- `hold/cl_occlusion.lua` approximates the body with spheres on the bones; `hold/cl_camera.lua` tests angle and height candidates and keeps the first one where no part of the screen is behind the body.
+- Large hands: `cl_arm.lua` measures the middle finger the first time and scales the phone and grip (`Hold.HandRatio`, `Hold.PhoneScale`). Players with a model that has no standard arm bones get the flat 2D phone.
+
+## 2D phone
+
+`client/cl_flat.lua` draws a corner phone with no arm, no third-person camera and no weapon put away. `Phone.ResolveFlatMode` decides: the player's `ifruit_flat`, the server forcing 2D, or an unsupported model. `ifruit_ignoreforce` lets the player's own choice win.
+
+## Media, feed and reels
+
+- `shared/sh_media.lua`: limits, sizes, JPEG dimension reading, 40 KB chunking.
+- `server/sv_media.lua`: receives uploads in chunks (one session per player, with expiry), validates size, format and dimensions, and serves downloads through a queue that sends one chunk per player every 0.12 s.
+- `server/sv_feed.lua`: post index, pages, likes, comments and the limit and age rules. Saves are debounced by 2 seconds and flushed on shutdown.
+- `client/cl_media.lua`: disk cache and a priority queue; `cl_preload.lua` warms the cache in the background; `cl_thumbs.lua` makes thumbnails; `cl_reelrecorder.lua` records reel frames into a single JPEG sheet.
+- Chats are never stored on the server. It only relays between online players; each client keeps its own history in `data/duck_ifruit/chats`.
+
+## Settings, moderation and audit
+
+- `shared/sh_settings.lua` is the settings registry (type, range, default, long explanation). Other addons can register their own.
+- `server/sv_settings.lua` creates one protected, non-replicated ConVar per setting, reads are always clamped, and changes go through `Phone.SetSetting`.
+- `server/sv_moderation.lua` keeps blocked players and words. `Phone.Audit` fires `DuckIFruitAudit`, which the utilities package writes to disk.
+- The utilities package (`utilities/`) is the operator tooling. Every request passes `Phone.IsOperator` (superadmin or console) on the server. See [OPERATORS.md](OPERATORS.md).
+
+## Languages
+
+`shared/sh_lang.lua` keeps `Phone.Lang` and defines `Phone.L` (client) and `Phone.LP` (server). The tables live in `shared/lang/<code>.lua`; `tests/lang_test.lua` checks that every language has the same keys and format specifiers, and that every key used in code exists. The client picks the language with `ifruit_lang` (`auto` follows `gmod_language`) and publishes it in the userinfo ConVar `ifruit_langcode`, so the server can translate each message for whoever receives it. Messages without a player use `ifruit_serverlang`.
+
+## Payments, weather and DarkRP
+
+- `server/sv_payments.lua` is the generic payment API (providers, balance, `Phone.Transfer`). A transfer debits the payer, credits the receiver and refunds the payer if delivery fails.
+- Weather providers live in `client/apps/cl_misc.lua`; `integrations/cl_gweather.lua` is the gWeather adapter.
+- The DarkRP integration registers a provider over `getDarkRPVar("money")`, blocks the phone while arrested, feeds the BuckMe balance and shows jobs in Contacts through `DuckIFruitContactInfo`. It does nothing unless DarkRP exists (checked at use time, since DarkRP loads after addons).
+
+## Input and network
+
+While the phone is open the server removes attack, use and reload, clears impulses and blocks weapon switching, flashlight, spray and pickups. The client blocks the same binds, plus noclip and the context menu, and stops the arrow keys from moving or turning the player. `net` messages are `IFruit_*`, registered in `sh_netstrings.lua`; blobs are compressed JSON with a 16-bit header, photos are JPEG 432x576 up to 60000 bytes and fetched on demand.
+
+## Tests
+
+`tests/*_test.lua` run with plain Lua against `tests/gmod_stubs.lua`:
+
+```bash
+for t in tests/*_test.lua; do lua "$t" addon; done
+```
+
+`tests/gen_operator_docs.lua` regenerates `docs/OPERATORS.md` from the registered settings.

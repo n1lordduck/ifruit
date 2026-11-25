@@ -1,0 +1,631 @@
+local Phone = DuckIFruit
+local Hold = Phone.Hold
+
+local ARM_SPEED = 2.4
+local WATCHDOG_FRAMES = 90
+local REFRESH_COOLDOWN = 1
+local LEFT_ARM_REACH = 0.96
+
+local GRIP_EDGE_PX = 20
+local GRIP_OUT_PX = 70
+local GRIP_BEHIND_PX = 60
+local GRIP_DROP_PX = 40
+
+local FINGER_CURL = { 8, 50, 40 }
+local THUMB_CURL = { 10, 25, 20 }
+local SWAY_DEGREES = 3
+local SWAY_SPEED = 1.4
+
+local FINGER_NAMES = {
+    { "Finger1", "Finger11", "Finger12" },
+    { "Finger2", "Finger21", "Finger22" },
+    { "Finger3", "Finger31", "Finger32" },
+    { "Finger4", "Finger41", "Finger42" },
+}
+
+local THUMB_NAMES = { "Finger0", "Finger01", "Finger02" }
+
+local rodrigues = Hold.Rodrigues
+local armCache = {}
+
+---@type table<Entity, Player>
+local hiddenWeapons = setmetatable({}, { __mode = "k" })
+
+local SIDE_PREFIX = { right = "ValveBiped.Bip01_R_", left = "ValveBiped.Bip01_L_" }
+
+local function arcBetween(from, to)
+    from, to = from:GetNormalized(), to:GetNormalized()
+
+    local axis = from:Cross(to)
+    local length = axis:Length()
+
+    if length < 0.00001 then
+        return { axis = Vector(0, 0, 1), deg = 0 }
+    end
+
+    local degrees = math.deg(math.acos(math.Clamp(from:Dot(to), -1, 1)))
+
+    return { axis = axis / length, deg = degrees }
+end
+
+local function applyRigid(matrix, transform)
+    local angles = matrix:GetAngles()
+    local forward, up = angles:Forward(), angles:Up()
+    local offset = matrix:GetTranslation() - transform.p0
+
+    for _, rotation in ipairs(transform.rots) do
+        offset = rodrigues(offset, rotation.axis, rotation.deg)
+        forward = rodrigues(forward, rotation.axis, rotation.deg)
+        up = rodrigues(up, rotation.axis, rotation.deg)
+    end
+
+    local result = Matrix()
+
+    result:SetTranslation(transform.p1 + offset)
+    result:SetAngles(forward:AngleEx(up))
+
+    return result
+end
+
+local function ownerOf(ply, bone, ids)
+    local current = bone
+
+    while current and current >= 0 do
+        if current == ids.hand then return "hand" end
+        if current == ids.fore then return "fore" end
+        if current == ids.upper then return "upper" end
+
+        current = ply:GetBoneParent(current)
+    end
+end
+
+local function lookupChain(ply, prefix, names)
+    local chain = {}
+
+    for _, name in ipairs(names) do
+        local bone = ply:LookupBone(prefix .. name)
+
+        if bone then
+            chain[#chain + 1] = bone
+        end
+    end
+
+    return chain
+end
+
+local function collectSubtree(ply, ids, root)
+    local members = {}
+
+    for bone in pairs(ids.owner) do
+        local current = bone
+
+        while current and current >= 0 do
+            if current == root then
+                members[bone] = true
+                break
+            end
+
+            current = ply:GetBoneParent(current)
+        end
+    end
+
+    return members
+end
+
+local function lookupFingers(ply, ids, prefix)
+    ids.thumbChain = lookupChain(ply, prefix, THUMB_NAMES)
+    ids.fingerChains = {}
+    ids.subtrees = {}
+
+    for _, names in ipairs(FINGER_NAMES) do
+        local chain = lookupChain(ply, prefix, names)
+
+        if #chain > 0 then
+            ids.fingerChains[#ids.fingerChains + 1] = chain
+        end
+    end
+
+    local function registerSubtrees(chain)
+        for _, bone in ipairs(chain) do
+            ids.subtrees[bone] = collectSubtree(ply, ids, bone)
+        end
+    end
+
+    registerSubtrees(ids.thumbChain)
+
+    for _, chain in ipairs(ids.fingerChains) do
+        registerSubtrees(chain)
+    end
+end
+
+local function lookupArm(ply, side)
+    local prefix = SIDE_PREFIX[side]
+
+    local ids = {
+        upper = ply:LookupBone(prefix .. "UpperArm"),
+        fore = ply:LookupBone(prefix .. "Forearm"),
+        hand = ply:LookupBone(prefix .. "Hand"),
+        finger = ply:LookupBone(prefix .. "Finger2"),
+        thumb = ply:LookupBone(prefix .. "Finger0"),
+        owner = {},
+    }
+
+    if not (ids.upper and ids.fore and ids.hand) then return false end
+
+    for bone = 0, ply:GetBoneCount() - 1 do
+        local key = ownerOf(ply, bone, ids)
+
+        if key then
+            ids.owner[bone] = key
+        end
+    end
+
+    lookupFingers(ply, ids, prefix)
+
+    return ids
+end
+
+local function findArm(ply, side)
+    local model = ply:GetModel()
+
+    armCache[model] = armCache[model] or {}
+
+    if armCache[model][side] == nil then
+        armCache[model][side] = lookupArm(ply, side)
+    end
+
+    return armCache[model][side]
+end
+
+local function solveElbow(shoulder, hand, upperLength, foreLength, pole)
+    local minReach = math.abs(upperLength - foreLength) + 0.05
+    local maxReach = upperLength + foreLength - 0.05
+    local distance = math.Clamp((hand - shoulder):Length(), minReach, maxReach)
+    local direction = (hand - shoulder):GetNormalized()
+
+    hand = shoulder + direction * distance
+
+    local along = (upperLength ^ 2 - foreLength ^ 2 + distance ^ 2) / (2 * distance)
+    local height = math.sqrt(math.max(upperLength ^ 2 - along ^ 2, 0))
+    local side = pole - direction * pole:Dot(direction)
+
+    if side:Length() < 0.001 then
+        side = Vector(0, 0, -1)
+    end
+
+    return shoulder + direction * along + side:GetNormalized() * height, hand
+end
+
+local function fingerDirection(ply, ids, handMatrix)
+    if ids.finger then
+        local fingerMatrix = ply:GetBoneMatrix(ids.finger)
+
+        if fingerMatrix then
+            return fingerMatrix:GetTranslation() - handMatrix:GetTranslation()
+        end
+    end
+
+    return handMatrix:GetAngles():Forward()
+end
+
+local function blendedPole(shoulder, elbow, hand, strength, goal)
+    local reach = (hand - shoulder):GetNormalized()
+    local current = (elbow - shoulder):GetNormalized()
+
+    return LerpVector(strength, current - reach * current:Dot(reach), goal)
+end
+
+local MIN_BONE_LENGTH, MAX_BONE_LENGTH = 1.5, 45
+local MAX_SHOULDER_DISTANCE = 120
+
+local function isFinite(value)
+    return value == value and math.abs(value) < 1e7
+end
+
+local function plausibleArm(ply, arm)
+    local scale = Hold.ModelScale(ply)
+    local lengths = { arm.upperLength, arm.foreLength }
+
+    for _, length in ipairs(lengths) do
+        if not isFinite(length) then return false end
+        if length < MIN_BONE_LENGTH * scale or length > MAX_BONE_LENGTH * scale then return false end
+    end
+
+    local fromFeet = (arm.shoulder - ply:GetPos()):Length()
+
+    return isFinite(fromFeet) and fromFeet <= MAX_SHOULDER_DISTANCE * scale
+end
+
+local function readArm(ply, ids)
+    local upperMatrix = ply:GetBoneMatrix(ids.upper)
+    local foreMatrix = ply:GetBoneMatrix(ids.fore)
+    local handMatrix = ply:GetBoneMatrix(ids.hand)
+
+    if not (upperMatrix and foreMatrix and handMatrix) then return nil end
+
+    local arm = {
+        handMatrix = handMatrix,
+        shoulder = upperMatrix:GetTranslation(),
+        elbow0 = foreMatrix:GetTranslation(),
+        hand0 = handMatrix:GetTranslation(),
+    }
+
+    arm.upperLength = (arm.elbow0 - arm.shoulder):Length()
+    arm.foreLength = (arm.hand0 - arm.elbow0):Length()
+
+    if not plausibleArm(ply, arm) then return nil end
+
+    return arm
+end
+
+local function solveArm(arm, wantedHand, poleGoal, strength)
+    local pole = blendedPole(arm.shoulder, arm.elbow0, arm.hand0, strength, poleGoal)
+    local target = LerpVector(strength, arm.hand0, wantedHand)
+
+    return solveElbow(arm.shoulder, target, arm.upperLength, arm.foreLength, pole)
+end
+
+local function computeMatrices(ply, ids, arm, elbow, hand, handRotations)
+    local transforms = {
+        upper = {
+            p0 = arm.shoulder,
+            p1 = arm.shoulder,
+            rots = { arcBetween(arm.elbow0 - arm.shoulder, elbow - arm.shoulder) },
+        },
+        fore = {
+            p0 = arm.elbow0,
+            p1 = elbow,
+            rots = { arcBetween(arm.hand0 - arm.elbow0, hand - elbow) },
+        },
+        hand = { p0 = arm.hand0, p1 = hand, rots = handRotations },
+    }
+
+    local matrices = {}
+
+    for bone, key in pairs(ids.owner) do
+        local matrix = ply:GetBoneMatrix(bone)
+
+        if matrix then
+            matrices[bone] = applyRigid(matrix, transforms[key])
+        end
+    end
+
+    return matrices
+end
+
+local function commitMatrices(ply, matrices)
+    for bone, matrix in pairs(matrices) do
+        ply:SetBoneMatrix(bone, matrix)
+    end
+end
+
+local function curlChain(ids, matrices, chain, angles, axis)
+    for index, bone in ipairs(chain) do
+        local pivotMatrix = matrices[bone]
+
+        if pivotMatrix and angles[index] then
+            local pivot = pivotMatrix:GetTranslation()
+            local transform = { p0 = pivot, p1 = pivot, rots = { { axis = axis, deg = angles[index] } } }
+
+            for member in pairs(ids.subtrees[bone] or { [bone] = true }) do
+                if matrices[member] then
+                    matrices[member] = applyRigid(matrices[member], transform)
+                end
+            end
+        end
+    end
+end
+
+local function curlAngles(base, multiplier, phase)
+    local angles = {}
+
+    for joint, degrees in ipairs(base) do
+        local sway = math.sin(CurTime() * SWAY_SPEED + phase + joint) * SWAY_DEGREES
+
+        angles[joint] = degrees * multiplier + sway * multiplier
+    end
+
+    return angles
+end
+
+local function applyCurl(ids, matrices, grip, strength)
+    local multiplier = GetConVar("ifruit_gripcurl"):GetFloat() * strength
+
+    for index, chain in ipairs(ids.fingerChains) do
+        curlChain(ids, matrices, chain, curlAngles(FINGER_CURL, multiplier, index), grip.fingerAxis)
+    end
+
+    curlChain(ids, matrices, ids.thumbChain, curlAngles(THUMB_CURL, multiplier, 0), grip.thumbAxis)
+end
+
+local function gripOffsets(scale)
+    local numbers = Hold.ConVarNumbers("ifruit_handgrip", 2)
+
+    return numbers[1] * scale, numbers[2] * scale
+end
+
+local BIG_HAND_PALM_DEPTH = 0.45
+
+local function flatGrip(frame, scale, ratio)
+    local grow = math.max(1, ratio or 1)
+    local gripUp, gripBack = gripOffsets(scale * grow)
+
+    if grow > Hold.BigHandRatio then
+        gripBack = gripBack + Hold.ReferenceHandLength * grow * scale * BIG_HAND_PALM_DEPTH
+    end
+
+    return {
+        direction = frame.u,
+        thumbSide = frame.r * -1,
+        wantedHand = frame.P - frame.u * gripUp - frame.n * gripBack,
+        restore = function(hand)
+            return hand + frame.u * gripUp + frame.n * gripBack
+        end,
+    }
+end
+
+local function wrapGrip(ply, frame, scale)
+    local size = GetConVar("ifruit_size"):GetFloat() * Hold.PhoneScale(ply)
+    local tilt = math.rad(GetConVar("ifruit_gripangle"):GetFloat())
+    local outside = (Phone.W / 2 + GRIP_EDGE_PX + GRIP_OUT_PX) * size
+    local behind = GRIP_BEHIND_PX * size
+    local drop = GRIP_DROP_PX * size
+
+    local direction = (frame.r * -math.cos(tilt) + frame.u * math.sin(tilt)):GetNormalized()
+    local thumbSide = frame.u * -1
+
+    return {
+        direction = direction,
+        thumbSide = thumbSide,
+        curl = true,
+        fingerAxis = direction:Cross(frame.n):GetNormalized(),
+        thumbAxis = thumbSide:Cross(frame.n):GetNormalized(),
+        wantedHand = frame.P + frame.r * outside - frame.n * behind - frame.u * drop,
+        restore = function(hand)
+            return hand - frame.r * outside + frame.n * behind + frame.u * drop
+        end,
+    }
+end
+
+local function chooseGrip(ply, frame, scale)
+    local ratio = Hold.HandRatio(ply)
+
+    if GetConVar("ifruit_gripstyle"):GetInt() == 0 or Hold.HasBigHands(ply) then
+        return flatGrip(frame, scale, ratio)
+    end
+
+    return wrapGrip(ply, frame, scale)
+end
+
+local function thumbRoll(ply, ids, arm, aim, direction, desiredSide)
+    local thumb = ids.thumb and ply:GetBoneMatrix(ids.thumb)
+
+    if not thumb then return 0 end
+
+    local offset = thumb:GetTranslation() - arm.hand0
+
+    offset = rodrigues(offset, aim.axis, aim.deg)
+
+    return Hold.RollToAlign(offset, desiredSide, direction)
+end
+
+local function measureMiddleFinger(ply, ids, arm)
+    local chain = ids.fingerChains[2] or ids.fingerChains[1]
+
+    if not chain or #chain < 2 then return nil end
+
+    local length, previous = 0, arm.hand0
+
+    for _, bone in ipairs(chain) do
+        local matrix = ply:GetBoneMatrix(bone)
+
+        if not matrix then return nil end
+
+        length = length + (matrix:GetTranslation() - previous):Length()
+        previous = matrix:GetTranslation()
+    end
+
+    return length
+end
+
+local function rememberHand(ply, ids, arm)
+    local model = ply:GetModel()
+
+    if Hold.HandRatios[model] then return end
+
+    Hold.RememberHand(model, measureMiddleFinger(ply, ids, arm), Hold.ModelScale(ply))
+end
+
+local function buildRightArm(ply, strength)
+    local ids = findArm(ply, "right")
+
+    if not ids then return end
+
+    local arm = readArm(ply, ids)
+
+    if not arm then return end
+
+    rememberHand(ply, ids, arm)
+
+    local scale = Hold.ModelScale(ply)
+    local frame = Hold.Frame(ply)
+    local grip = chooseGrip(ply, frame, scale)
+
+    local forward, right, up = Hold.YawFrame(ply)
+    local poleGoal = (right * 0.6 - up * 1.0 - forward * 0.2):GetNormalized()
+    local elbow, hand = solveArm(arm, grip.wantedHand, poleGoal, strength)
+
+    frame.P = grip.restore(hand)
+    ply.IFruitFrame = frame
+    ply.IFruitFrameStamp = FrameNumber()
+
+    local direction0 = fingerDirection(ply, ids, arm.handMatrix)
+    local direction = LerpVector(strength, direction0:GetNormalized(), grip.direction):GetNormalized()
+    local aim = arcBetween(direction0, direction)
+    local userRoll = GetConVar("ifruit_roll"):GetFloat()
+    local roll = (thumbRoll(ply, ids, arm, aim, direction, grip.thumbSide) + userRoll) * strength
+
+    local matrices = computeMatrices(ply, ids, arm, elbow, hand, {
+        aim,
+        { axis = direction, deg = roll },
+    })
+
+    if grip.curl then
+        applyCurl(ids, matrices, grip, strength)
+    end
+
+    commitMatrices(ply, matrices)
+end
+
+local function buildLeftArm(ply, strength)
+    local ids = findArm(ply, "left")
+
+    if not ids then return end
+
+    local arm = readArm(ply, ids)
+
+    if not arm then return end
+
+    local forward, right, up = Hold.YawFrame(ply)
+    local hanging = (up * -1 - right * 0.18 - forward * 0.05):GetNormalized()
+    local reach = (arm.upperLength + arm.foreLength) * LEFT_ARM_REACH
+    local wantedHand = arm.shoulder + hanging * reach
+    local poleGoal = (-right * 0.5 - forward * 0.6):GetNormalized()
+    local elbow, hand = solveArm(arm, wantedHand, poleGoal, strength)
+
+    commitMatrices(ply, computeMatrices(ply, ids, arm, elbow, hand, {
+        arcBetween(arm.hand0 - arm.elbow0, hand - elbow),
+    }))
+end
+
+local function buildArms(ply)
+    ply.IFruitLastBuild = FrameNumber()
+
+    local rawProgress = ply.IFruitArm or 0
+
+    if rawProgress <= 0.001 or not ply:Alive() then return end
+
+    local strength = 1 - (1 - rawProgress) ^ 3
+
+    buildRightArm(ply, strength)
+    buildLeftArm(ply, strength)
+end
+
+local function removeCallback(ply)
+    if not ply.IFruitCallback then return end
+
+    pcall(ply.RemoveCallback, ply, "BuildBonePositions", ply.IFruitCallback)
+
+    ply.IFruitCallback = nil
+end
+
+local function registerCallback(ply)
+    removeCallback(ply)
+
+    ply.IFruitCallback = ply:AddCallback("BuildBonePositions", buildArms)
+    ply.IFruitCallbackModel = ply:GetModel()
+    ply.IFruitLastBuild = FrameNumber()
+    ply.IFruitNextRefresh = CurTime() + REFRESH_COOLDOWN
+end
+
+local function callbackNeedsRefresh(ply)
+    if not ply.IFruitCallback then return true end
+    if ply.IFruitCallbackModel ~= ply:GetModel() then return true end
+
+    local justRespawned = ply:Alive() and ply.IFruitWasAlive == false
+
+    if justRespawned then return true end
+    if CurTime() < (ply.IFruitNextRefresh or 0) then return false end
+
+    local isHolding = (ply.IFruitArm or 0) > 0.01
+    local starved = FrameNumber() - (ply.IFruitLastBuild or 0) > WATCHDOG_FRAMES
+
+    return isHolding and starved
+end
+
+local function wantsPhone(ply)
+    if not ply:Alive() then return false end
+    if ply ~= LocalPlayer() then return ply:GetNWBool("IFruitOpen") end
+    if not Phone.IsOpen then return false end
+    if Phone.FlatActive then return false end
+
+    local app = Phone.Current
+
+    if app and app.ViewOverride then return app.Selfie == true end
+
+    return true
+end
+
+local function restoreWeapons()
+    for weapon in pairs(hiddenWeapons) do
+        if IsValid(weapon) then
+            weapon:SetNoDraw(false)
+        end
+
+        hiddenWeapons[weapon] = nil
+    end
+end
+
+local function hideActiveWeapon(ply)
+    local weapon = ply:GetActiveWeapon()
+
+    if not IsValid(weapon) then return end
+
+    weapon:SetNoDraw(true)
+    hiddenWeapons[weapon] = ply
+end
+
+local function syncWeapons(ply, isHolding)
+    if isHolding then
+        hideActiveWeapon(ply)
+
+        return
+    end
+
+    for weapon, owner in pairs(hiddenWeapons) do
+        if owner == ply then
+            if IsValid(weapon) then
+                weapon:SetNoDraw(false)
+            end
+
+            hiddenWeapons[weapon] = nil
+        end
+    end
+end
+
+local function updatePlayer(ply)
+    local goal = wantsPhone(ply) and 1 or 0
+
+    if not ply:Alive() then
+        ply.IFruitArm = 0
+    else
+        ply.IFruitArm = math.Approach(ply.IFruitArm or 0, goal, FrameTime() * ARM_SPEED)
+    end
+
+    if callbackNeedsRefresh(ply) then
+        registerCallback(ply)
+    end
+
+    ply.IFruitWasAlive = ply:Alive()
+
+    local localHolding = ply == LocalPlayer() and Phone.IsOpen and not Phone.FlatActive
+    local isHolding = ply:Alive() and (ply.IFruitArm > 0.01 or localHolding)
+
+    syncWeapons(ply, isHolding)
+end
+
+hook.Add("Think", "DuckIFruit.UpdateArms", function()
+    for _, ply in ipairs(player.GetAll()) do
+        updatePlayer(ply)
+    end
+end)
+
+hook.Add("ShutDown", "DuckIFruit.RestoreWeapons", restoreWeapons)
+
+---@param ply Player
+---@return boolean true when the playermodel has the standard right arm bones
+function Hold.HasArm(ply)
+    return findArm(ply, "right") ~= false
+end
+
+Hold.BuildArms = buildArms

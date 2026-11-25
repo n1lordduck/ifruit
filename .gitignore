@@ -1,0 +1,6 @@
+*.gma
+*.bak
+*.new
+*.luac
+__pycache__/
+.DS_Store

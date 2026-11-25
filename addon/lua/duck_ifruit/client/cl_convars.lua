@@ -1,0 +1,48 @@
+local definitions = {
+    { "ifruit_key", tostring(KEY_B), "Key that opens the phone (key code)" },
+    { "ifruit_wallpaper", "1", "Wallpaper (1 to 3 built in, 4 gallery photo)" },
+    { "ifruit_wallpaperphoto", "", "Gallery photo used as the wallpaper" },
+    { "ifruit_brightness", "0.7", "Screen brightness (0.3 to 1)" },
+    { "ifruit_prefsversion", "0", "Preferences version, used to migrate new defaults (do not edit)" },
+    { "ifruit_flat", "0", "Use the simple 2D phone instead of the 3D one (0 or 1)" },
+    { "ifruit_ignoreforce", "0", "Your 2D or 3D choice wins even if the server forces 2D (0 or 1)" },
+    { "ifruit_preload", "1", "Download Snapmatic reels and photos in the background after joining (0 or 1)" },
+    { "ifruit_preloaddelay", "3", "Seconds to wait after joining before downloading starts" },
+
+    { "ifruit_size", "0.0105", "Phone size (units per pixel)" },
+    { "ifruit_hold", "15 5 -4", "Phone position: forward side height" },
+    { "ifruit_selfie", "28 9 -2", "Phone position in selfie: forward side height" },
+    { "ifruit_present", "22 4 0", "Phone position when showing a QR: forward side height" },
+    { "ifruit_handgrip", "4 2", "Old grip (style 0): wrist to phone center, up back" },
+    { "ifruit_gripstyle", "1", "Grip: 1 fingers wrapped around the edge, 0 open hand behind" },
+    { "ifruit_gripangle", "15", "Finger upward angle in degrees (grip 1)" },
+    { "ifruit_gripcurl", "1", "How much the fingers curl (0 to 1.5)" },
+    { "ifruit_camdist", "22", "Camera distance to the phone" },
+    { "ifruit_camyaw", "30", "Preferred camera side in degrees (positive: player right)" },
+    { "ifruit_campitch", "12", "Preferred camera pitch in degrees" },
+    { "ifruit_orbitspeed", "0.35", "Camera orbit speed with the mouse (lower is calmer)" },
+    { "ifruit_roll", "0", "Hand roll in degrees" },
+    { "ifruit_tilt", "12", "Tilt of the top of the phone" },
+    { "ifruit_modelyaw", "0", "Extra phone model rotation in degrees" },
+}
+
+for _, definition in ipairs(definitions) do
+    CreateClientConVar(definition[1], definition[2], true, false, definition[3])
+end
+
+local PREFS_VERSION = 1
+local OLD_BRIGHTNESS_DEFAULT = 1
+
+local function migratePreferences()
+    if GetConVar("ifruit_prefsversion"):GetInt() >= PREFS_VERSION then return end
+
+    local brightness = GetConVar("ifruit_brightness")
+
+    if math.abs(brightness:GetFloat() - OLD_BRIGHTNESS_DEFAULT) < 0.001 then
+        RunConsoleCommand("ifruit_brightness", brightness:GetDefault())
+    end
+
+    RunConsoleCommand("ifruit_prefsversion", tostring(PREFS_VERSION))
+end
+
+timer.Simple(0, migratePreferences)

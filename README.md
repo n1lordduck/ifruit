@@ -1,0 +1,93 @@
+<p align="center">
+  <img src="assets/banner.png" alt="iFruit">
+</p>
+
+<p align="center">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square">
+  <img alt="Garry's Mod" src="https://img.shields.io/badge/Garry's%20Mod-addon-lightgrey?style=flat-square">
+  <img alt="Languages" src="https://img.shields.io/badge/languages-5-lightgrey?style=flat-square">
+  <img alt="API" src="https://img.shields.io/badge/API-v1-lightgrey?style=flat-square">
+</p>
+
+A phone for Garry's Mod, inspired by the phones of the GTA series. It is a real 3D model in the player's hand with an animated arm, a camera that orbits around it, and a set of apps that actually do something: a photo and reel feed, chat between online players, a camera, maps, paint and more. Developers can add their own apps, weather sources and payment providers.
+
+<p align="center">
+  <img src="assets/screenshots/01_snapmatic.png" width="49%">
+  <img src="assets/screenshots/05_camera.png" width="49%">
+</p>
+
+## Features
+
+| App | What it does |
+| --- | --- |
+| Snapmatic | Photo and reel feed with hearts, comments and Steam avatars. Loads in the background. |
+| WhatUp | Chat with players online, with photos from your gallery. History stays on each player's PC. |
+| Camera | Photos, selfies and reels, with zoom, filters and a grid. |
+| Photos | Every shot in one gallery. Post it, send it, delete it or use it as your wallpaper. |
+| Maps | A live top-down map around you, with your friends on it. |
+| Paint | Draw with the arrow keys and save to the gallery. |
+| Weather | Reads gWeather when it is installed. |
+| BuckMe | Shows the player's money (DarkRP out of the box, or any addon through a hook). |
+| Contacts | Online players, with their DarkRP job. |
+| Reminders, WAiNK, Settings | A to-do list, an entity scanner and the phone preferences. |
+
+The phone also has a flat 2D mode for models that cannot hold a 3D phone, tweakable grip and camera settings in the Q menu (Utilities, iFruit), and five languages (English, Portuguese, German, Russian, Spanish) that follow the game language.
+
+## Install
+
+From the Steam Workshop, subscribe to the addon. From source, copy the `addon` folder into your game:
+
+```bash
+cp -r addon "<garrysmod>/addons/ifruit"
+```
+
+Restart the game or server. Press **B** (rebindable in the Q menu) to take the phone out. Arrow keys move, **ENTER** selects, **BACKSPACE** goes back.
+
+On a dedicated server with FastDL, also copy `addon/models` and `addon/materials` to the file server.
+
+## For developers
+
+Add apps, weather providers, payment providers and operator settings from your own addon. Start with the [API reference](docs/API.md) and the [working example](examples/ifruit_example), which is tested with the rest of the suite.
+
+```lua
+hook.Add("DuckIFruitReady", "MyAddon_Phone", function(phone)
+    local taps = 0
+
+    phone.RegisterApp("my_app", {
+        Name = "My App",
+        Order = 30,
+        Draw = function(w, h)
+            phone.Draw.Text("Taps: " .. taps, "IFruit_44B", w / 2, h / 2, color_white, TEXT_ALIGN_CENTER)
+        end,
+        Key = function(name)
+            if name == "enter" then taps = taps + 1 end
+        end,
+    })
+end)
+```
+
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Run the tests with plain Lua:
+
+```bash
+for t in tests/*_test.lua; do lua "$t" addon; done
+```
+
+## For server operators
+
+The addon stores only what it needs, lists it, and lets you limit or delete it. Everything lives in `garrysmod/data/duck_ifruit`. Chats and photos taken but not posted never reach the server. Settings are protected server ConVars, changed from the operator panel (`ifruit_adminpanel`) or the `ifruit_admin` command, and every change is audited. Read the [operator guide](docs/OPERATORS.md) for data retention, every setting, backups, network usage and privacy requests.
+
+## Compatibility
+
+DarkRP and gWeather are detected at runtime and are optional. Other economy or weather addons plug in through the provider API.
+
+## Contributing
+
+Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Credits
+
+Inspired by the phones of the Grand Theft Auto series by Rockstar Games. This project is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. The promotional art uses the Pricedown typeface and the Lato typeface.
+
+## License
+
+[MIT](LICENSE)

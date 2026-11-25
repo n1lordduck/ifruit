@@ -1,0 +1,38 @@
+local Phone = DuckIFruit
+
+Phone.NetStrings = {
+    "IFruit_State",
+    "IFruit_Notify",
+    "IFruit_Close",
+
+    "IFruit_ReqFeed",
+    "IFruit_Feed",
+    "IFruit_PostUpdate",
+    "IFruit_PostRemoved",
+    "IFruit_Like",
+    "IFruit_Comment",
+
+    "IFruit_UpBegin",
+    "IFruit_UpAck",
+    "IFruit_UpChunk",
+    "IFruit_UpDone",
+    "IFruit_MediaReq",
+    "IFruit_MediaData",
+
+    "IFruit_ReqVideos",
+    "IFruit_Videos",
+
+    "IFruit_Msg",
+    "IFruit_Chat",
+    "IFruit_MsgImage",
+    "IFruit_ChatImage",
+    "IFruit_ChatAck",
+}
+
+Phone.APIVersion = 1
+
+if SERVER then
+    for _, name in ipairs(Phone.NetStrings) do
+        util.AddNetworkString(name)
+    end
+end

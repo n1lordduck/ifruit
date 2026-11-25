@@ -1,0 +1,11 @@
+{
+    "title": "iFruit - GTA VI style phone",
+    "type": "tool",
+    "tags": ["fun", "roleplay"],
+    "ignore": [
+        "*.psd",
+        "*.blend",
+        "*.md",
+        ".git*"
+    ]
+}

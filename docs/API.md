@@ -1,0 +1,138 @@
+# Developer API
+
+API version: `DuckIFruit.APIVersion` (currently 1). The table `DuckIFruit` exists on both realms once the addon has loaded.
+
+Logging: `DuckIFruit:Print(msg)`, `:Warn(msg)`, `:Error(msg)` and `:Debug(msg)` (only with `ifruit_debug 1`) write a colored, prefixed line to the console. `DuckIFruit.PlayerKey(ply)` returns a stable digits-only key (SteamID64, or a fallback for bots) and `DuckIFruit.FindPlayer(key)` is its inverse.
+
+Apps are called through `pcall`: an error is logged once and a failing `Draw` shows a failure screen instead of breaking the phone.
+
+Other addons must not touch `DuckIFruit` at their own load time, because autorun order is not guaranteed. Use the ready hook or `OnReady`:
+
+```lua
+hook.Add("DuckIFruitReady", "MyAddon_Phone", function(phone)
+    phone.RegisterApp("my_app", { ... })
+end)
+```
+
+## Registering an app (client)
+
+`DuckIFruit.RegisterApp(id, def)` returns true on success. `DuckIFruit.UnregisterApp(id)` removes it.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `Name` | string | Label shown under the icon (defaults to id) |
+| `Order` | number | Position on the home screen. Without it the app is not listed, but `OpenApp(id)` still works |
+| `Hidden` | function() -> bool | Return true to hide the app (locked, not unlocked yet) |
+| `Badge` | function() -> number | Greater than zero shows the red dot |
+| `Icon` | function(cx, cy, r) | Custom icon drawing |
+| `IconMaterial` | string | Material path drawn on a white circle |
+| `Color` | Color | Fallback circle color, with the first letter of Name |
+| `StatusDark` | bool | Dark status bar text for light backgrounds |
+| `FullScreen` | bool | Hides the status bar |
+| `FreeLook` | bool | Keeps mouse look active (default is locked) |
+| `Open()` / `Close()` | function | Lifecycle |
+| `Draw(w, h)` | function | Draws on the 400x800 screen with `surface` and `draw` |
+| `Key(name, key)` | function | `name` is up, down, left, right, enter or nil. `key` is the raw KEY_ code |
+| `Back()` | function -> bool | Return true if you handled Back, otherwise the phone goes home |
+| `Hints` | table or function | List of `{ "Label", "KEY" }` shown at the right of the screen |
+| `HudDraw(w, h)` | function | Draws on the full HUD while the app is open |
+| `Presenting` | bool or function() -> bool | While true the phone turns its screen outward, as when showing a QR |
+| `ViewOverride(ply, pos, ang, fov)` | function | Returns origin, angles, fov. Replaces the third person camera (the Camera app uses it) |
+
+`DuckIFruit.Draw` has helpers: `Rect`, `Round`, `Text`, `Circle`, `Poly`, `VGradient`, `Wrap`, `TimeAgo`. Fonts are `IFruit_11` to `IFruit_44B`, colors are in `DuckIFruit.Colors`.
+
+## Operator settings (server)
+
+Any package can add a setting with `DuckIFruit.Settings.Register({ id, type, default, min, max, unit, group, title, summary, details, impact })` (types `bool`, `int`, `float`, `string`). It becomes a protected, non replicated ConVar `ifruit_cfg_<id>`, shows up in the operator panel with its explanation, and in `OPERATORS.md`. Read it on the server with `DuckIFruit.GetSetting(id)` (always within the allowed range).
+
+- `DuckIFruit.SetSetting(id, value, actor)` and `DuckIFruit.ResetSetting(id, actor)` validate, apply and audit a change.
+- `DuckIFruit.IsOperator(ply)` is true for the console and superadmins. Use it for any admin only feature.
+- `DuckIFruit.Audit(actor, action, detail)` writes an audit line (actor nil means console).
+- `DuckIFruit.Moderation.Check(ply, text)` returns `false, reason` for blocked players and blocked words.
+- Hooks: `DuckIFruitSettingChanged(id, old, new, actor)` and `DuckIFruitAudit(actor, action, detail)`.
+
+## Payment providers (server)
+
+`DuckIFruit.RegisterPaymentProvider(id, def)` plugs a currency into the phone. The available provider with the highest `Priority` is used.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `Name`, `Currency` | string | Display names (currency defaults to "coins") |
+| `Priority` | number | Higher wins (default 50) |
+| `IsAvailable` | function() -> bool | Return false when the economy addon is missing |
+| `GetBalance` | function(ply) -> number | Required |
+| `Take` | function(ply, amount, reason) -> bool | Required, false when it cannot charge |
+| `Give` | function(ply, amount, reason) -> bool | Required |
+
+`DuckIFruit.Transfer(from, to, amount, reason)` returns `true`, or `false, err` with `invalid`, `unavailable`, `insufficient` or `failed`. A failed delivery refunds the payer. The hook `DuckIFruitTransfer(from, to, amount, reason, providerId)` runs after a transfer. `DuckIFruit.GetBalance(ply)` and `DuckIFruit.GetPaymentProvider()` are also available.
+
+## Weather providers (client)
+
+`DuckIFruit.RegisterWeatherProvider(id, def)` feeds the Weather app and the status bar temperature. The provider with the highest `Priority` that is available wins. With no available provider the Weather app still opens: it shows "No weather data" and a box that advertises gWeather (the status bar keeps a simulated temperature). The built-in `gweather` adapter (`integrations/cl_gweather.lua`) reads only gWeather's public query functions and does nothing if gWeather is not installed.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `Priority` | number | Higher wins (default 50) |
+| `IsAvailable` | function() -> bool | Return false when the weather addon is not loaded |
+| `Get` | function() -> table | `label` (required), `temp` (string like "65°"), `place`, `detail`, `top` and `bottom` (Colors of the gradient) |
+
+`DuckIFruit.UnregisterWeatherProvider(id)` removes one. Errors inside `Get` are caught and the next provider is used. `DuckIFruit.HasWeatherProvider()` tells whether any provider is available.
+
+## Client functions
+
+- `DuckIFruit.SetOpen(bool)`, `DuckIFruit.OpenApp(id)`, `DuckIFruit.GoHome()`, `DuckIFruit.Back()`
+- `DuckIFruit.Notify(title, text)` shows a banner
+- `DuckIFruit.GetVisibleApps()`
+- `DuckIFruit.AskText(title, default, maxLen, onSubmit(text), onCancel)` opens the in-phone text field (ENTER sends, ESC cancels). Prefer it over Derma popups
+- `DuckIFruit.ExtraNotifications` can be set to a function returning a number added to the home widget counter
+
+## Server functions
+
+- `DuckIFruit.SetPresenting(ply, payload)` shows `payload` as a QR on the player's phone screen for everyone nearby (nil clears it)
+- `DuckIFruit.IsPhoneOpen(ply)`
+- `DuckIFruit.SetLocked(ply, bool)` blocks the phone and closes it
+- `DuckIFruit.ForceClose(ply)`
+- `DuckIFruit.Notify(ply, title, text)` (ply nil broadcasts)
+
+## Hooks
+
+| Hook | Realm | Notes |
+| --- | --- | --- |
+| `DuckIFruitReady(phone)` | client | All built-in apps are registered |
+| `DuckIFruitCanOpen(ply)` | both | Return false to block opening |
+| `DuckIFruitOpened` / `DuckIFruitClosed` | client (no args), server (ply) | |
+| `DuckIFruitAppOpened(app)` / `DuckIFruitAppClosed(app)` | client | |
+| `DuckIFruitAllowBind(bind)` | client | Return true to let a bind through while the phone is open |
+| `DuckIFruitBalance(ply)` | client | Return a number to feed the BuckMe app |
+
+## Input blocking
+
+While the phone is open the server removes attack, use and reload, clears impulses, and blocks weapon switching, flashlight, spray and pickups. The client blocks the same binds and mouse look (except in apps with `FreeLook`).
+
+## Convars for tuning
+
+`ifruit_size`, `ifruit_hold`, `ifruit_selfie`, `ifruit_handgrip`, `ifruit_camdist`, `ifruit_camyaw`, `ifruit_campitch`, `ifruit_orbitspeed`, `ifruit_present`, `ifruit_roll`, `ifruit_tilt`.
+
+## Avatars
+
+`DuckIFruit.Avatars.Draw(steamId64, cx, cy, radius, name, backdrop)` draws the Steam profile picture in a circle, with a colored letter while it loads or for keys that are not a SteamID64. `backdrop` is the color behind the avatar, used for the rounded edge. `DuckIFruit.Avatars.Get(key)` returns the cached panel (or nil) and `DuckIFruit.Avatars.Count()` tells how many are kept (limit 64).
+
+Drawing helpers: `DuckIFruit.Draw.Heart(cx, cy, size, color)`, `DuckIFruit.Draw.HeartOutline(cx, cy, size, thickness, color, backdrop)` and `DuckIFruit.Draw.CircleCrop(x, y, size, backdrop)`.
+
+## Languages
+
+`DuckIFruit.L("key", ...)` returns the text in the local player's language (client) and `DuckIFruit.LP(ply, "key", ...)` in a given player's language (server). To translate your app, register keys in any language with `DuckIFruit.Lang.Add("pt-br", { ["myapp.title"] = "My app" })` (codes: `en`, `pt-br`, `de`, `ru`, `es`; anything missing falls back to English). The app `Name` and the `Hints` labels can be those keys: `DuckIFruit.Tr` translates them when drawing. The `DuckIFruitLanguageChanged` hook fires when the player switches language.
+
+## Paint and attachments
+
+`DuckIFruit.SendImageMessage(sid, caption, galleryPhotoName)` attaches a gallery photo to a message for an online player (the answer arrives through `IFruit_ChatAck`). `DuckIFruit.ChatMediaPath(name)` returns the path of a chat photo. A drawing saved from Paint lands in the gallery like any other photo and works with every function above.
+
+## QR screens
+
+Apps and addons can show a QR on the phone screen with `DuckIFruit.SetPresenting(ply, payload)` (server). The client draws it in `hold/cl_qrscreen.lua`. To decorate that screen, define `DuckIFruit.QRScreenTheme(payload)` (returns `{ top, bottom, accent }` colors) and `DuckIFruit.QRScreenHeader(payload, theme)` (draws on the 400x800 logical screen, above the QR). Both are optional.
+
+## Working example
+
+`examples/ifruit_example` is a complete addon that uses most of this API: an app with translated name and hints, a weather provider, the BuckMe balance hook, a payment provider, an operator setting and a console command. Copy it to `garrysmod/addons/` to try it. It is covered by `tests/examples_client_test.lua` and `tests/examples_server_test.lua`.
+
+On the server, register providers and settings inside `hook.Add("Initialize", ...)`, because autorun order is not guaranteed. On the client use `DuckIFruitReady`.
