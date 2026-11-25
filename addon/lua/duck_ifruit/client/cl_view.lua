@@ -51,6 +51,28 @@ hook.Add("CalcView", "DuckIFruit.CalcView", function(ply, pos, ang, fov)
     }
 end)
 
+local function appMouseConsumed(app, cmd)
+    if not app or not app.MouseMove or Phone.Input then return false end
+
+    return Phone.CallApp(app, "MouseMove", cmd:GetMouseX(), cmd:GetMouseY()) == true
+end
+
+local function freezeView(cmd)
+    Phone.LockAng = Phone.LockAng or cmd:GetViewAngles()
+
+    cmd:SetViewAngles(Phone.LockAng)
+    cmd:SetMouseX(0)
+    cmd:SetMouseY(0)
+end
+
+local function orbitWithMouse(cmd)
+    local degreesPerUnit = GetConVar("m_yaw"):GetFloat()
+        * GetConVar("sensitivity"):GetFloat()
+        * GetConVar("ifruit_orbitspeed"):GetFloat()
+
+    Hold.AddOrbit(-cmd:GetMouseX() * degreesPerUnit, cmd:GetMouseY() * degreesPerUnit)
+end
+
 hook.Add("CreateMove", "DuckIFruit.LockView", function(cmd)
     local app = Phone.Current
     local freeLook = app and app.FreeLook
@@ -60,23 +82,24 @@ hook.Add("CreateMove", "DuckIFruit.LockView", function(cmd)
     local locked = Phone.IsOpen and not freeLook and not Phone.FlatActive
 
     if not locked then
-        Phone.LockAng = nil
+        local consumed = Phone.IsOpen and appMouseConsumed(app, cmd)
+
+        if consumed then
+            freezeView(cmd)
+        else
+            Phone.LockAng = nil
+        end
+
         return
     end
 
     Phone.LockAng = Phone.LockAng or cmd:GetViewAngles()
 
-    if not Phone.Input and Hold.OrbitActive() then
-        local degreesPerUnit = GetConVar("m_yaw"):GetFloat()
-            * GetConVar("sensitivity"):GetFloat()
-            * GetConVar("ifruit_orbitspeed"):GetFloat()
-
-        Hold.AddOrbit(-cmd:GetMouseX() * degreesPerUnit, cmd:GetMouseY() * degreesPerUnit)
+    if not appMouseConsumed(app, cmd) and not Phone.Input and Hold.OrbitActive() then
+        orbitWithMouse(cmd)
     end
 
-    cmd:SetViewAngles(Phone.LockAng)
-    cmd:SetMouseX(0)
-    cmd:SetMouseY(0)
+    freezeView(cmd)
 end)
 
 hook.Add("ShouldDrawLocalPlayer", "DuckIFruit.DrawLocalPlayer", function()

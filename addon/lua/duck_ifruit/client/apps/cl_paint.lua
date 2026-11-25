@@ -12,6 +12,7 @@ local PALETTE_STEP = 62
 local PALETTE_RADIUS = 20
 
 local BASE_SPEED, TOP_SPEED, RAMP_SECONDS = 130, 440, 0.9
+local MOUSE_SCALE = 0.6
 local BRUSH_SIZES = { 4, 8, 14, 26 }
 local MAX_POINTS_PER_STROKE = 1500
 local MAX_STROKES = 300
@@ -217,6 +218,15 @@ local function canMove()
     return Phone.IsOpen and Phone.Current == Paint and not Phone.Input and not vgui.GetKeyboardFocus() and Phone.Anim > 0.5
 end
 
+local function moveCursorBy(dx, dy)
+    local oldX, oldY = state.cursorX, state.cursorY
+
+    state.cursorX = math.Clamp(state.cursorX + dx, 0, CANVAS_W)
+    state.cursorY = math.Clamp(state.cursorY + dy, 0, CANVAS_H)
+
+    if state.penDown then extendStroke(oldX, oldY) end
+end
+
 hook.Add("Think", "DuckIFruit.PaintMove", function()
     if not canMove() then
         state.holdStarted = nil
@@ -233,12 +243,8 @@ hook.Add("Think", "DuckIFruit.PaintMove", function()
 
     local length = math.sqrt(dx * dx + dy * dy)
     local travel = currentSpeed(RealTime()) * FrameTime() / length
-    local oldX, oldY = state.cursorX, state.cursorY
 
-    state.cursorX = math.Clamp(state.cursorX + dx * travel, 0, CANVAS_W)
-    state.cursorY = math.Clamp(state.cursorY + dy * travel, 0, CANVAS_H)
-
-    if state.penDown then extendStroke(oldX, oldY) end
+    moveCursorBy(dx * travel, dy * travel)
 end)
 
 local function togglePen()
@@ -441,7 +447,7 @@ function Paint.Draw(w, h)
 end
 
 function Paint.Hints()
-    return {
+    local hints = {
         { "hint.paintPen", "ENTER" },
         { "hint.move", "key.arrows" },
         { "hint.paintColor", "C" },
@@ -453,6 +459,23 @@ function Paint.Hints()
         { "hint.paintClear", "DELETE" },
         { "hint.exit", "BACKSPACE" },
     }
+
+    if state.penDown then
+        table.insert(hints, 3, { "hint.paintMouse", "key.mouse" })
+    end
+
+    return hints
+end
+
+---@param dx number mouse counts moved since the last frame
+---@param dy number
+---@return boolean consumed true while the pen is down, so the camera does not orbit
+function Paint.MouseMove(dx, dy)
+    if not state.penDown or not canMove() then return false end
+
+    moveCursorBy(dx * MOUSE_SCALE, dy * MOUSE_SCALE)
+
+    return true
 end
 
 local KEY_ACTIONS = {

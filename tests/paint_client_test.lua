@@ -88,6 +88,21 @@ local savedName
 for path in pairs(Stubs.written or {}) do savedName = path end
 check("saving writes a gallery jpeg and queues a thumbnail", savedName ~= nil and string.find(savedName, "_normal%.jpg$") ~= nil and #thumbs == 1)
 
+check("the mouse is ignored with the pen up", Paint.MouseMove(30, 0) == false)
+
+Paint.Key("enter")
+local strokesBefore = Paint.StrokeCount()
+local consumed = Paint.MouseMove(30, 10)
+Paint.Key("enter")
+
+check("the mouse is consumed with the pen down and stays in one stroke", consumed == true and Paint.StrokeCount() == strokesBefore)
+
+Paint.Key("enter")
+local mouseHints = Paint.Hints()
+Paint.Key("enter")
+
+check("the mouse hint only shows with the pen down", #mouseHints == #Paint.Hints() + 1)
+
 local hints = Paint.Hints()
 check("hints use translation keys", hints[1][1] == "hint.paintPen" and hints[#hints][1] == "hint.exit")
 
