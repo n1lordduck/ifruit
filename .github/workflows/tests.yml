@@ -1,0 +1,46 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  headless:
+    name: Headless Lua tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Lua
+        run: sudo apt-get update && sudo apt-get install -y lua5.3
+
+      - name: Syntax check
+        run: |
+          find addon examples lua -name '*.lua' -print0 | xargs -0 -n1 luac5.3 -p
+
+      - name: Run the test suite
+        run: |
+          status=0
+          for t in tests/*_test.lua; do
+            echo "== $t"
+            output=$(lua5.3 "$t" addon) || status=1
+            echo "$output" | tail -n 1
+            echo "$output" | grep -q "^FAIL" && status=1
+          done
+          exit $status
+
+  docs:
+    name: Generated docs are up to date
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Lua
+        run: sudo apt-get update && sudo apt-get install -y lua5.3
+
+      - name: Regenerate the operator guide
+        run: lua5.3 tests/gen_operator_docs.lua addon > docs/OPERATORS.md
+
+      - name: Fail when the committed guide is stale
+        run: git diff --exit-code docs/OPERATORS.md

@@ -1,0 +1,23 @@
+name: GLuaTest upcoming branches
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 6 * * 1"
+
+jobs:
+  prerelease:
+    name: Garry's Mod prerelease
+    uses: CFC-Servers/GLuaTest/.github/workflows/run_tests.yml@main
+    with:
+      branch: prerelease
+      additional-setup: |
+        cp -r "$GITHUB_WORKSPACE/project/addon" "$GITHUB_WORKSPACE/garrysmod_override/addons/ifruit"
+
+  dev:
+    name: Garry's Mod dev
+    uses: CFC-Servers/GLuaTest/.github/workflows/run_tests.yml@main
+    with:
+      branch: dev
+      additional-setup: |
+        cp -r "$GITHUB_WORKSPACE/project/addon" "$GITHUB_WORKSPACE/garrysmod_override/addons/ifruit"

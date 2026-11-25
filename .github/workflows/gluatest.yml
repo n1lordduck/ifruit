@@ -1,0 +1,24 @@
+name: GLuaTest
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  public:
+    name: Garry's Mod public
+    uses: CFC-Servers/GLuaTest/.github/workflows/run_tests.yml@main
+    with:
+      branch: public
+      additional-setup: |
+        cp -r "$GITHUB_WORKSPACE/project/addon" "$GITHUB_WORKSPACE/garrysmod_override/addons/ifruit"
+
+  x86-64:
+    name: Garry's Mod x86-64
+    uses: CFC-Servers/GLuaTest/.github/workflows/run_tests.yml@main
+    with:
+      branch: x86-64
+      use-64bit: "true"
+      additional-setup: |
+        cp -r "$GITHUB_WORKSPACE/project/addon" "$GITHUB_WORKSPACE/garrysmod_override/addons/ifruit"
