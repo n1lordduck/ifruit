@@ -12,10 +12,27 @@ local views = {}
 local postFilter = ""
 
 local PANEL_COLOR = Color(40, 42, 48)
+local CARD_COLOR = Color(30, 32, 37)
+local ROW_COLOR = Color(36, 38, 44)
+local ROW_ALT_COLOR = Color(32, 34, 39)
+local HOVER_COLOR = Color(52, 56, 66)
+local SELECTED_COLOR = Color(98, 76, 214)
+local LINE_COLOR = Color(58, 61, 70)
+local TEXT_COLOR = Color(235, 237, 242)
+local MUTED_COLOR = Color(160, 165, 178)
+local ROW_HEIGHT = 24
+
+local function fillRect(color, width, height)
+    surface.SetDrawColor(color)
+    surface.DrawRect(0, 0, width, height)
+end
 
 local function paintDark(_, width, height)
-    surface.SetDrawColor(PANEL_COLOR)
-    surface.DrawRect(0, 0, width, height)
+    fillRect(PANEL_COLOR, width, height)
+end
+
+local function paintCard(_, width, height)
+    fillRect(CARD_COLOR, width, height)
 end
 
 local function readBlob()
@@ -66,19 +83,76 @@ local function yesNo(value)
     return L(value and "admin.yes" or "admin.no")
 end
 
+local function styleHeader(column)
+    column.Header:SetTextColor(MUTED_COLOR)
+
+    column.Header.Paint = function(_, width, height)
+        fillRect(CARD_COLOR, width, height)
+        surface.SetDrawColor(LINE_COLOR)
+        surface.DrawRect(0, height - 1, width, 1)
+    end
+end
+
+local function styleScrollBar(bar)
+    bar.Paint = paintCard
+    bar.btnUp.Paint = paintCard
+    bar.btnDown.Paint = paintCard
+
+    bar.btnGrip.Paint = function(_, width, height)
+        fillRect(LINE_COLOR, width, height)
+    end
+end
+
 local function newList(parent, columns)
     local list = vgui.Create("DListView", parent)
 
     list:Dock(FILL)
     list:SetMultiSelect(false)
+    list:SetDataHeight(ROW_HEIGHT)
+    list:SetHeaderHeight(26)
+    list.Paint = paintCard
+
+    styleScrollBar(list.VBar)
 
     for _, column in ipairs(columns) do
         local added = list:AddColumn(column[1])
 
         if column[2] then added:SetFixedWidth(column[2]) end
+
+        styleHeader(added)
     end
 
     return list
+end
+
+local function styleLine(line, index)
+    line.Paint = function(self, width, height)
+        local color = index % 2 == 0 and ROW_ALT_COLOR or ROW_COLOR
+
+        if self:IsSelected() then
+            color = SELECTED_COLOR
+        elseif self:IsHovered() then
+            color = HOVER_COLOR
+        end
+
+        fillRect(color, width, height)
+    end
+
+    line.ApplySchemeSettings = function(self)
+        for _, label in pairs(self.Columns) do
+            label:SetTextColor(TEXT_COLOR)
+        end
+    end
+
+    line:ApplySchemeSettings()
+end
+
+local function addRow(list, ...)
+    local line = list:AddLine(...)
+
+    styleLine(line, #list:GetLines())
+
+    return line
 end
 
 local function newBar(parent)
@@ -111,6 +185,11 @@ local function newReadOnlyText(parent)
     entry:SetEditable(false)
     entry:SetVerticalScrollbarEnabled(true)
 
+    entry.Paint = function(self, width, height)
+        fillRect(CARD_COLOR, width, height)
+        self:DrawTextEntryText(TEXT_COLOR, SELECTED_COLOR, TEXT_COLOR)
+    end
+
     return entry
 end
 
@@ -132,7 +211,7 @@ local function buildOverview(parent)
     summary:Dock(TOP)
     summary:SetTall(70)
     summary:SetWrap(true)
-    summary:SetTextColor(color_white)
+    summary:SetTextColor(TEXT_COLOR)
 
     local listHolder = vgui.Create("DPanel", panel)
 
@@ -173,7 +252,7 @@ local function buildOverview(parent)
         list:Clear()
 
         for _, item in ipairs(overview.items) do
-            local line = list:AddLine(item.title, item.count, formatBytes(item.bytes), yesNo(item.personal), item.path, item.control)
+            local line = addRow(list, item.title, item.count, formatBytes(item.bytes), yesNo(item.personal), item.path, item.control)
 
             line.item = item
         end
@@ -237,16 +316,21 @@ local function buildSettings(parent)
 
     panel.Paint = paintDark
 
+    title:SetText(L("admin.pickSetting"))
+    text:SetText("")
+
     left:Dock(LEFT)
-    left:SetWide(520)
+    left:SetWide(500)
     left:SetPaintBackground(false)
 
     right:Dock(FILL)
-    right:DockMargin(8, 0, 0, 0)
+    right:DockMargin(12, 0, 0, 0)
+    right:GetVBar():SetWide(8)
+    styleScrollBar(right:GetVBar())
 
     title:Dock(TOP)
     title:SetFont("DermaLarge")
-    title:SetTextColor(color_white)
+    title:SetTextColor(TEXT_COLOR)
     title:SetAutoStretchVertical(true)
     title:SetWrap(true)
 
@@ -254,13 +338,13 @@ local function buildSettings(parent)
     text:DockMargin(0, 6, 0, 0)
     text:SetWrap(true)
     text:SetAutoStretchVertical(true)
-    text:SetTextColor(color_white)
+    text:SetTextColor(MUTED_COLOR)
 
     holder:Dock(TOP)
     holder:SetTall(70)
     holder:SetPaintBackground(false)
 
-    local list = newList(left, { { L("admin.col.group"), 120 }, { L("admin.col.setting"), 210 }, { L("admin.col.value"), 80 }, { L("admin.col.default"), 80 } })
+    local list = newList(left, { { L("admin.col.group"), 110 }, { L("admin.col.setting") }, { L("admin.col.value"), 80 }, { L("admin.col.default"), 80 } })
 
     list.OnRowSelected = function(_, _, line)
         selected = line.def
@@ -285,7 +369,7 @@ local function buildSettings(parent)
         list:Clear()
 
         for _, def in ipairs(settings) do
-            local line = list:AddLine(Phone.Settings.GroupLabel(def.id), Text(def, "title"), tostring(def.value), tostring(def.default))
+            local line = addRow(list, Phone.Settings.GroupLabel(def.id), Text(def, "title"), tostring(def.value), tostring(def.default))
 
             line.def = def
         end
@@ -335,7 +419,7 @@ local function buildPosts(parent)
         list:Clear()
 
         for _, post in ipairs(posts) do
-            local line = list:AddLine(post.id, post.kind, post.name, formatDate(post.time), formatBytes(post.bytes), post.likes, post.comments, post.caption)
+            local line = addRow(list, post.id, post.kind, post.name, formatDate(post.time), formatBytes(post.bytes), post.likes, post.comments, post.caption)
 
             line.post = post
         end
@@ -387,7 +471,7 @@ local function buildPlayers(parent)
         list:Clear()
 
         for _, row in ipairs(players) do
-            local line = list:AddLine(row.name, row.key, yesNo(row.online), row.posts, row.comments, row.likes, yesNo(row.blocked))
+            local line = addRow(list, row.name, row.key, yesNo(row.online), row.posts, row.comments, row.likes, yesNo(row.blocked))
 
             line.row = row
         end
@@ -414,7 +498,7 @@ local function buildAudit(parent)
         list:Clear()
 
         for _, entry in ipairs(entries) do
-            list:AddLine(formatDate(entry.t), entry.action, entry.who, entry.detail)
+            addRow(list, formatDate(entry.t), entry.action, entry.who, entry.detail)
         end
     end
 
@@ -448,6 +532,12 @@ local function buildFrame()
     frame:SetSize(math.min(ScrW() - FRAME_MARGIN, MAX_FRAME_WIDTH), math.min(ScrH() - FRAME_MARGIN, MAX_FRAME_HEIGHT))
     frame:Center()
     frame:MakePopup()
+
+    frame.Paint = function(_, width, height)
+        fillRect(CARD_COLOR, width, height)
+    end
+
+    frame.lblTitle:SetTextColor(TEXT_COLOR)
 
     frame.OnClose = function()
         frame = nil

@@ -49,10 +49,12 @@ local function sendSection(ply, section, arg)
 end
 
 net.Receive("IFruit_AdminOpen", function(_, ply)
-    if not Util.Cooldown(ply, "adminOpen", 0.2) then return end
-
     local section = net.ReadString()
     local arg = net.ReadString()
+
+    local cooldownKey = SECTIONS[section] and section or "other"
+
+    if not Util.Cooldown(ply, "adminOpen:" .. cooldownKey, 0.2) then return end
 
     if not authorize(ply, "panel: " .. section) then return end
 

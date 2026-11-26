@@ -231,6 +231,17 @@ local settingsPayload = Stubs.decoded(Stubs.lastTo(boss, "IFruit_AdminData"))
 check("the panel lists every setting with its explanation", #settingsPayload.data >= 20 and settingsPayload.data[1].details ~= "")
 
 Stubs.advance(1)
+Stubs.sent = {}
+for _, section in ipairs({ "settings", "posts", "players", "audit" }) do
+    Stubs.deliver("IFruit_AdminOpen", boss, section, "")
+end
+check("tabs opened in the same instant are all answered", #Stubs.messagesTo(boss, "IFruit_AdminData") == 4)
+
+Stubs.sent = {}
+Stubs.deliver("IFruit_AdminOpen", boss, "settings", "")
+check("the same tab asked twice in a row is still throttled", #Stubs.messagesTo(boss, "IFruit_AdminData") == 0)
+
+Stubs.advance(1)
 Stubs.deliver("IFruit_AdminSet", boss, "feed.maxComments", "20", false)
 check("the panel can change a setting", Phone.GetSetting("feed.maxComments") == 20)
 Stubs.advance(1)

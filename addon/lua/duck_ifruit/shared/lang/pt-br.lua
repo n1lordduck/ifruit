@@ -47,6 +47,7 @@ DuckIFruit.Lang.Add("pt-br", {
     ["admin.noProvider"] = "no provider",
     ["admin.notStored"] = "WHAT THE SERVER DOES NOT STORE",
     ["admin.on"] = "On",
+    ["admin.pickSetting"] = "Select a setting on the left",
     ["admin.refresh"] = "Refresh",
     ["admin.resetDefault"] = "Restore default",
     ["admin.summary"] = "Version %s\nPosts: %d (%d photos, %d reels), %s in images\nAudit: %d entries. Blocked: %d. Payments: %s",
