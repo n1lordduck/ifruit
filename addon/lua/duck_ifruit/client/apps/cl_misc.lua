@@ -356,7 +356,7 @@ function Settings.Draw(w, h)
         D.Text(rowValue(row), "IFruit_15B", w - 28, y + 20, C.blue, TEXT_ALIGN_RIGHT)
     end
 
-    local key = input.GetKeyName(GetConVar("ifruit_key"):GetInt()) or "?"
+    local key = input.GetKeyName(Phone.PhoneKeyCode()) or "?"
     D.Text(Phone.L("settings.phoneKey", string.upper(key)), "IFruit_13", 28, 330, C.muted)
     D.Text(Phone.L("settings.changeKey"), "IFruit_11", 28, 352, C.muted)
 end

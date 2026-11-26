@@ -1,0 +1,77 @@
+local root = arg[1]
+
+dofile((arg[0]:match("^(.*)/[^/]*$") or ".") .. "/gmod_stubs.lua")
+
+SERVER, CLIENT = false, true
+
+local counter = Stubs.counter()
+local check = counter.check
+
+KEY_N = 24
+table.Count = function(t) local n = 0 for _ in pairs(t) do n = n + 1 end return n end
+KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_ENTER, KEY_PAD_ENTER, KEY_BACKSPACE = 1, 2, 3, 4, 5, 6, 7
+
+local keyNames = { n = 24 }
+input = {
+    GetKeyCode = function(name) return keyNames[string.lower(name)] end,
+    GetKeyName = function(code) return code == 24 and "n" or nil end,
+}
+
+local focus = { GetClassName = function() return "TextEntry" end, GetName = function() return "DTextEntry" end, valid = true }
+local focused = nil
+vgui = { GetKeyboardFocus = function() return focused end }
+gui = { IsGameUIVisible = function() return false end }
+
+local ply = Stubs.makePlayer("Local", "76561198000000009")
+function ply:Alive() return true end
+function ply:InVehicle() return false end
+function ply:GetObserverMode() return 0 end
+function ply:GetNWBool() return false end
+function ply:IsTyping() return false end
+LocalPlayer = function() return ply end
+
+hook.GetTable = function() return { PlayerButtonDown = { ["DuckIFruit.Keys"] = function() end } } end
+
+DuckIFruit = {}
+local Phone = DuckIFruit
+Phone.Apps = { a = {}, b = {} }
+Phone.CanOpen = function() return true end
+Phone.IsOpen = false
+Phone.Version, Phone.APIVersion, Phone.IsReady = "9.9.9", 1, true
+Phone.LoadErrors = { "client/cl_broken.lua: boom" }
+
+local printed = {}
+function Phone:Print(text) printed[#printed + 1] = text end
+
+CreateConVar("ifruit_key", "24")
+GetConVar = function(name) return Stubs.convars[name] end
+
+dofile(root .. "/lua/duck_ifruit/client/cl_input.lua")
+
+check("a numeric key code is used as it is", Phone.PhoneKeyCode() == 24)
+
+Stubs.convars.ifruit_key.value = "n"
+check("a key name typed in the console is understood", Phone.PhoneKeyCode() == 24)
+
+Stubs.convars.ifruit_key.value = "nonsense"
+check("an unknown name gives no key instead of an error", Phone.PhoneKeyCode() == 0)
+
+Stubs.convars.ifruit_key.value = "24"
+dofile(root .. "/lua/duck_ifruit/client/cl_doctor.lua")
+Stubs.commands.ifruit_doctor()
+
+local text = table.concat(printed, "\n")
+
+check("the report shows the version", string.find(text, "version 9.9.9", 1, true) ~= nil)
+check("the report lists files that failed to load", string.find(text, "cl_broken.lua: boom", 1, true) ~= nil)
+check("the report shows the phone key", string.find(text, "code 24 (n)", 1, true) ~= nil)
+check("the report says the key hook is registered", string.find(text, "key hook registered: yes", 1, true) ~= nil)
+check("the report says the phone can open", string.find(text, "can open right now: yes", 1, true) ~= nil)
+
+printed = {}
+focused = focus
+Stubs.commands.ifruit_doctor()
+
+check("the report names the panel that holds keyboard focus", string.find(table.concat(printed, "\n"), "TextEntry (DTextEntry)", 1, true) ~= nil)
+
+print(counter.failures == 0 and "ALL PASSED" or "FAILURES")

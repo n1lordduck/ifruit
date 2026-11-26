@@ -43,6 +43,8 @@ cp -r addon "<garrysmod>/addons/ifruit"
 
 Restart the game or server. Press **N** (rebindable in the Q menu) to take the phone out. Arrow keys move, **ENTER** selects, **BACKSPACE** goes back.
 
+If the phone does not open, run `ifruit_doctor` in the console. It lists the phone key, every condition that can block opening and any file that failed to load. Paste its output when you report a bug.
+
 On a dedicated server with FastDL, also copy `addon/models` and `addon/materials` to the file server.
 
 ## For developers

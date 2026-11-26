@@ -62,6 +62,7 @@ local packages = {
             "client/cl_reelrecorder.lua",
             "client/cl_home.lua",
             "client/cl_qmenu.lua",
+            "client/cl_doctor.lua",
 
             "client/apps/cl_camera.lua",
             "client/apps/cl_photos.lua",
@@ -105,11 +106,14 @@ include(frameworkPath)
 
 local loadedCount = 0
 
+DuckIFruit.LoadErrors = {}
+
 local function loadFile(path)
     local ok, err = pcall(include, ROOT .. path)
 
     if not ok then
         DuckIFruit:Error("failed to load " .. path .. ": " .. tostring(err))
+        DuckIFruit.LoadErrors[#DuckIFruit.LoadErrors + 1] = path .. ": " .. tostring(err)
         return
     end
 

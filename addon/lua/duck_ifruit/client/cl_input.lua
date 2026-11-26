@@ -40,6 +40,18 @@ local function pressedTooSoon(key, window)
     return false
 end
 
+---@return number code key code of the phone key, 0 when ifruit_key is not a valid key
+function Phone.PhoneKeyCode()
+    local convar = GetConVar("ifruit_key")
+    local code = convar:GetInt()
+
+    if code > 0 then return code end
+
+    local byName = input.GetKeyCode(convar:GetString())
+
+    return byName and byName > 0 and byName or 0
+end
+
 local function canReadKeys(ply)
     if not IsValid(ply) or not ply:Alive() then return false end
     if vgui.GetKeyboardFocus() or gui.IsGameUIVisible() then return false end
@@ -79,7 +91,7 @@ hook.Add("PlayerButtonDown", "DuckIFruit.Keys", function(ply, key)
     if ply ~= LocalPlayer() or not IsFirstTimePredicted() then return end
     if not canReadKeys(ply) then return end
 
-    if key == GetConVar("ifruit_key"):GetInt() then
+    if key == Phone.PhoneKeyCode() then
         if pressedTooSoon(key, PHONE_KEY_DEBOUNCE) then return end
 
         Phone.SetOpen(not Phone.IsOpen)

@@ -2,6 +2,8 @@
 
 A phone for Garry's Mod, inspired by the phones of the GTA series. A real 3D model in your hand, a photo and reel feed, chat with players online, a camera, maps, paint and more. Press [b]N[/b] to take it out.
 
+[b]The phone does not open?[/b] Type [b]ifruit_doctor[/b] in the console and paste the output in the comments or on GitHub. It shows the key, what blocks opening and any file that failed to load. You can change the key with [b]ifruit_key[/b] (a key name like n works) or in the Q menu, Utilities, iFruit.
+
 [h1]!! DEVELOPER READ THIS[/h1]
 iFruit is open source (MIT) and has a documented API. You can add your own apps, weather sources, payment providers and operator settings from a separate addon.
 
