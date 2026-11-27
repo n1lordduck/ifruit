@@ -86,11 +86,15 @@ While the phone is open the server removes attack, use and reload, clears impuls
 
 ## Calls
 
-`server/sv_calls.lua` holds one call table per pair of players (ringing, then active), validates every request and pushes the state to both sides with `IFruit_CallState`. It never stores anything on disk. Voice routing is the `PlayerCanHearPlayersVoice` hook (one table lookup per pair), video adds the other player to the caller's visibility with `SetupPlayerVisibility`, and the pose is published as the `IFruitInCall` and `IFruitCallPose` network variables so every client can raise the right arm. On the client `client/apps/cl_call.lua` is the app: it rings, opens the microphone with `permissions.EnableVoiceChat`, renders the other player's camera into a render target and answers the keys. `Hold.CallPose` and `earFrame` in `hold/cl_frame.lua` place the phone at the ear, and `wantsPhone` in `hold/cl_arm.lua` raises the arm for a call even when the phone is closed.
+`server/sv_calls.lua` holds one call table per pair of players (ringing, then active), validates every request and pushes the state to both sides with `IFruit_CallState`. It never stores anything on disk. Voice routing is the `PlayerCanHearPlayersVoice` hook (one table lookup per pair), video adds the other player to the caller's visibility with `SetupPlayerVisibility`, and the ear pose is published as the `IFruitInCall` and `IFruitCallPose` network variables so every client can raise the right arm. On the client `client/apps/cl_call.lua` is the app: it rings, opens the microphone with `permissions.EnableVoiceChat`, renders the other player's camera into a render target and answers the keys. `Hold.CallPose` and `earFrame` in `hold/cl_frame.lua` place the phone at the ear, and `wantsPhone` in `hold/cl_arm.lua` raises the arm for a call even when the phone is closed.
 
 ## Storage
 
 `client/cl_storage.lua` is the only code that deletes the player's local photos, reels and downloaded cache. The Photos app (select mode, tabs, bulk delete) and the Settings app (storage actions, automatic limits) both go through it, so a deleted photo also loses its thumbnail, its cached material and its wallpaper role. Photos and reels are never deleted when leaving a server; the optional `ifruit_keepphotos` and `ifruit_keepreels` limits remove the oldest ones at startup and whenever the phone opens.
+
+## Render targets and the alpha channel
+
+The engine stores the depth of every pixel in the alpha channel of a render target or of the screen copy. A material that blends with that alpha makes anything close to the camera transparent, which showed up as playermodels that came out black in photos and in the call video while the far scenery was fine. Every screen copy and every `RenderView` target in the addon therefore draws opaque (no `$vertexalpha`), and `render.SetWriteDepthToDestAlpha(false)` is set around `RenderView`. `tests/materials_test.lua` scans the sources to keep it that way.
 
 ## Performance on busy servers
 

@@ -119,7 +119,7 @@ Voice and video calls between two players. The server owns the call state (`serv
 
 - **Voice:** while a call is active the two players hear each other at any distance, in 2D, through the game's own voice system, even on servers with proximity voice chat. This is done with the `PlayerCanHearPlayersVoice` hook, which runs for every listener and talker pair, so the check is a single table lookup. If another addon decides first (a hook that returns a value before ours), it wins. The microphone is opened with `permissions.EnableVoiceChat`, which asks the player for permission once; `ifruit_callopenmic 0` leaves it to push to talk.
 - **Video:** nothing is streamed. The server keeps the other player in the caller's visibility set (`SetupPlayerVisibility`) and each client renders the other player's camera view into a small render target, at `ifruit_callvideofps`.
-- **Poses:** with the phone away the player holds it at the ear (`ifruit_ear`), with the phone open in a video call the pose follows the camera in use (front or back). Other players see these through the `IFruitInCall` and `IFruitCallPose` network variables.
+- **Poses:** with the phone away the player holds it at the ear (`ifruit_ear`). With the phone open it is held the normal way, whichever camera is in use, because a real phone does not turn when you switch cameras: the front camera looks at the player from the phone, the back camera looks where the player looks. Other players see the ear pose through the `IFruitInCall` and `IFruitCallPose` network variables.
 
 Server functions and hooks:
 

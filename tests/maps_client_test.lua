@@ -21,7 +21,8 @@ GetGlobalBool = function(name, default)
 end
 
 GetRenderTarget = function() return { GetName = function() return "rt" end } end
-CreateMaterial = function() return {} end
+local materials = {}
+CreateMaterial = function(name, _, params) materials[name] = params return {} end
 render = setmetatable({}, { __index = function() return function() end end })
 surface = setmetatable({}, { __index = function() return function() end end })
 draw = { NoTexture = function() end }
@@ -68,6 +69,7 @@ local function drawnBlips()
     return blips
 end
 
+check("the map texture ignores the depth stored in the alpha channel", materials.IFruitMapMat ~= nil and materials.IFruitMapMat["$vertexalpha"] == nil)
 check("the map is available by default", Phone.MapAvailable() == true and app.Hidden() == false)
 check("other players show by default, next to the own marker", drawnBlips() == 3)
 

@@ -32,7 +32,6 @@ local viewTarget = GetRenderTarget("IFruitCallView", VIDEO_W, VIDEO_H)
 local viewMaterial = CreateMaterial("IFruitCallViewMat", "UnlitGeneric", {
     ["$basetexture"] = viewTarget:GetName(),
     ["$vertexcolor"] = 1,
-    ["$vertexalpha"] = 1,
 })
 
 local micOn = false
@@ -85,13 +84,11 @@ function Calls.HangUp()
     net.SendToServer()
 end
 
----@return string|nil pose "ear" with the phone away, "front" or "back" in a video call with the phone open
+---@return string|nil pose "ear" while the phone is away, nil when it is open: the phone is held the same way whichever camera is in use
 function Calls.Pose()
-    if Calls.state ~= "active" then return nil end
+    if Calls.state ~= "active" or Phone.IsOpen then return nil end
 
-    if not Phone.IsOpen then return "ear" end
-
-    return Calls.video and Calls.cam or nil
+    return "ear"
 end
 
 local function updateMicrophone()
@@ -245,6 +242,8 @@ local function renderPartnerView()
     render.PushRenderTarget(viewTarget)
     render.Clear(0, 0, 0, 255, true, true)
 
+    render.SetWriteDepthToDestAlpha(false)
+
     render.RenderView({
         origin = origin,
         angles = angles,
@@ -259,6 +258,7 @@ local function renderPartnerView()
         dopostprocess = false,
     })
 
+    render.SetWriteDepthToDestAlpha(true)
     render.PopRenderTarget()
 
     Calls.viewReady = true

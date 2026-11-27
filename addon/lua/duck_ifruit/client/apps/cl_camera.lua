@@ -25,7 +25,6 @@ local filterOverlays = {
 local screenCopy = CreateMaterial("IFruitScreenCopy", "UnlitGeneric", {
     ["$basetexture"] = "_rt_FullFrameFB",
     ["$vertexcolor"] = 1,
-    ["$vertexalpha"] = 1,
 })
 
 function Phone.DrawFiltered(mat, x, y, w, h, filter, u1, v1, u0, v0)

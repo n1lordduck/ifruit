@@ -23,9 +23,7 @@ end
 local function poseFor(ply, call)
     if not call or call.state ~= "active" then return "" end
 
-    if Phone.IsPhoneOpen(ply) then
-        return call.video and call.cam[ply] or ""
-    end
+    if Phone.IsPhoneOpen(ply) then return "" end
 
     return "ear"
 end

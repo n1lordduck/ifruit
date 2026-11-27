@@ -47,7 +47,6 @@ end
 local mapMat = CreateMaterial("IFruitMapMat", "UnlitGeneric", {
     ["$basetexture"] = mapTarget():GetName(),
     ["$vertexcolor"] = 1,
-    ["$vertexalpha"] = 1,
 })
 
 local function cameraHeight(ply)
@@ -88,7 +87,9 @@ local function renderMap()
     render.PushRenderTarget(mapTarget())
     render.Clear(LAND.r, LAND.g, LAND.b, 255, true, true)
     render.SetLightingMode(1)
+    render.SetWriteDepthToDestAlpha(false)
     render.RenderView(mapView())
+    render.SetWriteDepthToDestAlpha(true)
     render.SetLightingMode(0)
     render.PopRenderTarget()
 end

@@ -22,7 +22,6 @@ file.CreateDir(THUMBS_DIR)
 local screenCopy = CreateMaterial("IFruitReelScreen", "UnlitGeneric", {
     ["$basetexture"] = "_rt_FullFrameFB",
     ["$vertexcolor"] = 1,
-    ["$vertexalpha"] = 1,
 })
 
 local function atlasTarget()

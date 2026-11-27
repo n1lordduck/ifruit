@@ -17,7 +17,9 @@ render = { PushRenderTarget = function() end, PopRenderTarget = function() end, 
 surface = setmetatable({ PlaySound = function(sound) Stubs.played = Stubs.played or {}; Stubs.played[#Stubs.played + 1] = sound end }, { __index = function() return function() end end })
 draw = { NoTexture = function() end }
 GetRenderTarget = function() return { GetName = function() return "rt" end } end
-CreateMaterial = function() return {} end
+local materials = {}
+CreateMaterial = function(name, _, params) materials[name] = params return {} end
+render.SetWriteDepthToDestAlpha = function() end
 input = { GetKeyName = function() return "n" end }
 
 local micCalls = {}
@@ -64,6 +66,7 @@ local function lastSent()
     return Stubs.toServer[#Stubs.toServer]
 end
 
+check("the video view ignores the depth stored in the alpha channel", materials.IFruitCallViewMat ~= nil and materials.IFruitCallViewMat["$vertexalpha"] == nil)
 check("the call app is hidden when there is no call", app.Hidden() == true and app.Badge() == 0)
 
 deliver("incoming", "", bob, false)
@@ -86,7 +89,7 @@ check("answering stops the ringtone", ringTimers["IFruit.Ring"] == nil)
 check("the open phone jumps to the call", opened[#opened] == "call")
 check("an active call opens the microphone", micCalls[#micCalls] == true)
 
-check("with the phone open a video call poses with the camera in use", Calls.Pose() == "front")
+check("with the phone open the pose is the normal hold whichever camera is used", Calls.Pose() == nil)
 Phone.IsOpen = false
 check("with the phone closed the call is held at the ear", Calls.Pose() == "ear")
 Phone.IsOpen = true

@@ -226,7 +226,7 @@ function Hold.Anchor(ply)
 end
 
 ---@param ply Player
----@return string|nil pose "ear", or "front" and "back" for a video call with the phone open
+---@return string|nil pose "ear" while a call is held at the ear
 function Hold.CallPose(ply)
     if ply == LocalPlayer() then
         return Phone.Calls and Phone.Calls.Pose() or nil
@@ -266,7 +266,7 @@ function Hold.Frame(ply)
         return earFrame(ply, forward, right, up, Hold.ModelScale(ply))
     end
 
-    local isSelfie = Hold.IsSelfie(ply) or pose == "front"
+    local isSelfie = Hold.IsSelfie(ply)
     local isPresenting = not isSelfie and Hold.IsPresenting(ply)
     local scale = Hold.ModelScale(ply)
 

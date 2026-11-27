@@ -117,7 +117,7 @@ check("a video call adds the other player to the caller's visibility", #pvsAdded
 bob.nw.IFruitOpen = true
 Stubs.hooks.DuckIFruitOpened["DuckIFruit.CallPoseOpened"](bob)
 options(bob, "back", false)
-check("with the phone open in a video call the pose is the camera in use", bob:GetNWString("IFruitCallPose") == "back")
+check("with the phone open the phone is held normally, whichever camera is in use", bob:GetNWString("IFruitCallPose") == "")
 
 alice.nw.IFruitOpen = false
 Stubs.hooks.PlayerDisconnected["DuckIFruit.CallDisconnect"](bob)
