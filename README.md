@@ -50,6 +50,8 @@ Restart the game or server. Press **N** (rebindable in the Q menu) to take the p
 
 In Photos, **TAB** switches between photos and reels, **S** starts selecting, **ENTER** marks, **A** marks everything and **DELETE** (pressed twice) deletes what is marked. The Settings app has a Storage section to delete all photos or reels, clear the downloads cache, and keep only your newest photos and reels automatically.
 
+On the home screen press **E** to arrange the apps: ENTER grabs an icon and the arrows move it, **H** hides or shows it, BACKSPACE finishes. The lock screen, ringtone and both wallpapers are in Settings, and a gallery photo can be the lock wallpaper with **L** in Photos.
+
 To call someone, open Contacts and press **C** for a voice call or **V** for a video call. During a call **M** mutes, **C** switches the camera in a video call and **BACKSPACE** hangs up. The commands `ifruit_answer` and `ifruit_hangup` can be bound to keys.
 
 If a hand clips through the phone, open the phone and run `ifruit_handinfo`: it prints where each fingertip is relative to the screen and flags the ones over it. Paste that with the playermodel name when you report it.

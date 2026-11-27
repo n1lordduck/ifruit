@@ -43,6 +43,7 @@ Phone.Anim = 1
 
 local toasts, opened, wentHome = {}, {}, 0
 Phone.Sys = { Get = function() return false end }
+Phone.RingSound = function() return "ring.wav" end
 Phone.PlayAlert = function(sound) Stubs.played = Stubs.played or {}; Stubs.played[#Stubs.played + 1] = sound end
 Phone.PushNotification = function(_, title, text) toasts[#toasts + 1] = text end
 Phone.Toast = function(title, text) toasts[#toasts + 1] = text end

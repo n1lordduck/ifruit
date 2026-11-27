@@ -422,7 +422,7 @@ local function drawPrompt(w)
 end
 
 function Lock.Draw(w, h)
-    Phone.DrawWallpaper(w, h)
+    Phone.DrawLockWallpaper(w, h)
     D.Rect(0, 0, w, h, Color(0, 0, 0, 90))
     drawBadges(w)
 

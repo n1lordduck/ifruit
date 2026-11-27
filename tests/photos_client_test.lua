@@ -4,7 +4,7 @@ dofile((arg[0]:match("^(.*)/[^/]*$") or ".") .. "/gmod_stubs.lua")
 
 SERVER, CLIENT = false, true
 TEXT_ALIGN_CENTER = 1
-KEY_DELETE, KEY_W, KEY_TAB, KEY_S, KEY_A = 1, 2, 3, 4, 5
+KEY_DELETE, KEY_W, KEY_TAB, KEY_S, KEY_A, KEY_L = 1, 2, 3, 4, 5, 6
 
 local counter = Stubs.counter()
 local check = counter.check
@@ -83,6 +83,7 @@ Phone.AskText = function(_, _, _, callback) callback("hello") end
 Phone.PostPhoto = function(name, text) posted[#posted + 1] = { "photo", name, text } end
 Phone.PostReel = function(name, text) posted[#posted + 1] = { "reel", name, text } end
 Phone.SetWallpaperPhoto = function(name) posted[#posted + 1] = { "wallpaper", name } end
+Phone.SetLockPhoto = function(name) posted[#posted + 1] = { "lockwallpaper", name } end
 
 local app
 Phone.RegisterApp = function(_, def) app = def end

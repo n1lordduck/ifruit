@@ -136,6 +136,7 @@ Client: `DuckIFruit.Calls.Dial(ply, video)`, `.Answer()`, `.HangUp()`, `.Pose()`
 - `Phone.Sys.Get("dnd" | "silent" | "airplane")`, `Phone.Sys.Set(flag, on)` and `Phone.Sys.Toggle(flag)` read and change the phone modes. `Phone.PlayAlert(path)` plays a sound only when the phone is not silent or in Do Not Disturb: use it for rings and alerts instead of `surface.PlaySound`.
 - Airplane mode is enforced on the server for calls (`Phone.IsAirplane(ply)`).
 - The panel opens with UP on the first row of the home screen, or with the `ifruit_shade` command. The lock screen supports swipe, PIN and pattern (`ifruit_lockmode`); the code is stored hashed in `ifruit_lockcode`.
+- The home screen order and the apps the user hid are stored in `duck_ifruit/layout.json` and applied by `Phone.GetVisibleApps()`, after your app `Order`. `Phone.Ringtone()` and `Phone.RingSound()` give the chosen ring.
 - `Phone.AddOverlay(id, provider, priority)` shows a screen over everything (the lock screen and the panel use it). The provider returns the screen table or nil, and the screen is a normal app table with `Draw`, `Key`, `Hints` and `Back`; when `Back` is missing or returns false the phone is put away. Set `Blocking = true` to stop other apps from opening behind it.
 
 ## Storage and maps

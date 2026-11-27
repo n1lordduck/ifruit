@@ -253,6 +253,8 @@ function Phone.Back()
     local app = Phone.Current
 
     if not app then
+        if Phone.CallApp(Phone.Home, "Back") then return end
+
         Phone.SetOpen(false)
         return
     end

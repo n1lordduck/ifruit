@@ -44,6 +44,7 @@ local packages = {
             "client/cl_avatars.lua",
             "client/cl_qrcode.lua",
             "client/cl_registry.lua",
+            "client/cl_layout.lua",
             "client/cl_state.lua",
             "client/cl_system.lua",
             "client/cl_textinput.lua",

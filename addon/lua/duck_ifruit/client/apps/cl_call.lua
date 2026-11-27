@@ -6,7 +6,6 @@ local VIDEO_W, VIDEO_H = 256, 512
 local VIDEO_FOV = 62
 local FRONT_CAMERA_OFFSET = 0.8
 local RING_SECONDS = 3
-local RING_SOUND = "ambient/alarms/warningbell1.wav"
 local RING_TIMER = "IFruit.Ring"
 
 local GREEN = Color(46, 190, 110)
@@ -116,8 +115,8 @@ end
 
 local function startRinging()
     stopRinging()
-    Phone.PlayAlert(RING_SOUND)
-    timer.Create(RING_TIMER, RING_SECONDS, 0, function() Phone.PlayAlert(RING_SOUND) end)
+    Phone.PlayAlert(Phone.RingSound())
+    timer.Create(RING_TIMER, RING_SECONDS, 0, function() Phone.PlayAlert(Phone.RingSound()) end)
 end
 
 local ENDED_TEXTS = {

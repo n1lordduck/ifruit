@@ -575,6 +575,7 @@ local items = {
     { label = "settings.deleteReels", kind = "action", action = "reels" },
     { label = "settings.clearCache", kind = "action", action = "cache" },
     { header = "settings.sectionSound" },
+    { label = "settings.ringtone", kind = "ringtone" },
     { label = "shade.airplane", kind = "toggle", cvar = "ifruit_airplane" },
     { label = "shade.dnd", kind = "toggle", cvar = "ifruit_dnd" },
     { label = "shade.silent", kind = "toggle", cvar = "ifruit_silent" },
@@ -582,6 +583,9 @@ local items = {
     { header = "settings.sectionSecurity" },
     { label = "settings.lockMode", kind = "lockmode" },
     { label = "settings.lockGrace", kind = "slider", cvar = "ifruit_lockgrace", min = 0, max = 120, step = 5, digits = 0, zeroText = "settings.lockAlways" },
+    { label = "settings.lockWallpaper", kind = "slider", cvar = "ifruit_lockwallpaper", min = 0, max = 4, step = 1, digits = 0, wallpaper = true, zeroText = "settings.sameAsHome" },
+    { header = "settings.sectionHome" },
+    { label = "settings.resetLayout", kind = "action", action = "layout" },
     { header = "settings.sectionPhone" },
     { kind = "info", text = "phoneKey" },
     { kind = "info", text = "changeKey" },
@@ -599,6 +603,12 @@ local actions = {
         run = function() return Phone.Storage.DeleteReels() end,
         arm = function(count) return Phone.L("settings.armReels", count) end,
         done = function(count) return Phone.L("settings.doneDeleted", count) end,
+    },
+    layout = {
+        count = function() return #Phone.Layout.Order + table.Count(Phone.Layout.Hidden) end,
+        run = function() Phone.Layout.Reset() return 0 end,
+        arm = function() return Phone.L("settings.armLayout") end,
+        done = function() return Phone.L("settings.doneLayout") end,
     },
     cache = {
         count = function() return Phone.Storage.CacheBytes() end,
@@ -665,7 +675,22 @@ local function cycleLockMode(direction)
     Phone.Lock.Choose(LOCK_MODES[index])
 end
 
+local function cycleRingtone(direction)
+    local count = #Phone.Ringtones()
+    local index = (GetConVar("ifruit_ringtone"):GetInt() - 1 + direction) % count + 1
+
+    RunConsoleCommand("ifruit_ringtone", tostring(index))
+
+    if not Phone.Sys.Get("silent") then surface.PlaySound(Phone.Ringtones()[index].path) end
+end
+
 local function itemValue(item)
+    if item.kind == "ringtone" then
+        local index = math.Clamp(GetConVar("ifruit_ringtone"):GetInt(), 1, #Phone.Ringtones())
+
+        return Phone.L("ringtone." .. Phone.Ringtones()[index].id)
+    end
+
     if item.kind == "lockmode" then return Phone.L("lock.mode." .. Phone.Lock.Mode()) end
     if item.kind == "language" then return languageLabel() end
     if item.kind == "slider" then return sliderValue(item) end
@@ -808,6 +833,7 @@ local function adjust(direction)
 
     if item.kind == "language" then cycleLanguage(direction) end
     if item.kind == "lockmode" then cycleLockMode(direction) end
+    if item.kind == "ringtone" then cycleRingtone(direction) end
     if item.kind == "slider" then adjustSlider(item, direction) end
     if item.kind == "toggle" then flipToggle(item) end
 end

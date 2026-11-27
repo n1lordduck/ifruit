@@ -69,6 +69,8 @@ function Phone.GetVisibleApps()
         end
     end
 
+    if Phone.Layout then return Phone.Layout.Arrange(visible, Phone.HomeEditing == true) end
+
     return visible
 end
 

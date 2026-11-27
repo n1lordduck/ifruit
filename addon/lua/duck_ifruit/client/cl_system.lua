@@ -36,6 +36,31 @@ function Sys.Quiet()
     return Sys.Get("silent") or Sys.Get("dnd")
 end
 
+local RINGTONES = {
+    { id = "bell", path = "ambient/alarms/warningbell1.wav" },
+    { id = "elevator", path = "plats/elevbell1.wav" },
+    { id = "brass", path = "ambient/misc/brass_bell_C.wav" },
+    { id = "klaxon", path = "ambient/alarms/klaxon1.wav" },
+    { id = "blip", path = "buttons/blip1.wav" },
+}
+
+---@return table[] ringtones the phone can use: { id = string, path = string }
+function Phone.Ringtones()
+    return RINGTONES
+end
+
+---@return table ringtone the chosen one
+function Phone.Ringtone()
+    local index = math.Clamp(GetConVar("ifruit_ringtone"):GetInt(), 1, #RINGTONES)
+
+    return RINGTONES[index]
+end
+
+---@return string sound path of the chosen ringtone
+function Phone.RingSound()
+    return Phone.Ringtone().path
+end
+
 ---@param path string sound that announces something (ring, notification)
 function Phone.PlayAlert(path)
     if Sys.Quiet() then return end

@@ -220,3 +220,4 @@ function Stubs.counter()
 end
 
 table.KeyFromValue = table.KeyFromValue or function(tbl, value) for k, v in pairs(tbl) do if v == value then return k end end end
+table.Count = table.Count or function(tbl) local n = 0 for _ in pairs(tbl) do n = n + 1 end return n end

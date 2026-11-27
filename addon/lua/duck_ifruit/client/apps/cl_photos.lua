@@ -247,7 +247,10 @@ function Photos.Hints()
             { "hint.grid", "BACKSPACE" },
         }
 
-        if not isReels() then table.insert(hints, 2, { "hint.setWallpaper", "W" }) end
+        if not isReels() then
+            table.insert(hints, 2, { "hint.setWallpaper", "W" })
+            table.insert(hints, 3, { "hint.setLockWallpaper", "L" })
+        end
 
         return hints
     end
@@ -405,10 +408,20 @@ local function setWallpaper()
     Phone.Toast(Phone.L("app.photos"), Phone.L("photos.wallpaperSet"))
 end
 
+local function setLockWallpaper()
+    local name = Photos.List[Photos.Sel]
+
+    if not name or isReels() then return end
+
+    Phone.SetLockPhoto(name)
+    Phone.Toast(Phone.L("app.photos"), Phone.L("photos.lockWallpaperSet"))
+end
+
 local function viewerKey(name, key)
     if name == "enter" then askCaption() end
     if key == KEY_DELETE then deleteCurrent() end
     if key == KEY_W then setWallpaper() end
+    if key == KEY_L then setLockWallpaper() end
     if name == "left" or name == "right" then moveSelection(name) end
 end
 
