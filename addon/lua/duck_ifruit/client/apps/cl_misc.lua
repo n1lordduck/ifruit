@@ -32,6 +32,51 @@ function Phone.PendingNotes()
     return count
 end
 
+local ROW_H = 56
+local LIST_TOP = 130
+local LIST_BOTTOM_MARGIN = 80
+local NOTE_MAX = 60
+
+local removed
+
+local function openCount()
+    local open = 0
+
+    for _, note in ipairs(Notes.List) do
+        if not note.done then open = open + 1 end
+    end
+
+    return open
+end
+
+local function visibleRows(h)
+    return math.max(1, math.floor((h - LIST_TOP - LIST_BOTTOM_MARGIN) / ROW_H))
+end
+
+local function firstRow(h)
+    local rows = visibleRows(h)
+
+    return math.Clamp(Notes.Sel - rows + 1, 1, math.max(1, #Notes.List - rows + 1))
+end
+
+local function drawNote(note, y, w, selected)
+    if selected then D.Round(10, y, w - 20, 50, 12, Color(232, 226, 255)) end
+
+    D.Circle(38, y + 25, 11, note.done and Color(120, 90, 240) or Color(200, 200, 210), 16)
+
+    local text = string.sub(note.text, 1, 30)
+
+    D.Text(text, "IFruit_15", 64, y + 15, note.done and C.muted or C.text)
+
+    if note.done then
+        surface.SetFont("IFruit_15")
+
+        local width = surface.GetTextSize(text)
+
+        D.Rect(64, y + 25, width, 2, C.muted)
+    end
+end
+
 function Notes.Draw(w, h)
     D.Rect(0, 0, w, h, C.card)
     D.Text(Phone.L("app.reminders"), "IFruit_30B", 28, 56, C.text)
@@ -41,51 +86,105 @@ function Notes.Draw(w, h)
         return
     end
 
-    for i, note in ipairs(Notes.List) do
-        local y = 104 + (i - 1) * 56
-        if y > h - 70 then break end
+    D.Text(Phone.L("notes.counts", openCount(), #Notes.List - openCount()), "IFruit_13", 28, 96, C.muted)
 
-        if i == Notes.Sel then D.Round(10, y, w - 20, 50, 12, Color(232, 226, 255)) end
-        D.Circle(38, y + 25, 11, note.done and Color(120, 90, 240) or Color(200, 200, 210), 16)
+    local first = firstRow(h)
 
-        local col = note.done and C.muted or C.text
-        D.Text(string.sub(note.text, 1, 30), "IFruit_15", 64, y + 15, col)
+    for row = 0, visibleRows(h) - 1 do
+        local note = Notes.List[first + row]
+
+        if not note then break end
+
+        drawNote(note, LIST_TOP + row * ROW_H, w, first + row == Notes.Sel)
     end
 end
 
-Notes.Hints = {
-    { "hint.newReminder", "ENTER" },
-    { "hint.complete", "key.right" },
-    { "hint.delete", "key.left" },
-    { "hint.exit", "BACKSPACE" },
-}
+function Notes.Hints()
+    local hints = {
+        { "hint.newReminder", "ENTER" },
+        { "hint.complete", "key.right" },
+        { "hint.delete", "key.left" },
+        { "hint.edit", "E" },
+        { "hint.clearDone", "C" },
+    }
+
+    if removed then table.insert(hints, { "hint.undo", "U" }) end
+
+    hints[#hints + 1] = { "hint.exit", "BACKSPACE" }
+
+    return hints
+end
 
 local function addNote()
-    Phone.AskText(Phone.L("notes.new"), "", 60, function(text)
+    Phone.AskText(Phone.L("notes.new"), "", NOTE_MAX, function(text)
         if text == "" then return end
-        Notes.List[#Notes.List + 1] = { text = string.sub(text, 1, 60), done = false }
+
+        Notes.List[#Notes.List + 1] = { text = string.sub(text, 1, NOTE_MAX), done = false }
+        Notes.Sel = #Notes.List
         saveNotes(Notes.List)
     end)
 end
 
-function Notes.Key(name)
+local function editNote(note)
+    Phone.AskText(Phone.L("notes.edit"), note.text, NOTE_MAX, function(text)
+        if text == "" then return end
+
+        note.text = string.sub(text, 1, NOTE_MAX)
+        saveNotes(Notes.List)
+    end)
+end
+
+local function deleteSelected()
+    removed = { note = table.remove(Notes.List, Notes.Sel), index = Notes.Sel }
+
+    Notes.Sel = math.Clamp(Notes.Sel, 1, math.max(1, #Notes.List))
+    saveNotes(Notes.List)
+end
+
+local function undoDelete()
+    if not removed then return end
+
+    table.insert(Notes.List, math.min(removed.index, #Notes.List + 1), removed.note)
+
+    Notes.Sel = math.min(removed.index, #Notes.List)
+    removed = nil
+    saveNotes(Notes.List)
+end
+
+local function clearDone()
+    local kept, cleared = {}, 0
+
+    for _, note in ipairs(Notes.List) do
+        if note.done then cleared = cleared + 1 else kept[#kept + 1] = note end
+    end
+
+    if cleared == 0 then return end
+
+    Notes.List = kept
+    Notes.Sel = math.Clamp(Notes.Sel, 1, math.max(1, #kept))
+    removed = nil
+    saveNotes(kept)
+    Phone.Toast(Phone.L("app.reminders"), Phone.L("notes.cleared", cleared))
+end
+
+function Notes.Key(name, key)
     if name == "enter" then addNote() end
     if name == "up" then Notes.Sel = math.max(1, Notes.Sel - 1) end
     if name == "down" then Notes.Sel = math.min(math.max(1, #Notes.List), Notes.Sel + 1) end
+    if key == KEY_U then undoDelete() end
+    if key == KEY_C then clearDone() end
 
     local note = Notes.List[Notes.Sel]
     if not note then return end
+
+    if key == KEY_E then editNote(note) end
 
     if name == "right" then
         note.done = not note.done
         saveNotes(Notes.List)
     end
 
-    if name == "left" then
-        table.remove(Notes.List, Notes.Sel)
-        Notes.Sel = math.Clamp(Notes.Sel, 1, math.max(1, #Notes.List))
-        saveNotes(Notes.List)
-    end
+    if name == "left" then deleteSelected() end
 end
 
 Phone.RegisterApp("reminders", Notes)
