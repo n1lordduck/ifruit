@@ -79,8 +79,11 @@ check("the report names the panel that holds keyboard focus", string.find(table.
 CreateConVar("ifruit_gripstyle", "1")
 CreateConVar("ifruit_gripcurl", "1")
 CreateConVar("ifruit_size", "0.0105")
+CreateConVar("ifruit_hold", "13 6 -14")
 
 Phone.Hold = {
+    Anchor = function() return { x = 0, y = 0, z = 64 } end,
+    YawFrame = function() return { x = 1, y = 0, z = 0 }, { x = 0, y = -1, z = 0 }, { x = 0, y = 0, z = 1 } end,
     ExtraBehind = function() return 42 end,
     HandRatio = function() return 1.06 end,
     HasBigHands = function() return false end,
@@ -101,7 +104,8 @@ Stubs.commands.ifruit_handinfo()
 check("the hand report asks the arm code to capture the next frame", Phone.Hold.CaptureTips == true)
 
 function ply:GetModel() return "models/killy.mdl" end
-ply.IFruitFrame = {}
+ply.IFruitFrame = { P = { x = 13, y = -6, z = 50 } }
+ply.IFruitAnchorBone = 7
 ply.IFruitTips = {
     { name = "index", x = -120, y = 40, z = 12, overlaps = true },
     { name = "thumb", x = 200, y = -380, z = -30, overlaps = false },
@@ -110,6 +114,7 @@ pending()
 
 local handText = table.concat(printed, "\n")
 
+check("the hand report places the phone relative to the head", string.find(handText, "13.0 in front, 6.0 to the right and -14.0 up from the head bone", 1, true) ~= nil)
 check("the hand report shows how far the hand was pushed back", string.find(handText, "pushed back 42 px", 1, true) ~= nil)
 check("the hand report lists the hand ratio", string.find(handText, "hand ratio 1.06", 1, true) ~= nil)
 check("the hand report flags a tip over the screen", string.find(handText, "index", 1, true) ~= nil and string.find(handText, "OVER THE SCREEN", 1, true) ~= nil)

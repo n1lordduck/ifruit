@@ -46,6 +46,7 @@ The UI is 400x800 logical pixels, drawn into a 512x1024 render target in `PreRen
 - `hold/cl_phonemodel.lua` draws the `.mdl` with the screen material swapped for a render target. Without the file it falls back to a generated mesh.
 - `hold/cl_occlusion.lua` approximates the body with spheres on the bones; `hold/cl_camera.lua` tests angle and height candidates and keeps the first one where no part of the screen is behind the body.
 - The phone is fixed to the character: its screen always faces the player's eyes and it is held low in front of the body (`ifruit_hold`, default 13 6 -14), as in the GTA reference. It never turns toward the camera; the orbit camera moves around it instead.
+- The hold and ear positions are measured from the head bone (`Hold.Anchor`), not from the eyes, so a head that leans with the spine carries the phone with it instead of running into the face. Models without the bone fall back to the eyes.
 - While the phone is out the view is locked and the head pitch eases to `ifruit_posture` (default 10 degrees) so the character stands straight whatever angle the player was looking at when they opened it. The heading is never changed, and the 2D phone and the Camera app do not touch the view.
 - Large hands: `cl_arm.lua` measures the middle finger the first time and scales the phone and grip (`Hold.HandRatio`, `Hold.PhoneScale`). Players with a model that has no standard arm bones get the flat 2D phone.
 

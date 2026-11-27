@@ -355,6 +355,31 @@ LocalPlayer = previousLocal
 check("the screen direction does not depend on where the camera is", (frameOne.n - frameTwo.n):Length() < 1e-9)
 check("the phone position does not depend on the camera either", (frameOne.P - frameTwo.P):Length() < 1e-9)
 
+-- the phone follows the head
+
+local leaning = newPlayer()
+local originalLookup = leaning.LookupBone
+
+function leaning:LookupBone(name)
+    if name == "ValveBiped.Bip01_Head1" then return 99 end
+
+    return originalLookup(self, name)
+end
+
+function leaning:GetBonePosition(index)
+    if index == 99 then return Vector(6, 0, 58) end
+end
+
+local forwardAxis = Angle(0, 0, 0):Forward()
+local anchoredFrame = Hold.Frame(leaning)
+local fromHead = anchoredFrame.P - Vector(6, 0, 58)
+local fromEyes = anchoredFrame.P - leaning:EyePos()
+
+check("a head that leans forward carries the phone with it", math.abs(fromHead:Dot(forwardAxis) - 15) < 0.01)
+check("the phone keeps its distance from the head, not from the eyes", math.abs(fromHead:Dot(forwardAxis) - fromEyes:Dot(forwardAxis)) > 1)
+check("the head height is followed too", math.abs(fromHead.z - (-4)) < 0.01)
+check("a model without a head bone falls back to the eyes", math.abs((Hold.Frame(newPlayer()).P - Vector(0, 0, 64)):Dot(forwardAxis) - 15) < 0.01)
+
 -- phone at the ear during a call
 
 local earer = newPlayer()

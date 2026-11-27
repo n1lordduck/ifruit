@@ -57,6 +57,21 @@ end, nil, "Prints what could stop the iFruit phone from opening. Paste the outpu
 
 local TIPS_WAIT = 0.4
 
+local function component(a, b, vector)
+    return (a.x - b.x) * vector.x + (a.y - b.y) * vector.y + (a.z - b.z) * vector.z
+end
+
+local function reportPhonePlacement(ply, frame)
+    local Hold = Phone.Hold
+    local anchor = Hold.Anchor(ply)
+    local forward, right, up = Hold.YawFrame(ply)
+    local source = ply.IFruitAnchorBone and "head bone" or "eyes"
+
+    report(string.format("hand: phone is %.1f in front, %.1f to the right and %.1f up from the %s, ifruit_hold = %q",
+        component(frame.P, anchor, forward), component(frame.P, anchor, right), component(frame.P, anchor, up), source,
+        GetConVar("ifruit_hold"):GetString()))
+end
+
 local function printTips(ply)
     local tips = ply.IFruitTips
 
@@ -71,6 +86,8 @@ local function printTips(ply)
     report(string.format("hand: model %s, hand ratio %.2f, grip style %d, curl %.2f", ply:GetModel(), ratio, GetConVar("ifruit_gripstyle"):GetInt(), GetConVar("ifruit_gripcurl"):GetFloat()))
     report(string.format("hand: phone size %.4f, big hands: %s", GetConVar("ifruit_size"):GetFloat(), yesNo(Phone.Hold.HasBigHands(ply))))
     report(string.format("hand: pushed back %.0f px to keep the fingers behind the screen", Phone.Hold.ExtraBehind(ply)))
+    if frame then reportPhonePlacement(ply, frame) end
+
     report(frame and "hand: joints and tips in phone pixels, x right, y up, z toward you (screen is 400 x 800)" or "hand: no frame")
 
     for _, row in ipairs(tips) do

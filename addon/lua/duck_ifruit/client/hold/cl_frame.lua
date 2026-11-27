@@ -206,6 +206,25 @@ local function offsetConVar(isSelfie, isPresenting)
     return "ifruit_hold"
 end
 
+local HEAD_BONE = "ValveBiped.Bip01_Head1"
+
+---@param ply Player
+---@return Vector head position: the head bone when the model has one, so the phone follows a head that leans with the spine, the eyes otherwise
+function Hold.Anchor(ply)
+    local model = ply:GetModel()
+
+    if ply.IFruitAnchorModel ~= model then
+        ply.IFruitAnchorModel = model
+        ply.IFruitAnchorBone = ply:LookupBone(HEAD_BONE) or false
+    end
+
+    local bone = ply.IFruitAnchorBone
+
+    if not bone then return ply:EyePos() end
+
+    return ply:GetBonePosition(bone) or ply:EyePos()
+end
+
 ---@param ply Player
 ---@return string|nil pose "ear", or "front" and "back" for a video call with the phone open
 function Hold.CallPose(ply)
@@ -222,7 +241,7 @@ local EAR_TILT = math.rad(12)
 
 local function earFrame(ply, forward, right, up, scale)
     local offset = Hold.ConVarVector("ifruit_ear") * scale
-    local center = ply:EyePos() + forward * offset.x + right * offset.y + up * offset.z
+    local center = Hold.Anchor(ply) + forward * offset.x + right * offset.y + up * offset.z
     local normal = right * -1
     local screenUp = (up * math.cos(EAR_TILT) + forward * math.sin(EAR_TILT)):GetNormalized()
 
@@ -252,7 +271,7 @@ function Hold.Frame(ply)
     local scale = Hold.ModelScale(ply)
 
     local offset = Hold.ConVarVector(offsetConVar(isSelfie, isPresenting)) * scale
-    local eye = ply:EyePos()
+    local eye = Hold.Anchor(ply)
     local center = eye + forward * offset.x + right * offset.y + up * offset.z
     local towardEye = (eye - center):GetNormalized()
 
