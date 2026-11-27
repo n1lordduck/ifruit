@@ -48,7 +48,7 @@ end
 scenario(KEY_B, 0.7, 1)
 check("the default key is now N", convars.ifruit_key:GetDefault() == tostring(KEY_N))
 check("a player still on the old B default moves to N", convars.ifruit_key:GetInt() == KEY_N)
-check("the preferences version is bumped", convars.ifruit_prefsversion:GetInt() == 2)
+check("the preferences version is bumped", convars.ifruit_prefsversion:GetInt() == 3)
 
 scenario(30, 0.7, 1)
 check("a player who chose another key keeps it", convars.ifruit_key:GetInt() == 30)
@@ -58,5 +58,8 @@ check("a brand new profile migrates brightness and key", convars.ifruit_brightne
 
 scenario(KEY_B, 0.7, 2)
 check("an up to date profile is left alone", convars.ifruit_key:GetInt() == KEY_B)
+
+scenario(0, 0.7, 2)
+check("a profile with no key configured gets N", convars.ifruit_key:GetInt() == KEY_N)
 
 print(counter.failures == 0 and "ALL PASSED" or "FAILURES")

@@ -10,6 +10,7 @@ local KEY_NAMES = {
     [KEY_BACKSPACE] = "back",
 }
 
+local DEFAULT_PHONE_KEY = KEY_N
 local INPUT_CLOSE_GRACE = 0.25
 local PHONE_KEY_DEBOUNCE = 0.3
 local ACTION_DEBOUNCE = 0.16
@@ -42,7 +43,7 @@ end
 
 local phoneKeyConVar
 
----@return number code key code of the phone key, 0 when ifruit_key is not a valid key
+---@return number code key code of the phone key, N when ifruit_key is empty or not a valid key
 function Phone.PhoneKeyCode()
     phoneKeyConVar = phoneKeyConVar or GetConVar("ifruit_key")
 
@@ -53,7 +54,7 @@ function Phone.PhoneKeyCode()
 
     local byName = input.GetKeyCode(convar:GetString())
 
-    return byName and byName > 0 and byName or 0
+    return byName and byName > 0 and byName or DEFAULT_PHONE_KEY
 end
 
 local function canReadKeys(ply)

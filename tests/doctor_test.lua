@@ -54,7 +54,7 @@ Stubs.convars.ifruit_key.value = "n"
 check("a key name typed in the console is understood", Phone.PhoneKeyCode() == 24)
 
 Stubs.convars.ifruit_key.value = "nonsense"
-check("an unknown name gives no key instead of an error", Phone.PhoneKeyCode() == 0)
+check("an unknown or empty key falls back to N instead of leaving the phone without a key", Phone.PhoneKeyCode() == 24)
 
 Stubs.convars.ifruit_key.value = "24"
 dofile(root .. "/lua/duck_ifruit/client/cl_doctor.lua")

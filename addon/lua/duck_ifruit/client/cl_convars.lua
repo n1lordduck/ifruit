@@ -30,7 +30,7 @@ for _, definition in ipairs(definitions) do
     CreateClientConVar(definition[1], definition[2], true, false, definition[3])
 end
 
-local PREFS_VERSION = 2
+local PREFS_VERSION = 3
 
 local function resetWhenStillOldDefault(name, oldDefault)
     local convar = GetConVar(name)
@@ -43,6 +43,7 @@ end
 local MIGRATIONS = {
     [1] = function() resetWhenStillOldDefault("ifruit_brightness", 1) end,
     [2] = function() resetWhenStillOldDefault("ifruit_key", KEY_B) end,
+    [3] = function() resetWhenStillOldDefault("ifruit_key", 0) end,
 }
 
 local function migratePreferences()

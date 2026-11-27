@@ -21,6 +21,7 @@ vgui = { GetKeyboardFocus = function() return nil end }
 gui = { IsGameUIVisible = function() return false end }
 IsFirstTimePredicted = function() return true end
 KEY_LAST = 20
+KEY_N = 14
 local held = {}
 input = { IsKeyDown = function(key) return held[key] == true end }
 CreateConVar("ifruit_key", tostring(KEY_B))
