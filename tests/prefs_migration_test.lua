@@ -49,7 +49,7 @@ end
 scenario(KEY_B, 0.7, 1)
 check("the default key is now N", convars.ifruit_key:GetDefault() == tostring(KEY_N))
 check("a player still on the old B default moves to N", convars.ifruit_key:GetInt() == KEY_N)
-check("the preferences version is bumped", convars.ifruit_prefsversion:GetInt() == 4)
+check("the preferences version is bumped", convars.ifruit_prefsversion:GetInt() == 5)
 
 scenario(30, 0.7, 1)
 check("a player who chose another key keeps it", convars.ifruit_key:GetInt() == 30)
@@ -83,5 +83,17 @@ convars.ifruit_prefsversion.value = "3"
 customRun()
 check("a hold position the player chose is kept", convars.ifruit_hold:GetString() == "10 3 -8")
 check("a camera pitch the player chose is kept", convars.ifruit_campitch:GetFloat() == 30)
+
+local fiveRun = migrate()
+convars.ifruit_hold.value = "13 6 -14"
+convars.ifruit_prefsversion.value = "4"
+fiveRun()
+check("the previous default hold moves to the natural one", convars.ifruit_hold:GetString() == convars.ifruit_hold:GetDefault())
+
+local keepRun = migrate()
+convars.ifruit_hold.value = "9 3 -12"
+convars.ifruit_prefsversion.value = "4"
+keepRun()
+check("a hold position chosen by the player survives this migration too", convars.ifruit_hold:GetString() == "9 3 -12")
 
 print(counter.failures == 0 and "ALL PASSED" or "FAILURES")

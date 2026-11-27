@@ -19,7 +19,7 @@ local definitions = {
     { "ifruit_ear", "0 6.5 -1", "Phone position at the ear during a call: forward side height" },
 
     { "ifruit_size", "0.0105", "Phone size (units per pixel)" },
-    { "ifruit_hold", "13 6 -14", "Phone position: forward side height" },
+    { "ifruit_hold", "10 2.5 -15", "Phone position: forward side height" },
     { "ifruit_selfie", "28 9 -2", "Phone position in selfie: forward side height" },
     { "ifruit_present", "22 4 0", "Phone position when showing a QR: forward side height" },
     { "ifruit_handgrip", "4 2", "Old grip (style 0): wrist to phone center, up back" },
@@ -40,7 +40,7 @@ for _, definition in ipairs(definitions) do
     CreateClientConVar(definition[1], definition[2], true, false, definition[3])
 end
 
-local PREFS_VERSION = 4
+local PREFS_VERSION = 5
 
 local function resetWhenStillOldDefault(name, oldDefault)
     local convar = GetConVar(name)
@@ -66,6 +66,7 @@ local MIGRATIONS = {
         resetWhenStillOldText("ifruit_hold", "15 5 -4")
         resetWhenStillOldDefault("ifruit_campitch", 12)
     end,
+    [5] = function() resetWhenStillOldText("ifruit_hold", "13 6 -14") end,
 }
 
 local function migratePreferences()

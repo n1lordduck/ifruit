@@ -11,6 +11,7 @@ local GRIP_OUT_PX = 70
 local GRIP_BEHIND_PX = 60
 local GRIP_DROP_PX = 40
 
+local COMFORT_REACH = 0.72
 local CLEARANCE_PX = 70
 local MAX_EXTRA_BEHIND_PX = 140
 local EXTRA_BEHIND_RATE = 0.5
@@ -300,6 +301,19 @@ local function readArm(ply, ids)
     if not plausibleArm(ply, arm) then return nil end
 
     return arm
+end
+
+---@param arm table shoulder, upperLength, foreLength
+---@param wanted Vector hand position the grip asks for
+---@return Vector the same position, pulled toward the shoulder when it would straighten the arm
+function Hold.ComfortableHand(arm, wanted)
+    local reach = (arm.upperLength + arm.foreLength) * COMFORT_REACH
+    local offset = wanted - arm.shoulder
+    local length = offset:Length()
+
+    if length <= reach then return wanted end
+
+    return arm.shoulder + offset * (reach / length)
 end
 
 local function solveArm(arm, wantedHand, poleGoal, strength)
@@ -684,7 +698,7 @@ local function buildRightArm(ply, strength)
 
     local forward, right, up = Hold.YawFrame(ply)
     local poleGoal = (right * 0.6 - up * 1.0 - forward * 0.2):GetNormalized()
-    local elbow, hand = solveArm(arm, grip.wantedHand, poleGoal, strength)
+    local elbow, hand = solveArm(arm, Hold.ComfortableHand(arm, grip.wantedHand), poleGoal, strength)
 
     frame.P = grip.restore(hand)
     ply.IFruitFrame = frame

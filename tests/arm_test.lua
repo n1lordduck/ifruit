@@ -355,6 +355,39 @@ LocalPlayer = previousLocal
 check("the screen direction does not depend on where the camera is", (frameOne.n - frameTwo.n):Length() < 1e-9)
 check("the phone position does not depend on the camera either", (frameOne.P - frameTwo.P):Length() < 1e-9)
 
+-- the arm never stretches out straight
+
+local function elbowAngle(ply)
+    local shoulder = posOf(ply, "ValveBiped.Bip01_R_UpperArm")
+    local elbow = posOf(ply, "ValveBiped.Bip01_R_Forearm")
+    local hand = posOf(ply, "ValveBiped.Bip01_R_Hand")
+    local a, b = (shoulder - elbow):GetNormalized(), (hand - elbow):GetNormalized()
+
+    return math.deg(math.acos(math.Clamp(a:Dot(b), -1, 1))), (hand - shoulder):Length()
+end
+
+local savedHold = convars.ifruit_hold
+convars.ifruit_hold = "30 6 -4"
+
+local stretched = newPlayer()
+Hold.BuildArms(stretched)
+
+local angle, distance = elbowAngle(stretched)
+
+check("a hold position far from the body still leaves the elbow bent", angle < 150)
+check("the hand stays within the comfortable reach", distance <= 20 * 0.72 + 0.01)
+
+convars.ifruit_hold = "10 2.5 -15"
+local natural = newPlayer()
+Hold.BuildArms(natural)
+local naturalAngle = elbowAngle(natural)
+
+check("the default hold bends the elbow", naturalAngle < 140 and naturalAngle > 40)
+
+convars.ifruit_hold = savedHold
+
+check("a hand already within comfort is left where it is", (Hold.ComfortableHand({ shoulder = Vector(0, 0, 0), upperLength = 10, foreLength = 10 }, Vector(3, 0, 0)) - Vector(3, 0, 0)):Length() < 1e-9)
+
 -- the phone follows the head
 
 local leaning = newPlayer()
