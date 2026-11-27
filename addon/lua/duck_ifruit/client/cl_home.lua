@@ -191,12 +191,46 @@ local function drawRing()
     D.Circle(Home.RingX, Home.RingY, ICON_R + 3, Color(20, 24, 50), 32)
 end
 
+local GLIDE_SPEED = 14
+local LIFT_SCALE = 1.18
+local SNAP_DISTANCE = 0.5
+
+local glide = {}
+
+local function glidePosition(app, targetX, targetY)
+    local state = glide[app.Id]
+
+    if not state or Home.GlideReset then
+        state = { x = targetX, y = targetY }
+        glide[app.Id] = state
+    end
+
+    local blend = 1 - math.exp(-FrameTime() * GLIDE_SPEED)
+
+    state.x = state.x + (targetX - state.x) * blend
+    state.y = state.y + (targetY - state.y) * blend
+
+    if math.abs(targetX - state.x) < SNAP_DISTANCE and math.abs(targetY - state.y) < SNAP_DISTANCE then
+        state.x, state.y = targetX, targetY
+    end
+
+    return state.x, state.y
+end
+
 local function drawIcon(app, x, y, index)
+    x, y = glidePosition(app, x, y)
+
+    local lifted = Phone.HomeEditing and Home.Grabbed and index == Home.Sel
+
     if Phone.HomeEditing and index ~= Home.Sel then
         x = x + math.sin(RealTime() * 14 + index) * WIGGLE
     end
 
-    Phone.DrawAppIcon(app, x, y, ICON_R)
+    if lifted then
+        D.Circle(x + 3, y + 7, ICON_R * LIFT_SCALE, Color(0, 0, 0, 90), 28)
+    end
+
+    Phone.DrawAppIcon(app, x, y, lifted and ICON_R * LIFT_SCALE or ICON_R)
     drawBadge(app, x, y)
 
     if Phone.HomeEditing and Phone.Layout.IsHidden(app.Id) then D.Circle(x, y, ICON_R, DIMMED, 28) end
@@ -219,11 +253,18 @@ local function drawIcons(apps)
 
     local first = (pageOf(Home.Sel) - 1) * PAGE_SIZE + 1
 
+    if Home.GlidePage ~= pageOf(Home.Sel) then
+        Home.GlidePage = pageOf(Home.Sel)
+        Home.GlideReset = true
+    end
+
     for index = first, math.min(#apps, first + PAGE_SIZE - 1) do
         local x, y = iconPos(index)
 
         drawIcon(apps[index], x, y, index)
     end
+
+    Home.GlideReset = false
 
     drawPageDots(#apps)
 end
