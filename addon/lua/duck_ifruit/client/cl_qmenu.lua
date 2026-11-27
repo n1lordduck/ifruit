@@ -5,7 +5,7 @@ local CATEGORY = "iFruit"
 local TAB = "Utilities"
 
 local DEFAULT_CVARS = {
-    "ifruit_flat", "ifruit_ignoreforce", "ifruit_key", "ifruit_wallpaper", "ifruit_brightness", "ifruit_uifps", "ifruit_callopenmic", "ifruit_callvideofps", "ifruit_ear", "ifruit_posture", "ifruit_size", "ifruit_gripstyle",
+    "ifruit_flat", "ifruit_ignoreforce", "ifruit_key", "ifruit_wallpaper", "ifruit_brightness", "ifruit_uifps", "ifruit_callopenmic", "ifruit_mapplayers", "ifruit_keepphotos", "ifruit_keepreels", "ifruit_callvideofps", "ifruit_ear", "ifruit_posture", "ifruit_size", "ifruit_gripstyle",
     "ifruit_gripangle", "ifruit_gripcurl", "ifruit_camdist", "ifruit_camyaw", "ifruit_campitch",
     "ifruit_orbitspeed", "ifruit_preload", "ifruit_roll", "ifruit_tilt", "ifruit_modelyaw",
 }

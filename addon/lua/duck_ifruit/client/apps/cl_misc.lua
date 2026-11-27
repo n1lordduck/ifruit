@@ -292,14 +292,69 @@ local Settings = {
     Name = "app.settings",
     Order = 11,
     StatusDark = true,
-    Sel = 1,
+    Sel = 2,
+    Scroll = 0,
+    ScrollTarget = 0,
+    Counts = {},
 }
 
-local rows = {
-    { "settings.wallpaper", "ifruit_wallpaper", 1, 4, 1, wallpaper = true },
-    { "settings.brightness", "ifruit_brightness", 0.3, 1, 0.1 },
-    { "settings.language", language = true },
+local LIST_TOP = 100
+local HEADER_HEIGHT = 46
+local ROW_HEIGHT = 58
+local INFO_HEIGHT = 26
+local CONFIRM_SECONDS = 3
+local SCROLL_SPEED = 12
+local SCROLL_PADDING = 10
+
+local items = {
+    { header = "settings.sectionDisplay" },
+    { label = "settings.wallpaper", kind = "slider", cvar = "ifruit_wallpaper", min = 1, max = 4, step = 1, digits = 0, wallpaper = true },
+    { label = "settings.brightness", kind = "slider", cvar = "ifruit_brightness", min = 0.3, max = 1, step = 0.1, digits = 1 },
+    { label = "settings.language", kind = "language" },
+    { header = "settings.sectionMaps" },
+    { label = "settings.mapPlayers", kind = "toggle", cvar = "ifruit_mapplayers" },
+    { header = "settings.sectionCalls" },
+    { label = "settings.callMic", kind = "toggle", cvar = "ifruit_callopenmic" },
+    { header = "settings.sectionStorage" },
+    { label = "settings.keepPhotos", kind = "slider", cvar = "ifruit_keepphotos", min = 0, max = 500, step = 10, digits = 0, zeroText = "settings.keepAll" },
+    { label = "settings.keepReels", kind = "slider", cvar = "ifruit_keepreels", min = 0, max = 100, step = 5, digits = 0, zeroText = "settings.keepAll" },
+    { label = "settings.deletePhotos", kind = "action", action = "photos" },
+    { label = "settings.deleteReels", kind = "action", action = "reels" },
+    { label = "settings.clearCache", kind = "action", action = "cache" },
+    { header = "settings.sectionPhone" },
+    { kind = "info", text = "phoneKey" },
+    { kind = "info", text = "changeKey" },
 }
+
+local actions = {
+    photos = {
+        count = function() return #Phone.ListPhotos() end,
+        run = function() return Phone.Storage.DeletePhotos() end,
+        arm = function(count) return Phone.L("settings.armPhotos", count) end,
+        done = function(count) return Phone.L("settings.doneDeleted", count) end,
+    },
+    reels = {
+        count = function() return #Phone.Reel.List() end,
+        run = function() return Phone.Storage.DeleteReels() end,
+        arm = function(count) return Phone.L("settings.armReels", count) end,
+        done = function(count) return Phone.L("settings.doneDeleted", count) end,
+    },
+    cache = {
+        count = function() return Phone.Storage.CacheBytes() end,
+        run = function() return Phone.Storage.ClearCache() end,
+        arm = function(bytes) return Phone.L("settings.armCache", Phone.Storage.FormatBytes(bytes)) end,
+        done = function() return Phone.L("settings.doneCache") end,
+        format = function(bytes) return Phone.Storage.FormatBytes(bytes) end,
+    },
+}
+
+local function refreshCounts()
+    for id, action in pairs(actions) do Settings.Counts[id] = action.count() end
+end
+
+function Settings.Open()
+    refreshCounts()
+end
 
 local function languageChoices()
     local list = { Phone.Lang.AUTO }
@@ -330,62 +385,193 @@ local function cycleLanguage(direction)
     Phone.SetLanguage(choices[index])
 end
 
-local function wallpaperLabel()
-    local value = GetConVar("ifruit_wallpaper"):GetInt()
+local function sliderValue(item)
+    local value = GetConVar(item.cvar):GetFloat()
 
-    if value == 4 then return Phone.L("settings.wallpaperGallery") end
+    if item.wallpaper and value == 4 then return Phone.L("settings.wallpaperGallery") end
+    if value == 0 and item.zeroText then return Phone.L(item.zeroText) end
 
-    return tostring(value)
+    return string.format("%." .. item.digits .. "f", value)
 end
 
-local function rowValue(row)
-    if row.language then return languageLabel() end
-    if row.wallpaper then return wallpaperLabel() end
+local function itemValue(item)
+    if item.kind == "language" then return languageLabel() end
+    if item.kind == "slider" then return sliderValue(item) end
 
-    return string.format("%.1f", GetConVar(row[2]):GetFloat())
+    if item.kind == "action" then
+        local action = actions[item.action]
+        local count = Settings.Counts[item.action] or 0
+
+        return action.format and action.format(count) or tostring(count)
+    end
+
+    return ""
+end
+
+local function selectable(item)
+    return item.kind ~= nil and item.kind ~= "info"
+end
+
+local function heightOf(item)
+    if item.header then return HEADER_HEIGHT end
+    if item.kind == "info" then return INFO_HEIGHT end
+
+    return ROW_HEIGHT
+end
+
+local function layout()
+    local positions, y = {}, 0
+
+    for index, item in ipairs(items) do
+        positions[index] = y
+        y = y + heightOf(item)
+    end
+
+    return positions, y
+end
+
+local function drawToggle(x, y, on)
+    D.Round(x, y, 52, 30, 15, on and Color(52, 199, 89) or Color(190, 192, 200))
+    D.Circle(on and x + 37 or x + 15, y + 15, 12, color_white, 18)
+end
+
+local function drawRow(item, y, w, selected)
+    D.Round(10, y, w - 20, ROW_HEIGHT - 8, 14, selected and Color(220, 232, 255) or C.card)
+    D.Text(Phone.L(item.label), "IFruit_15B", 28, y + 17, C.text)
+
+    if item.kind == "toggle" then
+        drawToggle(w - 28 - 52, y + 9, GetConVar(item.cvar):GetBool())
+        return
+    end
+
+    local color = item.kind == "action" and Color(235, 64, 52) or C.blue
+
+    D.Text(itemValue(item), "IFruit_15B", w - 28, y + 17, color, TEXT_ALIGN_RIGHT)
+end
+
+local function infoLine(item)
+    if item.text == "phoneKey" then
+        return Phone.L("settings.phoneKey", string.upper(input.GetKeyName(Phone.PhoneKeyCode()) or "?"))
+    end
+
+    return Phone.L("settings.changeKey")
+end
+
+local function easeScroll(positions, total, viewHeight)
+    local item = items[Settings.Sel]
+    local top = positions[Settings.Sel]
+    local bottom = top + heightOf(item)
+
+    if top - HEADER_HEIGHT < Settings.ScrollTarget then Settings.ScrollTarget = math.max(0, top - HEADER_HEIGHT) end
+    if bottom + SCROLL_PADDING > Settings.ScrollTarget + viewHeight then Settings.ScrollTarget = bottom + SCROLL_PADDING - viewHeight end
+
+    Settings.ScrollTarget = math.Clamp(Settings.ScrollTarget, 0, math.max(0, total - viewHeight))
+
+    local blend = 1 - math.exp(-FrameTime() * SCROLL_SPEED)
+
+    Settings.Scroll = Settings.Scroll + (Settings.ScrollTarget - Settings.Scroll) * blend
 end
 
 function Settings.Draw(w, h)
     D.Rect(0, 0, w, h, Color(242, 243, 248))
-    D.Text(Phone.L("app.settings"), "IFruit_30B", 28, 56, C.text)
 
-    for i, row in ipairs(rows) do
-        local y = 110 + (i - 1) * 70
-        if i == Settings.Sel then D.Round(10, y, w - 20, 62, 14, Color(220, 232, 255)) else D.Round(10, y, w - 20, 62, 14, C.card) end
-        D.Text(Phone.L(row[1]), "IFruit_15B", 28, y + 20, C.text)
-        D.Text(rowValue(row), "IFruit_15B", w - 28, y + 20, C.blue, TEXT_ALIGN_RIGHT)
+    local positions, total = layout()
+
+    easeScroll(positions, total, h - LIST_TOP)
+
+    for index, item in ipairs(items) do
+        local y = LIST_TOP + positions[index] - Settings.Scroll
+
+        if y > LIST_TOP - ROW_HEIGHT and y < h then
+            if item.header then
+                D.Text(string.upper(Phone.L(item.header)), "IFruit_13", 28, y + 18, C.muted)
+            elseif item.kind == "info" then
+                D.Text(infoLine(item), item.text == "phoneKey" and "IFruit_13" or "IFruit_11", 28, y + 4, C.muted)
+            else
+                drawRow(item, y, w, index == Settings.Sel)
+            end
+        end
     end
 
-    local key = input.GetKeyName(Phone.PhoneKeyCode()) or "?"
-    D.Text(Phone.L("settings.phoneKey", string.upper(key)), "IFruit_13", 28, 330, C.muted)
-    D.Text(Phone.L("settings.changeKey"), "IFruit_11", 28, 352, C.muted)
+    D.Rect(0, 0, w, LIST_TOP - 6, Color(242, 243, 248))
+    D.Text(Phone.L("app.settings"), "IFruit_30B", 28, 56, C.text)
 end
 
-Settings.Hints = {
-    { "hint.decreaseIncrease", "key.leftRight" },
-    { "hint.move", "key.upDown" },
-    { "hint.exit", "BACKSPACE" },
-}
+function Settings.Hints()
+    local item = items[Settings.Sel]
+
+    if item.kind == "toggle" then
+        return { { "hint.settingsToggle", "ENTER" }, { "hint.move", "key.upDown" }, { "hint.exit", "BACKSPACE" } }
+    end
+
+    if item.kind == "action" then
+        return { { "hint.settingsRun", "ENTER" }, { "hint.move", "key.upDown" }, { "hint.exit", "BACKSPACE" } }
+    end
+
+    return { { "hint.decreaseIncrease", "key.leftRight" }, { "hint.move", "key.upDown" }, { "hint.exit", "BACKSPACE" } }
+end
+
+local function move(direction)
+    local index = Settings.Sel
+
+    repeat
+        index = index + direction
+    until index < 1 or index > #items or selectable(items[index])
+
+    if index >= 1 and index <= #items then Settings.Sel = index end
+end
+
+local function adjustSlider(item, direction)
+    local value = math.Clamp(GetConVar(item.cvar):GetFloat() + direction * item.step, item.min, item.max)
+
+    RunConsoleCommand(item.cvar, tostring(math.Round(value, 2)))
+end
+
+local function flipToggle(item)
+    RunConsoleCommand(item.cvar, GetConVar(item.cvar):GetBool() and "0" or "1")
+end
 
 local function adjust(direction)
-    local row = rows[Settings.Sel]
+    local item = items[Settings.Sel]
 
-    if row.language then
-        cycleLanguage(direction)
+    if item.kind == "language" then cycleLanguage(direction) end
+    if item.kind == "slider" then adjustSlider(item, direction) end
+    if item.kind == "toggle" then flipToggle(item) end
+end
+
+local function runAction(item)
+    local action = actions[item.action]
+    local count = action.count()
+
+    if (Settings.Armed or "") ~= item.action or (Settings.ArmedUntil or 0) < CurTime() then
+        Settings.Armed = item.action
+        Settings.ArmedUntil = CurTime() + CONFIRM_SECONDS
+        Phone.Toast(Phone.L("app.settings"), action.arm(count))
+
         return
     end
 
-    local cvar = GetConVar(row[2])
-    local value = math.Clamp(cvar:GetFloat() + direction * row[5], row[3], row[4])
+    Settings.Armed = nil
 
-    RunConsoleCommand(row[2], tostring(math.Round(value, 2)))
+    local result = action.run()
+
+    refreshCounts()
+    Phone.Toast(Phone.L("app.settings"), action.done(result))
+end
+
+local function activate()
+    local item = items[Settings.Sel]
+
+    if item.kind == "toggle" then flipToggle(item) end
+    if item.kind == "action" then runAction(item) end
 end
 
 function Settings.Key(name)
-    if name == "up" then Settings.Sel = math.max(1, Settings.Sel - 1) end
-    if name == "down" then Settings.Sel = math.min(#rows, Settings.Sel + 1) end
+    if name == "up" then move(-1) end
+    if name == "down" then move(1) end
     if name == "left" then adjust(-1) end
     if name == "right" then adjust(1) end
+    if name == "enter" then activate() end
 end
 
 Phone.RegisterApp("settings", Settings)

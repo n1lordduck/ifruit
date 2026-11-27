@@ -47,8 +47,8 @@ Every setting, command, backup and privacy request procedure is in the [url=http
 [*] [b]Snapmatic[/b]: photo and reel feed with hearts, comments and Steam avatars. Loads in the background.
 [*] [b]WhatUp[/b]: chat with players online, with photos from your gallery. History stays on each player's PC.
 [*] [b]Camera[/b]: photos, selfies and reels, with zoom, filters and a grid.
-[*] [b]Photos[/b]: every shot in one gallery. Post it, send it, delete it or use it as your wallpaper.
-[*] [b]Maps[/b]: a live top-down map around you, with your friends on it.
+[*] [b]Photos[/b]: every shot and reel in one gallery. Post it, use it as your wallpaper, or select many and delete them together. Settings can also keep only your newest photos and reels automatically.
+[*] [b]Maps[/b]: a live top-down map around you. You can hide other players on it, and server owners can hide them for everyone or turn the app off (maps.showPlayers, maps.enabled).
 [*] [b]Paint[/b]: draw with the arrow keys and save to the gallery.
 [*] [b]Weather[/b]: reads gWeather when it is installed.
 [*] [b]BuckMe[/b]: shows your DarkRP money, or any balance you feed it through a hook.

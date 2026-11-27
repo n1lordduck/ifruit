@@ -33,6 +33,7 @@ local packages = {
             "server/sv_calls.lua",
             "server/sv_videos.lua",
             "server/sv_flatmode.lua",
+            "server/sv_maps.lua",
             "server/integrations/sv_darkrp.lua",
         },
 
@@ -61,6 +62,7 @@ local packages = {
             "client/cl_preload.lua",
             "client/cl_thumbs.lua",
             "client/cl_reelrecorder.lua",
+            "client/cl_storage.lua",
             "client/cl_home.lua",
             "client/cl_qmenu.lua",
             "client/cl_doctor.lua",

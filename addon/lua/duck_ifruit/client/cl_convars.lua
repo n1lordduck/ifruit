@@ -10,6 +10,10 @@ local definitions = {
     { "ifruit_preload", "1", "Download Snapmatic reels and photos in the background after joining (0 or 1)" },
     { "ifruit_preloaddelay", "3", "Seconds to wait after joining before downloading starts" },
 
+    { "ifruit_mapplayers", "1", "Show other players on the Maps app (0 or 1)" },
+    { "ifruit_keepphotos", "0", "Keep only this many of your newest photos, older ones are deleted automatically (0 keeps all)" },
+    { "ifruit_keepreels", "0", "Keep only this many of your newest reels, older ones are deleted automatically (0 keeps all)" },
+
     { "ifruit_callopenmic", "1", "Open the microphone automatically during calls (0 or 1)" },
     { "ifruit_callvideofps", "15", "Frames per second of the video call view" },
     { "ifruit_ear", "0 6.5 -1", "Phone position at the ear during a call: forward side height" },

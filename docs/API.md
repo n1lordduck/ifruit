@@ -130,6 +130,10 @@ Server functions and hooks:
 
 Client: `DuckIFruit.Calls.Dial(ply, video)`, `.Answer()`, `.HangUp()`, `.Pose()` and the console commands `ifruit_answer` and `ifruit_hangup`, handy to bind. Operator settings: `calls.enabled`, `calls.video`, `calls.ringSeconds`, `calls.maxMinutes`.
 
+## Storage and maps
+
+`DuckIFruit.Storage` (client) owns the player's local files: `DeletePhotos(names|nil)`, `DeleteReels(names|nil)`, `ClearCache()`, `Trim()` (applies `ifruit_keepphotos` and `ifruit_keepreels`, also run when the phone opens), `PhotoBytes`, `ReelBytes`, `CacheBytes` and `FormatBytes`. Passing no names deletes everything. `DuckIFruit.MapAvailable()` and `DuckIFruit.MapPlayersAllowed()` tell whether the server allows the Maps app and the player markers; the operator settings `maps.enabled` and `maps.showPlayers` are published as global booleans.
+
 ## Avatars
 
 `DuckIFruit.Avatars.Draw(steamId64, cx, cy, radius, name, backdrop)` draws the Steam profile picture in a circle, with a colored letter while it loads or for keys that are not a SteamID64. `backdrop` is the color behind the avatar, used for the rounded edge. `DuckIFruit.Avatars.Get(key)` returns the cached panel (or nil) and `DuckIFruit.Avatars.Count()` tells how many are kept (limit 64).

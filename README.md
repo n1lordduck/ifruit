@@ -23,8 +23,8 @@ A phone for Garry's Mod, inspired by the phones of the GTA series. It is a real 
 | Snapmatic | Photo and reel feed with hearts, comments and Steam avatars. Loads in the background. |
 | WhatUp | Chat with players online, with photos from your gallery. History stays on each player's PC. |
 | Camera | Photos, selfies and reels, with zoom, filters and a grid. |
-| Photos | Every shot in one gallery. Post it, send it, delete it or use it as your wallpaper. |
-| Maps | A live top-down map around you, with your friends on it. |
+| Photos | Every shot and reel in one gallery. Post it, use it as your wallpaper, or select many and delete them together. Shows how much space they take. |
+| Maps | A live top-down map around you. Other players can be switched off (P), and servers can hide them or turn the app off. |
 | Paint | Draw with the arrow keys and save to the gallery. |
 | Weather | Reads gWeather when it is installed. |
 | BuckMe | Shows the player's money (DarkRP out of the box, or any addon through a hook). |
@@ -43,6 +43,8 @@ cp -r addon "<garrysmod>/addons/ifruit"
 ```
 
 Restart the game or server. Press **N** (rebindable in the Q menu) to take the phone out. Arrow keys move, **ENTER** selects, **BACKSPACE** goes back.
+
+In Photos, **TAB** switches between photos and reels, **S** starts selecting, **ENTER** marks, **A** marks everything and **DELETE** (pressed twice) deletes what is marked. The Settings app has a Storage section to delete all photos or reels, clear the downloads cache, and keep only your newest photos and reels automatically.
 
 To call someone, open Contacts and press **C** for a voice call or **V** for a video call. During a call **M** mutes, **C** switches the camera in a video call and **BACKSPACE** hangs up. The commands `ifruit_answer` and `ifruit_hangup` can be bound to keys.
 

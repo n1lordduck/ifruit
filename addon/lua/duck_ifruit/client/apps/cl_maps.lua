@@ -22,6 +22,24 @@ local Maps = {
     NextRender = 0,
 }
 
+---@return boolean false when the server turned the Maps app off
+function Phone.MapAvailable()
+    return GetGlobalBool("IFruitMapEnabled", true)
+end
+
+---@return boolean false when the server hides other players on the map
+function Phone.MapPlayersAllowed()
+    return GetGlobalBool("IFruitMapPlayers", true)
+end
+
+local function playersShown()
+    return Phone.MapPlayersAllowed() and GetConVar("ifruit_mapplayers"):GetBool()
+end
+
+function Maps.Hidden()
+    return not Phone.MapAvailable()
+end
+
 local function mapTarget()
     return GetRenderTarget("IFruitMap", MAP_SIZE, MAP_SIZE)
 end
@@ -137,10 +155,12 @@ function Maps.Draw(w, h)
 
     D.Rect(0, 0, w, h, HAZE)
 
-    for _, ply in ipairs(player.GetAll()) do
-        if ply ~= LocalPlayer() and ply:Alive() then
-            local x, y = worldToMap(ply:GetPos(), w, h)
-            if x > 0 and x < w and y > 0 and y < h then drawBlip(x, y, Color(255, 90, 140), ply:Nick()) end
+    if playersShown() then
+        for _, ply in ipairs(player.GetAll()) do
+            if ply ~= LocalPlayer() and ply:Alive() then
+                local x, y = worldToMap(ply:GetPos(), w, h)
+                if x > 0 and x < w and y > 0 and y < h then drawBlip(x, y, Color(255, 90, 140), ply:Nick()) end
+            end
         end
     end
 
@@ -153,17 +173,39 @@ function Maps.Draw(w, h)
     D.Text(Phone.L("app.maps"), "IFruit_18B", 70, 24, INK)
     D.Text(game.GetMap(), "IFruit_13", 70, 48, INK_SOFT)
     D.Text(Phone.L("maps.units", math.floor(Maps.Range)), "IFruit_13", w - 34, 36, INK_SOFT, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+
+    if not playersShown() then
+        D.Text(Phone.L("maps.playersOff"), "IFruit_11", w - 34, 54, INK_SOFT, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+    end
 end
 
-Maps.Hints = {
-    { "hint.zoomIn", "key.up" },
-    { "hint.zoomOut", "key.down" },
-    { "hint.exit", "BACKSPACE" },
-}
+function Maps.Hints()
+    local hints = {
+        { "hint.zoomIn", "key.up" },
+        { "hint.zoomOut", "key.down" },
+    }
 
-function Maps.Key(name)
+    if Phone.MapPlayersAllowed() then hints[#hints + 1] = { "hint.mapPlayers", "P" } end
+
+    hints[#hints + 1] = { "hint.exit", "BACKSPACE" }
+
+    return hints
+end
+
+local function togglePlayers()
+    if not Phone.MapPlayersAllowed() then
+        Phone.Toast(Phone.L("app.maps"), Phone.L("maps.playersLocked"))
+
+        return
+    end
+
+    RunConsoleCommand("ifruit_mapplayers", GetConVar("ifruit_mapplayers"):GetBool() and "0" or "1")
+end
+
+function Maps.Key(name, key)
     if name == "up" then Maps.Range = math.max(300, Maps.Range * 0.8) end
     if name == "down" then Maps.Range = math.min(8000, Maps.Range * 1.25) end
+    if key == KEY_P then togglePlayers() end
 end
 
 Phone.RegisterApp("maps", Maps)

@@ -254,6 +254,28 @@ Settings.Register({
 })
 
 Settings.Register({
+    id = "maps.enabled",
+    type = "bool",
+    default = true,
+    group = "phone",
+    title = "Maps app enabled",
+    summary = "Turns the Maps app on or off for everyone.",
+    details = "The Maps app draws a live top-down view of the map around the player. With it off the app disappears from the phone.",
+    impact = "Removes no data.",
+})
+
+Settings.Register({
+    id = "maps.showPlayers",
+    type = "bool",
+    default = true,
+    group = "phone",
+    title = "Show players on Maps",
+    summary = "Lets the Maps app show other players as markers.",
+    details = "When off, the Maps app only shows the map and the player's own position. Players can already hide other players on their own phone, this switch makes it a server rule. Turn it off on servers where knowing where everyone is would break the game, such as hide and seek or roleplay with secrecy.",
+    impact = "Removes no data.",
+})
+
+Settings.Register({
     id = "calls.enabled",
     type = "bool",
     default = true,

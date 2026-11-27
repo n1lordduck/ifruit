@@ -118,6 +118,36 @@ The 2D phone shows in a corner of the screen, with no arm, no third-person camer
 
 Effect: Deletes nothing. Applies the next time each player opens the phone.
 
+#### Maps app enabled
+
+| Field | Value |
+|-------|-------|
+| Identifier | `maps.enabled` |
+| ConVar | `ifruit_cfg_maps_enabled` |
+| Default | on |
+| Range | on or off |
+
+Turns the Maps app on or off for everyone.
+
+The Maps app draws a live top-down view of the map around the player. With it off the app disappears from the phone.
+
+Effect: Removes no data.
+
+#### Show players on Maps
+
+| Field | Value |
+|-------|-------|
+| Identifier | `maps.showPlayers` |
+| ConVar | `ifruit_cfg_maps_showPlayers` |
+| Default | on |
+| Range | on or off |
+
+Lets the Maps app show other players as markers.
+
+When off, the Maps app only shows the map and the player's own position. Players can already hide other players on their own phone, this switch makes it a server rule. Turn it off on servers where knowing where everyone is would break the game, such as hide and seek or roleplay with secrecy.
+
+Effect: Removes no data.
+
 ### Uploads
 
 #### Uploads enabled

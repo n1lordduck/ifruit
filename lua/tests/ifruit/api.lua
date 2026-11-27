@@ -145,6 +145,14 @@ return {
         },
 
         {
+            name = "The map rules are published to the clients",
+            func = function()
+                expect( GetGlobalBool( "IFruitMapEnabled", false ) ).to.beTrue()
+                expect( GetGlobalBool( "IFruitMapPlayers", false ) ).to.beTrue()
+            end
+        },
+
+        {
             name = "Player keys are stable digit strings",
             func = function()
                 expect( DuckIFruit.PlayerKey( NULL ) ).to.equal( "0" )
