@@ -81,6 +81,8 @@ local packages = {
             "client/apps/cl_recents.lua",
             "client/apps/cl_maps.lua",
             "client/apps/cl_misc.lua",
+            "client/apps/cl_notes.lua",
+            "client/apps/cl_calculator.lua",
 
             "client/integrations/cl_gweather.lua",
             "client/integrations/cl_darkrp.lua",

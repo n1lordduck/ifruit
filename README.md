@@ -30,6 +30,8 @@ A phone for Garry's Mod, inspired by the phones of the GTA series. It is a real 
 | BuckMe | Shows the player's money (DarkRP out of the box, or any addon through a hook), with a recent activity list. |
 | Call | Voice and video calls. The voice reaches the other player at any distance, even on proximity chat servers. Video is a live view from their phone camera, with front and back cameras, and the characters hold the phone at the ear or in front of them. |
 | Contacts | Online players with their DarkRP job, favorites kept first, and who is on a call. |
+| Calculator | A phone calculator: type with the keyboard or move over the buttons. |
+| Notes | Longer notes, pinned ones stay on top. |
 | Recents | Call history with missed calls, a badge for the unseen ones, and one key to call back (voice or video). |
 | Lock screen and quick settings | A lock screen (swipe, PIN or pattern) with notifications, and a panel opened with UP on the home screen: airplane mode, Do Not Disturb, silent, brightness and the notification list. |
 | Reminders, WAiNK, Settings | A to-do list with edit, undo and clear done, an entity scanner with distance and scan history and the phone preferences. |
