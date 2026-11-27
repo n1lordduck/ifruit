@@ -241,12 +241,28 @@ function Phone.IsWeatherProviderReady(id)
     return not def.IsAvailable or def.IsAvailable() == true
 end
 
+local WEATHER_FADE_SECONDS = 0.6
+
+local function weatherFade()
+    return math.Clamp((RealTime() - (Weather.OpenedAt or 0)) / WEATHER_FADE_SECONDS, 0, 1)
+end
+
+function Weather.Open()
+    Weather.OpenedAt = RealTime()
+end
+
 local function drawWeatherInfo(info, w, h)
+    local fade = weatherFade()
+    local white = Color(255, 255, 255, 255 * fade)
+    local soft = Color(255, 255, 255, 180 * fade)
+    local lift = (1 - fade) * 14
+
     D.VGradient(0, 0, w, h, info.top or Color(60, 150, 255), info.bottom or Color(160, 215, 255), 50)
-    D.Text(info.place or "", "IFruit_22B", w / 2, 130, color_white, TEXT_ALIGN_CENTER)
-    D.Text(info.temp or "--", "IFruit_44B", w / 2, 190, color_white, TEXT_ALIGN_CENTER)
-    D.Text(info.label, "IFruit_18B", w / 2, 260, color_white, TEXT_ALIGN_CENTER)
-    D.Text(info.detail or "", "IFruit_13", w / 2, 300, Color(255, 255, 255, 180), TEXT_ALIGN_CENTER)
+    D.Text(os.date("%A, %d/%m  %H:%M"), "IFruit_13", w / 2, 96 + lift, soft, TEXT_ALIGN_CENTER)
+    D.Text(info.place or "", "IFruit_22B", w / 2, 130 + lift, white, TEXT_ALIGN_CENTER)
+    D.Text(info.temp or "--", "IFruit_44B", w / 2, 190 + lift, white, TEXT_ALIGN_CENTER)
+    D.Text(info.label, "IFruit_18B", w / 2, 260 + lift, white, TEXT_ALIGN_CENTER)
+    D.Text(info.detail or "", "IFruit_13", w / 2, 300 + lift, soft, TEXT_ALIGN_CENTER)
 end
 
 local function drawWeatherEmpty(w, h)
@@ -310,6 +326,45 @@ local function estimatedValue(ent)
     return math.floor(mass * 3 + 40)
 end
 
+local HISTORY_LIMIT = 8
+local SCAN_SECONDS = 1.2
+
+local scans = {}
+
+local function describeEntity(ent)
+    return ent:IsPlayer() and ent:Nick() or ent:GetClass()
+end
+
+local function saveScan(ent)
+    local entry = { name = describeEntity(ent), value = estimatedValue(ent), at = os.time() }
+
+    table.insert(scans, 1, entry)
+
+    if #scans > HISTORY_LIMIT then scans[#scans] = nil end
+
+    Phone.Toast("WAiNK", Phone.L("waink.saved", entry.name))
+end
+
+local function distanceMeters(ent)
+    return math.Round(LocalPlayer():GetPos():Distance(ent:GetPos()) * 0.0254, 1)
+end
+
+local function drawScanHistory(w)
+    D.Text(Phone.L("waink.history"), "IFruit_22B", 40, 170, color_white)
+
+    if #scans == 0 then
+        D.Text(Phone.L("waink.noHistory"), "IFruit_15", 40, 214, Color(255, 255, 255, 150))
+        return
+    end
+
+    for index, entry in ipairs(scans) do
+        local y = 214 + (index - 1) * 48
+
+        D.Text(string.sub(entry.name, 1, 20), "IFruit_15B", 40, y, color_white)
+        D.Text(os.date("%H:%M", entry.at) .. "  $" .. entry.value, "IFruit_13", 40, y + 20, Color(255, 255, 255, 150))
+    end
+end
+
 local function drawScanInfo(ent, w)
     local model = string.GetFileFromFilename(ent:GetModel() or "?")
     local rows = {
@@ -318,10 +373,11 @@ local function drawScanInfo(ent, w)
         { Phone.L("waink.health"), ent:Health() .. "" },
         { Phone.L("waink.owner"), entityOwner(ent) },
         { Phone.L("waink.value"), "$" .. estimatedValue(ent) },
+        { Phone.L("waink.distance"), distanceMeters(ent) .. " m" },
     }
 
     for i, row in ipairs(rows) do
-        local y = 330 + (i - 1) * 52
+        local y = 300 + (i - 1) * 52
         D.Text(row[1], "IFruit_13", 40, y, Color(255, 255, 255, 150))
         D.Text(row[2], "IFruit_18B", 40, y + 16, color_white)
     end
@@ -330,6 +386,11 @@ end
 function Waink.Draw(w, h)
     D.VGradient(0, 0, w, h, Color(40, 10, 30), Color(10, 8, 20), 40)
     D.Text("WAiNK", "IFruit_30B", w / 2, 110, Color(255, 70, 120), TEXT_ALIGN_CENTER)
+    if Waink.ShowHistory then
+        drawScanHistory(w)
+        return
+    end
+
     local ent = aimedEntity()
 
     if ent ~= Waink.ScanEnt then
@@ -342,7 +403,7 @@ function Waink.Draw(w, h)
         return
     end
 
-    local progress = math.Clamp((CurTime() - Waink.ScanStart) / 1.2, 0, 1)
+    local progress = math.Clamp((CurTime() - Waink.ScanStart) / SCAN_SECONDS, 0, 1)
     D.Rect(40, 170, w - 80, 8, Color(255, 255, 255, 40))
     D.Rect(40, 170, (w - 80) * progress, 8, Color(255, 70, 120))
 
@@ -354,7 +415,31 @@ function Waink.Draw(w, h)
     drawScanInfo(ent, w)
 end
 
-Waink.Hints = { { "hint.exit", "BACKSPACE" } }
+function Waink.Hints()
+    if Waink.ShowHistory then
+        return { { "hint.scanner", "H" }, { "hint.exit", "BACKSPACE" } }
+    end
+
+    return { { "hint.saveScan", "ENTER" }, { "hint.history", "H" }, { "hint.exit", "BACKSPACE" } }
+end
+
+function Waink.Key(name, key)
+    if key == KEY_H then Waink.ShowHistory = not Waink.ShowHistory end
+
+    if name ~= "enter" or Waink.ShowHistory then return end
+
+    local ent = Waink.ScanEnt
+
+    if IsValid(ent) and CurTime() - Waink.ScanStart >= SCAN_SECONDS then saveScan(ent) end
+end
+
+function Waink.Back()
+    if not Waink.ShowHistory then return false end
+
+    Waink.ShowHistory = false
+
+    return true
+end
 
 Phone.RegisterApp("waink", Waink)
 

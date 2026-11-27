@@ -116,14 +116,23 @@ local function drawBadge(app, x, y)
     end
 end
 
+local RING_SPEED = 16
+
+local function drawRing()
+    local x, y = iconPos(Home.Sel)
+
+    Home.RingX = Home.RingX and Lerp(math.min(1, FrameTime() * RING_SPEED), Home.RingX, x) or x
+    Home.RingY = Home.RingY and Lerp(math.min(1, FrameTime() * RING_SPEED), Home.RingY, y) or y
+
+    D.Circle(Home.RingX, Home.RingY, ICON_R + 6, Color(255, 255, 255, 235), 32)
+    D.Circle(Home.RingX, Home.RingY, ICON_R + 3, Color(20, 24, 50), 32)
+end
+
 local function drawIcons()
+    if #Phone.GetVisibleApps() > 0 then drawRing() end
+
     for i, app in ipairs(Phone.GetVisibleApps()) do
         local x, y = iconPos(i)
-
-        if i == Home.Sel then
-            D.Circle(x, y, ICON_R + 6, Color(255, 255, 255, 235), 32)
-            D.Circle(x, y, ICON_R + 3, Color(20, 24, 50), 32)
-        end
 
         Phone.DrawAppIcon(app, x, y, ICON_R)
         drawBadge(app, x, y)

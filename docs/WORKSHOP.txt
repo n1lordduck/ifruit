@@ -54,7 +54,7 @@ Every setting, command, backup and privacy request procedure is in the [url=http
 [*] [b]BuckMe[/b]: shows your DarkRP money, or any balance you feed it through a hook, with a recent activity list.
 [*] [b]Call[/b]: voice and video calls from Contacts. The voice reaches the other player at any distance, even on servers with proximity chat. Video is a live view from their phone camera, with front and back cameras, and your character holds the phone at the ear or in front of them.
 [*] [b]Contacts[/b]: online players with their DarkRP job, favorites kept first and who is on a call.
-[*] [b]Reminders, WAiNK and Settings[/b]: a to-do list with edit, undo and clear done, an entity scanner and the phone preferences.
+[*] [b]Reminders, WAiNK and Settings[/b]: a to-do list with edit, undo and clear done, an entity scanner with distance and scan history and the phone preferences.
 [*] A real 3D phone in your hand with arm IK and an orbiting camera, or a flat 2D phone for models that cannot hold it.
 [*] Adjustable grip, size and camera in the Q menu (Utilities, iFruit).
 [*] Five languages that follow your game language: English, Portuguese, German, Russian and Spanish.
