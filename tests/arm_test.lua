@@ -254,7 +254,7 @@ local reported = newPlayer()
 Hold.BuildArms(reported)
 
 check("the capture flag is consumed by one build", Hold.CaptureTips == false)
-check("the report has the four fingers and the thumb", reported.IFruitTips ~= nil and #reported.IFruitTips == 5)
+check("the report lists every joint and tip of the fingers and the thumb", reported.IFruitTips ~= nil and #reported.IFruitTips == 20)
 
 local rowsAreNumbers = true
 for _, row in ipairs(reported.IFruitTips or {}) do
@@ -311,6 +311,20 @@ if overlapsBefore then
 else
     check("the synthetic finger can reach the screen for the test", false)
 end
+
+local stuck = fingerMatrices()
+stuck[1].pos = Vector(-10, 0, -20)
+stuck[2].pos = Vector(-14, 0, 3)
+stuck[3].pos = Vector(-18, 0, 3)
+check("a finger lying in front of the screen overlaps", Hold.TipOverlapsScreen(stuck[2].pos, testFrame, 1))
+Hold.EaseOffScreen(ids, stuck, chain, { 50, 50, 50 }, axis, grip, Vector(0, 0, -1))
+
+local stillOver = false
+for index = 1, 3 do
+    if Hold.TipOverlapsScreen(stuck[index].pos, testFrame, 1) then stillOver = true end
+end
+
+check("a finger that uncurling cannot clear is tucked behind the phone", not stillOver)
 
 local calm = fingerMatrices()
 Hold.CurlChain(ids, calm, chain, { 2, 2, 2 }, axis)

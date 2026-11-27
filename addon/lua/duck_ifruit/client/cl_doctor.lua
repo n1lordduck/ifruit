@@ -70,10 +70,10 @@ local function printTips(ply)
 
     report(string.format("hand: model %s, hand ratio %.2f, grip style %d, curl %.2f", ply:GetModel(), ratio, GetConVar("ifruit_gripstyle"):GetInt(), GetConVar("ifruit_gripcurl"):GetFloat()))
     report(string.format("hand: phone size %.4f, big hands: %s", GetConVar("ifruit_size"):GetFloat(), yesNo(Phone.Hold.HasBigHands(ply))))
-    report(frame and "hand: tips in phone pixels, x right, y up, z toward you (screen is 400 x 800)" or "hand: no frame")
+    report(frame and "hand: joints and tips in phone pixels, x right, y up, z toward you (screen is 400 x 800)" or "hand: no frame")
 
     for _, row in ipairs(tips) do
-        report(string.format("  %-7s x %7.0f  y %7.0f  z %7.0f  %s", row.name, row.x, row.y, row.z, row.overlaps and "OVER THE SCREEN" or "ok"))
+        report(string.format("  %-12s x %7.0f  y %7.0f  z %7.0f  %s", row.name, row.x, row.y, row.z, row.overlaps and "OVER THE SCREEN" or "ok"))
     end
 end
 

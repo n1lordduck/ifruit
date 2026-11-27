@@ -121,6 +121,7 @@ end
 local function lookupFingers(ply, ids, prefix)
     ids.thumbChain = lookupChain(ply, prefix, THUMB_NAMES)
     ids.fingerChains = {}
+    ids.fingerLabels = {}
     ids.subtrees = {}
 
     for _, names in ipairs(FINGER_NAMES) do
@@ -128,6 +129,7 @@ local function lookupFingers(ply, ids, prefix)
 
         if #chain > 0 then
             ids.fingerChains[#ids.fingerChains + 1] = chain
+            ids.fingerLabels[#ids.fingerChains] = names[1]
         end
     end
 
@@ -377,7 +379,27 @@ local function chainOverlapsScreen(matrices, chain, grip)
     return false
 end
 
-local function easeOffScreen(ids, matrices, chain, angles, axis, grip)
+local function tuckBehind(ids, matrices, chain, direction)
+    local base = matrices[chain[1]]
+    local tip = fingertipOf(matrices, chain)
+
+    if not base or not tip then return end
+
+    local pivot = base:GetTranslation()
+    local current = tip - pivot
+
+    if current:Length() < 0.0001 then return end
+
+    local transform = { p0 = pivot, p1 = pivot, rots = { arcBetween(current:GetNormalized(), direction) } }
+
+    for member in pairs(ids.subtrees[chain[1]] or { [chain[1]] = true }) do
+        if matrices[member] then
+            matrices[member] = applyRigid(matrices[member], transform)
+        end
+    end
+end
+
+local function easeOffScreen(ids, matrices, chain, angles, axis, grip, safeDirection)
     if not grip.frame then return end
 
     for _ = 1, OVERLAP_STEPS do
@@ -391,6 +413,10 @@ local function easeOffScreen(ids, matrices, chain, angles, axis, grip)
 
         curlChain(ids, matrices, chain, undo, axis)
     end
+
+    if safeDirection and chainOverlapsScreen(matrices, chain, grip) then
+        tuckBehind(ids, matrices, chain, safeDirection)
+    end
 end
 
 local function applyCurl(ids, matrices, grip, strength)
@@ -400,13 +426,13 @@ local function applyCurl(ids, matrices, grip, strength)
         local angles = curlAngles(FINGER_CURL, multiplier, index)
 
         curlChain(ids, matrices, chain, angles, grip.fingerAxis)
-        easeOffScreen(ids, matrices, chain, angles, grip.fingerAxis, grip)
+        easeOffScreen(ids, matrices, chain, angles, grip.fingerAxis, grip, grip.tuckFinger)
     end
 
     local thumbAngles = curlAngles(THUMB_CURL, multiplier, 0)
 
     curlChain(ids, matrices, ids.thumbChain, thumbAngles, grip.thumbAxis)
-    easeOffScreen(ids, matrices, ids.thumbChain, thumbAngles, grip.thumbAxis, grip)
+    easeOffScreen(ids, matrices, ids.thumbChain, thumbAngles, grip.thumbAxis, grip, grip.tuckThumb)
 end
 
 local function gripOffsets(scale)
@@ -451,6 +477,8 @@ local function wrapGrip(ply, frame, scale)
         curl = true,
         frame = frame,
         size = size,
+        tuckFinger = (direction * 0.5 - frame.n * 0.85):GetNormalized(),
+        tuckThumb = (thumbSide * 0.6 - frame.n * 0.8):GetNormalized(),
         fingerAxis = direction:Cross(frame.n):GetNormalized(),
         thumbAxis = thumbSide:Cross(frame.n):GetNormalized(),
         wantedHand = frame.P + frame.r * outside - frame.n * behind - frame.u * drop,
@@ -509,33 +537,40 @@ local function rememberHand(ply, ids, arm)
     Hold.RememberHand(model, measureMiddleFinger(ply, ids, arm), Hold.ModelScale(ply))
 end
 
----@return table[] one row per finger: name, x, y, z in phone pixels (x right, y up, z toward the viewer) and whether the tip is over the screen
+---@return table[] one row per joint and tip: name, x, y, z in phone pixels (x right, y up, z toward the viewer) and whether it is over the screen
 local function describeTips(ids, matrices, frame, grip)
     local rows = {}
     local size = grip.size or GetConVar("ifruit_size"):GetFloat()
-    local names = { "index", "middle", "ring", "pinky" }
 
-    local function describe(name, chain)
-        local tip = fingertipOf(matrices, chain)
-
-        if not tip then return end
-
-        local offset = tip - frame.P
+    local function row(name, position)
+        local offset = position - frame.P
 
         rows[#rows + 1] = {
             name = name,
             x = offset:Dot(frame.r) / size,
             y = offset:Dot(frame.u) / size,
             z = offset:Dot(frame.n) / size,
-            overlaps = Hold.TipOverlapsScreen(tip, frame, size),
+            overlaps = Hold.TipOverlapsScreen(position, frame, size),
         }
     end
 
-    for index, chain in ipairs(ids.fingerChains) do
-        describe(names[index] or ("finger" .. index), chain)
+    local function describe(label, chain)
+        for index, bone in ipairs(chain) do
+            local matrix = matrices[bone]
+
+            if matrix then row(label .. "/" .. index, matrix:GetTranslation()) end
+        end
+
+        local tip = fingertipOf(matrices, chain)
+
+        if tip then row(label .. "/tip", tip) end
     end
 
-    describe("thumb", ids.thumbChain)
+    for index, chain in ipairs(ids.fingerChains) do
+        describe(ids.fingerLabels and ids.fingerLabels[index] or ("Finger" .. index), chain)
+    end
+
+    describe("Finger0", ids.thumbChain)
 
     return rows
 end
