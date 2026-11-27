@@ -44,7 +44,8 @@ local function stateReport()
     report(string.format("alive: %s, in vehicle: %s, observer mode: %d", yesNo(ply:Alive()), yesNo(ply:InVehicle()), ply:GetObserverMode()))
     report("locked by the server: " .. yesNo(ply:GetNWBool("IFruitLocked")))
     report("blocked by another addon (DuckIFruitCanOpen): " .. yesNo(hook.Run("DuckIFruitCanOpen", ply) == false))
-    report(string.format("typing in chat: %s, game menu open: %s, keyboard focus: %s", yesNo(ply:IsTyping()), yesNo(gui.IsGameUIVisible()), focusName()))
+    report(string.format("typing in chat: %s, keyboard focus: %s", yesNo(ply:IsTyping()), focusName()))
+    report(string.format("game menu or console open: %s (yes is normal while you run this command from the console)", yesNo(gui.IsGameUIVisible())))
     report(string.format("can open right now: %s, open: %s", yesNo(Phone.CanOpen()), yesNo(Phone.IsOpen)))
 end
 

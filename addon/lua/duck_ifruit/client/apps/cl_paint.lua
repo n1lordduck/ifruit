@@ -215,7 +215,7 @@ local function currentSpeed(now)
 end
 
 local function canMove()
-    return Phone.IsOpen and Phone.Current == Paint and not Phone.Input and not vgui.GetKeyboardFocus() and Phone.Anim > 0.5
+    return Phone.IsOpen and Phone.Current == Paint and not Phone.Input and not IsValid(vgui.GetKeyboardFocus()) and Phone.Anim > 0.5
 end
 
 local function moveCursorBy(dx, dy)

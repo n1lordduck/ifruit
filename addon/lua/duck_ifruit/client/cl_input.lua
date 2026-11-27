@@ -58,7 +58,7 @@ end
 
 local function canReadKeys(ply)
     if not IsValid(ply) or not ply:Alive() then return false end
-    if vgui.GetKeyboardFocus() or gui.IsGameUIVisible() then return false end
+    if IsValid(vgui.GetKeyboardFocus()) or gui.IsGameUIVisible() then return false end
 
     return not ply:IsTyping()
 end

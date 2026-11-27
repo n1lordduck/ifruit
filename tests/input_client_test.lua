@@ -16,7 +16,7 @@ local function tick(seconds) clock = clock + seconds end
 
 local ply = { IsTyping = function() return false end, Alive = function() return true end }
 LocalPlayer = function() return ply end
-IsValid = function(o) return o ~= nil end
+IsValid = function(o) return o ~= nil and o.valid ~= false end
 vgui = { GetKeyboardFocus = function() return nil end }
 gui = { IsGameUIVisible = function() return false end }
 IsFirstTimePredicted = function() return true end
@@ -113,6 +113,20 @@ check("a key already held when the phone opens is not counted as a press", #keys
 held[KEY_ENTER] = false
 poll()
 input.IsKeyDown = realIsKeyDown
+
+local realFocus = vgui.GetKeyboardFocus
+vgui.GetKeyboardFocus = function() return { valid = false } end
+tick(1)
+local beforeNull = #keys
+press(ply, KEY_C)
+check("an invalid (NULL) keyboard focus does not block the keys", #keys == beforeNull + 1)
+
+vgui.GetKeyboardFocus = function() return { valid = true } end
+tick(1)
+beforeNull = #keys
+press(ply, KEY_C)
+check("a real focused panel still blocks the keys", #keys == beforeNull)
+vgui.GetKeyboardFocus = realFocus
 
 local blockArrows = Stubs.hooks["PlayerBindPress"]["DuckIFruit.BlockArrows"]
 
