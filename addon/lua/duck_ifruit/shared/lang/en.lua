@@ -141,6 +141,8 @@ DuckIFruit.Lang.Add("en", {
     ["net.photoFailed"] = "Could not prepare the photo",
     ["net.reelFailed"] = "Could not prepare the reel",
     ["notes.empty"] = "Nothing to do",
+    ["srv.statusOff"] = "Status is turned off on this server",
+    ["srv.statusEmpty"] = "Write something first",
     ["app.phone"] = "Phone",
     ["phone.tabRecents"] = "Recents",
     ["phone.tabFavorites"] = "Favorites",

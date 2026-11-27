@@ -6,7 +6,7 @@ DuckIFruit = {}
 
 for _, path in ipairs({
     "shared/sh_framework.lua", "shared/sh_config.lua", "shared/sh_settings.lua", "shared/sh_media.lua",
-    "server/sv_util.lua", "server/sv_settings.lua", "server/sv_moderation.lua", "server/sv_chat.lua", "server/sv_system.lua",
+    "server/sv_util.lua", "server/sv_settings.lua", "server/sv_moderation.lua", "server/sv_chat.lua", "server/sv_system.lua", "server/sv_status.lua",
 }) do
     Stubs.load(root, path)
 end

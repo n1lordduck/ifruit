@@ -10,13 +10,14 @@ Settings.Groups = {
     feed = "Feed and storage",
     chat = "Messages",
     calls = "Calls",
+    status = "Status",
     videos = "Reels videos",
     moderation = "Moderation",
     retention = "Automatic cleanup",
     audit = "Audit",
 }
 
-Settings.GroupOrder = { "phone", "uploads", "feed", "retention", "chat", "calls", "videos", "moderation", "audit" }
+Settings.GroupOrder = { "phone", "uploads", "feed", "retention", "chat", "status", "calls", "videos", "moderation", "audit" }
 
 local TRUE_WORDS = { ["1"] = true, ["true"] = true, ["yes"] = true, ["sim"] = true, ["on"] = true }
 local FALSE_WORDS = { ["0"] = true, ["false"] = true, ["no"] = true, ["nao"] = true, ["off"] = true }
@@ -309,6 +310,42 @@ Settings.Register({
     summary = "How long a call rings before it counts as missed.",
     details = "After this time without an answer the call ends and the person called sees a missed call.",
     impact = "Removes no data.",
+})
+
+Settings.Register({
+    id = "status.enabled",
+    type = "bool",
+    default = true,
+    group = "status",
+    title = "WhatUp status enabled",
+    summary = "Lets players post statuses that their friends can see for a day.",
+    details = "A status is a short text or a gallery photo. The poster chooses who can see it: everyone, friends or close friends, using the lists they keep in the Phone app. The server stores the text, the photo (at most 40 KB) and the list of who viewed it, and deletes them when they expire.",
+    impact = "Turning it off hides the Status tab. Statuses already posted are kept until they expire.",
+})
+
+Settings.Register({
+    id = "status.photos",
+    type = "bool",
+    default = true,
+    group = "status",
+    title = "Photo statuses enabled",
+    summary = "Allows a gallery photo as a status.",
+    details = "Each photo is shrunk to at most 216x288 and 40 KB and is stored in garrysmod/data/duck_ifruit/status until it expires.",
+    impact = "Photos already posted are kept until they expire.",
+})
+
+Settings.Register({
+    id = "status.hours",
+    type = "int",
+    default = 24,
+    min = 1,
+    max = 72,
+    unit = "hours",
+    group = "status",
+    title = "How long a status lasts",
+    summary = "Statuses disappear after this many hours.",
+    details = "Every player can have at most 10 statuses at once, and the server keeps at most 300 in total, removing the oldest first.",
+    impact = "Shortening it removes older statuses on the next cleanup, within a few minutes.",
 })
 
 Settings.Register({

@@ -141,6 +141,8 @@ DuckIFruit.Lang.Add("ru", {
     ["net.photoFailed"] = "Не удалось подготовить фото",
     ["net.reelFailed"] = "Не удалось подготовить рилс",
     ["notes.empty"] = "Дел нет",
+    ["srv.statusOff"] = "Статусы отключены на этом сервере",
+    ["srv.statusEmpty"] = "Сначала что-нибудь напишите",
     ["app.phone"] = "Телефон",
     ["phone.tabRecents"] = "Недавние",
     ["phone.tabFavorites"] = "Избранное",

@@ -61,6 +61,8 @@ local function deliverMessage(from, target, text)
 
     sendChat(from, entry)
 
+    if Phone.Circles.IsBlockedBetween(entry.fromKey, entry.targetKey) then return end
+
     if Phone.IsAirplane(target) then
         holdMessage(entry)
     else
@@ -75,6 +77,7 @@ local function relayTo(ply, targetKey, writer)
 
     if not IsValid(target) or target == ply then return end
     if Phone.IsAirplane(ply) or Phone.IsAirplane(target) then return end
+    if Phone.Circles.IsBlockedBetween(Phone.PlayerKey(ply), Phone.PlayerKey(target)) then return end
 
     writer(target)
 end
@@ -220,6 +223,11 @@ net.Receive("IFruit_MsgImage", function(_, ply)
 
     if not IsValid(target) or target == ply then
         sendAck(ply, id, false, Phone.LP(ply, "srv.targetOffline"))
+        return
+    end
+
+    if Phone.Circles.IsBlockedBetween(Phone.PlayerKey(ply), Phone.PlayerKey(target)) then
+        sendAck(ply, id, true, "", os.time())
         return
     end
 

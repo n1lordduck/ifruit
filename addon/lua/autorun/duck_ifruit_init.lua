@@ -32,6 +32,7 @@ local packages = {
             "server/sv_media.lua",
             "server/sv_chat.lua",
             "server/sv_system.lua",
+            "server/sv_status.lua",
             "server/sv_calls.lua",
             "server/sv_videos.lua",
             "server/sv_flatmode.lua",

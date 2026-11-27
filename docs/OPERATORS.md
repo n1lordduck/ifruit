@@ -441,6 +441,53 @@ The 200 ceiling comes from the protocol.
 
 Effect: None.
 
+### Status
+
+#### WhatUp status enabled
+
+| Field | Value |
+|-------|-------|
+| Identifier | `status.enabled` |
+| ConVar | `ifruit_cfg_status_enabled` |
+| Default | on |
+| Range | on or off |
+
+Lets players post statuses that their friends can see for a day.
+
+A status is a short text or a gallery photo. The poster chooses who can see it: everyone, friends or close friends, using the lists they keep in the Phone app. The server stores the text, the photo (at most 40 KB) and the list of who viewed it, and deletes them when they expire.
+
+Effect: Turning it off hides the Status tab. Statuses already posted are kept until they expire.
+
+#### Photo statuses enabled
+
+| Field | Value |
+|-------|-------|
+| Identifier | `status.photos` |
+| ConVar | `ifruit_cfg_status_photos` |
+| Default | on |
+| Range | on or off |
+
+Allows a gallery photo as a status.
+
+Each photo is shrunk to at most 216x288 and 40 KB and is stored in garrysmod/data/duck_ifruit/status until it expires.
+
+Effect: Photos already posted are kept until they expire.
+
+#### How long a status lasts
+
+| Field | Value |
+|-------|-------|
+| Identifier | `status.hours` |
+| ConVar | `ifruit_cfg_status_hours` |
+| Default | 24 hours |
+| Range | 1 to 72 |
+
+Statuses disappear after this many hours.
+
+Every player can have at most 10 statuses at once, and the server keeps at most 300 in total, removing the oldest first.
+
+Effect: Shortening it removes older statuses on the next cleanup, within a few minutes.
+
 ### Calls
 
 #### Calls enabled

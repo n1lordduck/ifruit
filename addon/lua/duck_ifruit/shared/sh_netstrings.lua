@@ -40,6 +40,17 @@ Phone.NetStrings = {
     "IFruit_CallOptions",
     "IFruit_CallState",
     "IFruit_Airplane",
+
+    "IFruit_CircleSet",
+    "IFruit_StatusReq",
+    "IFruit_StatusFeed",
+    "IFruit_StatusPost",
+    "IFruit_StatusResult",
+    "IFruit_StatusView",
+    "IFruit_StatusDelete",
+    "IFruit_StatusImgReq",
+    "IFruit_StatusImg",
+    "IFruit_StatusPing",
 }
 
 Phone.APIVersion = 1

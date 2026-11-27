@@ -156,6 +156,7 @@ net.Receive("IFruit_CallDial", function(_, ply)
     local targetAllowed = canCall(target)
 
     if not targetAllowed then return refusal(ply, "unavailable") end
+    if Phone.Circles.IsBlockedBetween(Phone.PlayerKey(ply), Phone.PlayerKey(target)) then return refusal(ply, "unavailable") end
 
     local call = newCall(ply, target, wantsVideo)
 
