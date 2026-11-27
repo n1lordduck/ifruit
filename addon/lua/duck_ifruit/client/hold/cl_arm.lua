@@ -11,6 +11,12 @@ local GRIP_OUT_PX = 70
 local GRIP_BEHIND_PX = 60
 local GRIP_DROP_PX = 40
 
+local SCREEN_MARGIN_PX = 20
+local FRONT_PLANE_PX = 6
+local TIP_EXTENSION = 0.8
+local OVERLAP_STEP = 0.25
+local OVERLAP_STEPS = 4
+
 local FINGER_CURL = { 8, 50, 40 }
 local THUMB_CURL = { 10, 25, 20 }
 local SWAY_DEGREES = 3
@@ -328,14 +334,65 @@ local function curlAngles(base, multiplier, phase)
     return angles
 end
 
+---@param tip Vector world position of a fingertip
+---@param frame table phone frame (P, r, u, n)
+---@param size number world units per logical screen pixel
+---@return boolean true when the tip is in front of the screen, away from the bezel
+function Hold.TipOverlapsScreen(tip, frame, size)
+    local offset = tip - frame.P
+    local halfWidth = (Phone.W / 2 - SCREEN_MARGIN_PX) * size
+    local halfHeight = (Phone.H / 2 - SCREEN_MARGIN_PX) * size
+
+    return math.abs(offset:Dot(frame.r)) < halfWidth
+        and math.abs(offset:Dot(frame.u)) < halfHeight
+        and offset:Dot(frame.n) > -FRONT_PLANE_PX * size
+end
+
+local function fingertipOf(matrices, chain)
+    local last = matrices[chain[#chain]]
+    local previous = matrices[chain[#chain - 1]]
+
+    if not last then return nil end
+
+    local position = last:GetTranslation()
+
+    if not previous then return position end
+
+    return position + (position - previous:GetTranslation()) * TIP_EXTENSION
+end
+
+local function easeOffScreen(ids, matrices, chain, angles, axis, grip)
+    if not grip.frame then return end
+
+    for _ = 1, OVERLAP_STEPS do
+        local tip = fingertipOf(matrices, chain)
+
+        if not tip or not Hold.TipOverlapsScreen(tip, grip.frame, grip.size) then return end
+
+        local undo = {}
+
+        for joint, degrees in ipairs(angles) do
+            undo[joint] = -degrees * OVERLAP_STEP
+        end
+
+        curlChain(ids, matrices, chain, undo, axis)
+    end
+end
+
 local function applyCurl(ids, matrices, grip, strength)
     local multiplier = GetConVar("ifruit_gripcurl"):GetFloat() * strength
 
     for index, chain in ipairs(ids.fingerChains) do
-        curlChain(ids, matrices, chain, curlAngles(FINGER_CURL, multiplier, index), grip.fingerAxis)
+        local angles = curlAngles(FINGER_CURL, multiplier, index)
+
+        curlChain(ids, matrices, chain, angles, grip.fingerAxis)
+        easeOffScreen(ids, matrices, chain, angles, grip.fingerAxis, grip)
     end
 
-    curlChain(ids, matrices, ids.thumbChain, curlAngles(THUMB_CURL, multiplier, 0), grip.thumbAxis)
+    local thumbAngles = curlAngles(THUMB_CURL, multiplier, 0)
+
+    curlChain(ids, matrices, ids.thumbChain, thumbAngles, grip.thumbAxis)
+    easeOffScreen(ids, matrices, ids.thumbChain, thumbAngles, grip.thumbAxis, grip)
 end
 
 local function gripOffsets(scale)
@@ -378,6 +435,8 @@ local function wrapGrip(ply, frame, scale)
         direction = direction,
         thumbSide = thumbSide,
         curl = true,
+        frame = frame,
+        size = size,
         fingerAxis = direction:Cross(frame.n):GetNormalized(),
         thumbAxis = thumbSide:Cross(frame.n):GetNormalized(),
         wantedHand = frame.P + frame.r * outside - frame.n * behind - frame.u * drop,
@@ -676,3 +735,5 @@ function Hold.HasArm(ply)
 end
 
 Hold.BuildArms = buildArms
+Hold.CurlChain = curlChain
+Hold.EaseOffScreen = easeOffScreen

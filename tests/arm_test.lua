@@ -246,5 +246,66 @@ function armless:GetModel() return "armless.mdl" end
 check("a model without arm bones is reported as unsupported", Hold.HasArm(armless) == false)
 check("a model with arm bones is supported", Hold.HasArm(normal) == true)
 
+-- fingertips over the screen
+
+local testFrame = { P = Vector(0, 0, 0), r = Vector(1, 0, 0), u = Vector(0, 1, 0), n = Vector(0, 0, 1) }
+
+check("a tip in front of the screen centre counts as overlapping", Hold.TipOverlapsScreen(Vector(0, 0, 1), testFrame, 1))
+check("a tip behind the phone does not", not Hold.TipOverlapsScreen(Vector(0, 0, -20), testFrame, 1))
+check("a tip over the bezel band does not", not Hold.TipOverlapsScreen(Vector(190, 0, 1), testFrame, 1))
+check("a tip beyond the phone edge does not", not Hold.TipOverlapsScreen(Vector(260, 0, 1), testFrame, 1))
+
+local function fingerMatrices()
+    local list = {}
+
+    for index, x in ipairs({ -10, -14, -18 }) do
+        local matrix = Matrix()
+        matrix.pos = Vector(x, 0, -8)
+        list[index] = matrix
+    end
+
+    return list
+end
+
+local ids = { subtrees = { [1] = { [1] = true, [2] = true, [3] = true }, [2] = { [2] = true, [3] = true }, [3] = { [3] = true } } }
+local chain = { 1, 2, 3 }
+local angles = { 40, 40, 40 }
+local grip = { frame = testFrame, size = 1 }
+
+local function tipHeight(matrices)
+    local last, previous = matrices[3].pos, matrices[2].pos
+    return (last + (last - previous) * 0.8).z
+end
+
+local axis = Vector(0, 1, 0)
+local probe = fingerMatrices()
+local startHeight = tipHeight(probe)
+Hold.CurlChain(ids, probe, chain, { 50, 50, 50 }, axis)
+if tipHeight(probe) < startHeight then axis = Vector(0, -1, 0) end
+
+local curled = fingerMatrices()
+Hold.CurlChain(ids, curled, chain, { 50, 50, 50 }, axis)
+local curledHeight = tipHeight(curled)
+local overlapsBefore = Hold.TipOverlapsScreen(curled[3].pos, testFrame, 1)
+
+if overlapsBefore then
+    Hold.EaseOffScreen(ids, curled, chain, { 50, 50, 50 }, axis, grip)
+    check("an overlapping finger is uncurled", tipHeight(curled) < curledHeight)
+else
+    check("the synthetic finger can reach the screen for the test", false)
+end
+
+local calm = fingerMatrices()
+Hold.CurlChain(ids, calm, chain, { 2, 2, 2 }, axis)
+local calmHeight = tipHeight(calm)
+Hold.EaseOffScreen(ids, calm, chain, { 2, 2, 2 }, axis, grip)
+check("a finger that does not overlap is left alone", tipHeight(calm) == calmHeight)
+
+local noFrame = fingerMatrices()
+Hold.CurlChain(ids, noFrame, chain, { 50, 50, 50 }, axis)
+local noFrameHeight = tipHeight(noFrame)
+Hold.EaseOffScreen(ids, noFrame, chain, { 50, 50, 50 }, axis, {})
+check("a grip without a frame (the flat grip) is left alone", tipHeight(noFrame) == noFrameHeight)
+
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"))
 os.exit(failures == 0 and 0 or 1)
