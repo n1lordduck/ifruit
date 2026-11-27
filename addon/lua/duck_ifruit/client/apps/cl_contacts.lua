@@ -37,14 +37,14 @@ local function before(a, b)
 
     if favA ~= favB then return favA end
 
-    return a:Nick() < b:Nick()
+    return Phone.Nick(a) < Phone.Nick(b)
 end
 
 local function listed(ply)
     if ply == LocalPlayer() then return false end
     if Contacts.Mode == "favorites" and not isFavorite(ply) then return false end
 
-    return Contacts.Search == "" or string.find(string.lower(ply:Nick()), Contacts.Search, 1, true) ~= nil
+    return Contacts.Search == "" or string.find(string.lower(Phone.Nick(ply)), Contacts.Search, 1, true) ~= nil
 end
 
 local function refreshList()
@@ -82,8 +82,8 @@ local function drawRow(ply, y, w, selected)
         D.Round(8, y, w - 16, ROW_HEIGHT - 6, 14, T.selected)
     end
 
-    Phone.Avatars.Draw(Phone.PlayerKey(ply), 46, y + ROW_HEIGHT / 2 - 3, 22, ply:Nick(), selected and T.selected or T.bg)
-    D.Text(ply:Nick(), "IFruit_15B", 86, y + 14, T.text)
+    Phone.Avatars.Draw(Phone.PlayerKey(ply), 46, y + ROW_HEIGHT / 2 - 3, 22, Phone.Nick(ply), selected and T.selected or T.bg)
+    D.Text(Phone.Nick(ply), "IFruit_15B", 86, y + 14, T.text)
 
     local info, color = statusOf(ply)
 
@@ -142,7 +142,7 @@ local function openChatWithSelected()
 
     Phone.GoHome()
     Phone.OpenApp("whatup")
-    Phone.OpenChat(Phone.PlayerKey(ply), ply:Nick())
+    Phone.OpenChat(Phone.PlayerKey(ply), Phone.Nick(ply))
 end
 
 local function callSelected(video)

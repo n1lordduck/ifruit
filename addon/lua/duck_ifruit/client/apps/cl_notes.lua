@@ -49,7 +49,7 @@ sortNotes()
 local function title(note)
     local first = string.match(note.text, "^[^\n]*") or ""
 
-    return string.sub(first, 1, 28)
+    return Phone.Text.Truncate(first, 28)
 end
 
 local function selected()

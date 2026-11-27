@@ -53,7 +53,7 @@ end)
 local function deliverMessage(from, target, text)
     local entry = {
         fromKey = Phone.PlayerKey(from),
-        fromName = from:Nick(),
+        fromName = Phone.Nick(from),
         targetKey = Phone.PlayerKey(target),
         text = text,
         timestamp = os.time(),
@@ -156,7 +156,7 @@ local function relayImage(from, target, text, data)
 
     net.Start("IFruit_ChatImage")
     net.WriteString(Phone.PlayerKey(from))
-    net.WriteString(from:Nick())
+    net.WriteString(Phone.Nick(from))
     net.WriteString(Phone.PlayerKey(target))
     net.WriteString(text)
     net.WriteUInt(timestamp, 32)

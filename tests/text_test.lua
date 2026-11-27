@@ -1,0 +1,31 @@
+local root = arg[1]
+
+dofile((arg[0]:match("^(.*)/[^/]*$") or ".") .. "/gmod_stubs.lua")
+
+local counter = Stubs.counter()
+local check = counter.check
+
+DuckIFruit = {}
+Stubs.load(root, "shared/sh_framework.lua")
+
+local Text = DuckIFruit.Text
+
+check("truncating never cuts a letter in half", Text.Truncate(string.rep("\195\169", 10), 4) == string.rep("\195\169", 4))
+check("a short text is returned whole", Text.Truncate("abc", 10) == "abc")
+check("a text of exactly the limit is kept", Text.Truncate("abcd", 4) == "abcd")
+
+check("control characters become spaces", Text.Sanitize("a\nb\tc\0d") == "a b c d")
+check("right to left override is removed", Text.Sanitize("evil\226\128\174txt.exe") == "eviltxt.exe")
+check("zero width characters are removed", Text.Sanitize("a\226\128\139b\239\187\191c") == "abc")
+check("invalid UTF-8 bytes are dropped", utf8.len(Text.Sanitize("ok\255\254bad")) ~= nil and Text.Sanitize("ok\255\254bad") == "okbad")
+check("a cut in the middle of a letter is repaired", utf8.len(Text.Sanitize("abc\195")) ~= nil)
+check("sanitizing can limit the length in characters", Text.Sanitize(string.rep("\195\169", 50), 5) == string.rep("\195\169", 5))
+check("whitespace around the text is trimmed", Text.Sanitize("   hi   ") == "hi")
+check("nil becomes an empty text", Text.Sanitize(nil) == "")
+
+local ply = { Nick = function() return "\226\128\174Mallory\n" .. string.rep("x", 60) end }
+local name = DuckIFruit.Nick(ply)
+check("player names are cleaned and limited", utf8.len(name) <= 32 and not name:find("\226\128\174", 1, true) and not name:find("\n", 1, true))
+check("an empty name falls back to a mark", DuckIFruit.Nick({ Nick = function() return "\226\128\174" end }) == "?")
+
+counter.finish()

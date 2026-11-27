@@ -329,8 +329,8 @@ local function drawNotifications(w, top, limit)
         local y = top + shown * 66
 
         D.Round(24, y, w - 48, 58, 16, Color(255, 255, 255, 40))
-        D.Text(string.sub(entry.title, 1, 26), "IFruit_13", 40, y + 10, WHITE)
-        D.Text(string.sub(entry.text, 1, 34), "IFruit_13", 40, y + 32, SOFT)
+        D.Text(Phone.Text.Truncate(entry.title, 26), "IFruit_13", 40, y + 10, WHITE)
+        D.Text(Phone.Text.Truncate(entry.text, 34), "IFruit_13", 40, y + 32, SOFT)
 
         shown = shown + 1
     end

@@ -111,8 +111,8 @@ local function drawNotification(entry, index, y, w)
     local selected = Shade.Sel == FIRST_NOTIFICATION + index - 1
 
     D.Round(22, y, w - 44, NOTE_H - 6, 16, selected and Color(60, 66, 84) or OFF)
-    D.Text(string.sub(entry.title, 1, 26), "IFruit_13", 38, y + 10, WHITE)
-    D.Text(string.sub(entry.text, 1, 34), "IFruit_13", 38, y + 30, SOFT)
+    D.Text(Phone.Text.Truncate(entry.title, 26), "IFruit_13", 38, y + 10, WHITE)
+    D.Text(Phone.Text.Truncate(entry.text, 34), "IFruit_13", 38, y + 30, SOFT)
     D.Text(D.TimeAgo(entry.at), "IFruit_11", w - 36, y + 10, SOFT, TEXT_ALIGN_RIGHT)
 end
 

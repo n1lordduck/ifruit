@@ -62,7 +62,7 @@ local function drawNote(note, y, w, selected)
 
     D.Circle(38, y + 25, 11, note.done and Color(120, 90, 240) or Color(200, 200, 210), 16)
 
-    local text = string.sub(note.text, 1, 30)
+    local text = Phone.Text.Truncate(note.text, 30)
 
     D.Text(text, "IFruit_15", 64, y + 15, note.done and C.muted or C.text)
 
@@ -117,7 +117,7 @@ local function addNote()
     Phone.AskText(Phone.L("notes.new"), "", NOTE_MAX, function(text)
         if text == "" then return end
 
-        Notes.List[#Notes.List + 1] = { text = string.sub(text, 1, NOTE_MAX), done = false }
+        Notes.List[#Notes.List + 1] = { text = Phone.Text.Truncate(text, NOTE_MAX), done = false }
         Notes.Sel = #Notes.List
         saveNotes(Notes.List)
     end)
@@ -127,7 +127,7 @@ local function editNote(note)
     Phone.AskText(Phone.L("notes.edit"), note.text, NOTE_MAX, function(text)
         if text == "" then return end
 
-        note.text = string.sub(text, 1, NOTE_MAX)
+        note.text = Phone.Text.Truncate(text, NOTE_MAX)
         saveNotes(Notes.List)
     end)
 end
@@ -311,7 +311,7 @@ end
 local function entityOwner(ent)
     if ent.CPPIGetOwner then
         local owner = ent:CPPIGetOwner()
-        if IsValid(owner) then return owner:Nick() end
+        if IsValid(owner) then return Phone.Nick(owner) end
     end
 
     return Phone.L("waink.unknown")
@@ -330,7 +330,7 @@ local SCAN_SECONDS = 1.2
 local scans = {}
 
 local function describeEntity(ent)
-    return ent:IsPlayer() and ent:Nick() or ent:GetClass()
+    return ent:IsPlayer() and Phone.Nick(ent) or ent:GetClass()
 end
 
 local function saveScan(ent)
@@ -358,7 +358,7 @@ local function drawScanHistory(w)
     for index, entry in ipairs(scans) do
         local y = 214 + (index - 1) * 48
 
-        D.Text(string.sub(entry.name, 1, 20), "IFruit_15B", 40, y, color_white)
+        D.Text(Phone.Text.Truncate(entry.name, 20), "IFruit_15B", 40, y, color_white)
         D.Text(os.date("%H:%M", entry.at) .. "  $" .. entry.value, "IFruit_13", 40, y + 20, Color(255, 255, 255, 150))
     end
 end
@@ -367,7 +367,7 @@ local function drawScanInfo(ent, w)
     local model = string.GetFileFromFilename(ent:GetModel() or "?")
     local rows = {
         { Phone.L("waink.class"), ent:GetClass() },
-        { Phone.L("waink.model"), string.sub(model, 1, 24) },
+        { Phone.L("waink.model"), Phone.Text.Truncate(model, 24) },
         { Phone.L("waink.health"), ent:Health() .. "" },
         { Phone.L("waink.owner"), entityOwner(ent) },
         { Phone.L("waink.value"), "$" .. estimatedValue(ent) },

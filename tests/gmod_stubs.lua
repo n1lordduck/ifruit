@@ -193,6 +193,7 @@ function Stubs.load(root, path)
     dofile(root .. "/lua/duck_ifruit/" .. path)
 
     if path == "shared/sh_framework.lua" then
+        dofile(root .. "/lua/duck_ifruit/shared/sh_text.lua")
         Stubs.loadLang(root)
     end
 end

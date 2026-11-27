@@ -39,7 +39,7 @@ local openMicConVar
 local videoFpsConVar
 
 local function partnerName()
-    if IsValid(Calls.partner) then return Calls.partner:Nick() end
+    if IsValid(Calls.partner) then return Phone.Nick(Calls.partner) end
 
     return Calls.lastPartnerName or "?"
 end
@@ -183,7 +183,7 @@ local function applyState(state, reason, partner, video, partnerMuted, partnerCa
 
     if IsValid(partner) then
         Calls.partner = partner
-        Calls.lastPartnerName = partner:Nick()
+        Calls.lastPartnerName = Phone.Nick(partner)
     end
 
     Calls.video = video

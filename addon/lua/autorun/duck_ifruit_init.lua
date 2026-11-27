@@ -7,6 +7,7 @@ local packages = {
         name = "core",
 
         shared = {
+            "shared/sh_text.lua",
             "shared/sh_lang.lua",
             "shared/lang/en.lua",
             "shared/lang/pt-br.lua",

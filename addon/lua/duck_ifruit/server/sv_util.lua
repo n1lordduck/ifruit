@@ -47,9 +47,7 @@ end
 ---@param maxLength number
 ---@return string
 function Util.CleanText(text, maxLength)
-    text = string.gsub(tostring(text or ""), "[%c]", " ")
-
-    return string.Trim(string.sub(text, 1, maxLength))
+    return Phone.Text.Sanitize(text, maxLength)
 end
 
 ---@param text any

@@ -296,7 +296,7 @@ local function rememberSender(fromSid, otherSid, fromName, toSid)
 
     local other = Phone.FindPlayer(toSid)
 
-    if IsValid(other) then Phone.ChatNames[otherSid] = other:Nick() end
+    if IsValid(other) then Phone.ChatNames[otherSid] = Phone.Nick(other) end
 end
 
 local function sendReceipt(netName, sid, ts)
@@ -548,7 +548,7 @@ net.Receive("IFruit_ChatAck", function()
     local name = Phone.MySid() .. "_" .. ts .. "_" .. id .. ".jpg"
 
     file.Rename(entry.path, Phone.ChatMediaPath(name))
-    recordMessage(Phone.MySid(), LocalPlayer():Nick(), entry.sid, entry.text, ts, name)
+    recordMessage(Phone.MySid(), Phone.Nick(LocalPlayer()), entry.sid, entry.text, ts, name)
 end)
 
 local function trimChatMedia()

@@ -197,7 +197,7 @@ local function drawToast(toast, y, age)
 
     D.Round(x, y, TOAST_WIDTH, TOAST_HEIGHT, 14, Color(18, 20, 28, 235))
     D.Text(toast.title, "IFruit_15B", x + 16, y + 10, color_white)
-    D.Text(string.sub(toast.text, 1, 38), "IFruit_13", x + 16, y + 34, Color(200, 205, 215))
+    D.Text(Phone.Text.Truncate(toast.text, 38), "IFruit_13", x + 16, y + 34, Color(200, 205, 215))
 end
 
 local function drawToasts()

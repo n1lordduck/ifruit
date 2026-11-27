@@ -43,7 +43,7 @@ seedNames()
 
 local function refreshOnlineNames()
     for _, ply in ipairs(player.GetAll()) do
-        rememberName(Phone.PlayerKey(ply), ply:Nick())
+        rememberName(Phone.PlayerKey(ply), Phone.Nick(ply))
     end
 end
 
@@ -87,7 +87,7 @@ local function namedList(posts)
 end
 
 hook.Add("PlayerInitialSpawn", "DuckIFruit.RememberName", function(ply)
-    rememberName(Phone.PlayerKey(ply), ply:Nick())
+    rememberName(Phone.PlayerKey(ply), Phone.Nick(ply))
 end)
 
 local function scheduleSave()
@@ -319,7 +319,7 @@ function Store.Create(ply, request, thumbData, fullData)
         id = feed.nextId,
         kind = request.kind,
         sid = Phone.PlayerKey(ply),
-        name = ply:Nick(),
+        name = Phone.Nick(ply),
         caption = request.caption,
         time = os.time(),
         likes = {},
@@ -485,9 +485,9 @@ net.Receive("IFruit_Comment", function(_, ply)
     if not post or text == "" then return end
     if not Phone.Moderation.Check(ply, text) then return end
 
-    rememberName(Phone.PlayerKey(ply), ply:Nick())
+    rememberName(Phone.PlayerKey(ply), Phone.Nick(ply))
 
-    post.comments[#post.comments + 1] = { name = ply:Nick(), sid = Phone.PlayerKey(ply), text = text }
+    post.comments[#post.comments + 1] = { name = Phone.Nick(ply), sid = Phone.PlayerKey(ply), text = text }
 
     while #post.comments > Phone.GetSetting("feed.maxComments") do
         table.remove(post.comments, 1)

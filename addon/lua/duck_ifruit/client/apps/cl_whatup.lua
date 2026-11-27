@@ -73,7 +73,7 @@ local function drawThreadRow(thread, y, w, selected)
     if Phone.IsTyping(thread.sid) then
         D.Text(Phone.L("whatup.typing"), "IFruit_13", 86, y + 42, T.accent)
     else
-        D.Text(string.sub(thread.last, 1, 30), "IFruit_13", 86, y + 42, thread.unread > 0 and T.text or T.muted)
+        D.Text(Phone.Text.Truncate(thread.last, 30), "IFruit_13", 86, y + 42, thread.unread > 0 and T.text or T.muted)
     end
 
     local status = thread.online and D.TimeAgo(thread.ts) or Phone.L("common.offline")

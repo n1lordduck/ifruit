@@ -160,7 +160,7 @@ function Maps.Draw(w, h)
         for _, ply in ipairs(player.GetAll()) do
             if ply ~= LocalPlayer() and ply:Alive() then
                 local x, y = worldToMap(ply:GetPos(), w, h)
-                if x > 0 and x < w and y > 0 and y < h then drawBlip(x, y, Color(255, 90, 140), ply:Nick()) end
+                if x > 0 and x < w and y > 0 and y < h then drawBlip(x, y, Color(255, 90, 140), Phone.Nick(ply)) end
             end
         end
     end
