@@ -42,11 +42,11 @@ local function log(state, reason, video) Phone.CallLog.Update(state, reason, bob
 
 log("incoming")
 log("ended", "missed")
-check("an unanswered incoming call is logged as missed", app.Log[1].dir == "missed" and app.Badge() == 1)
+check("an unanswered incoming call is logged as missed", app.Log[1].dir == "missed" and Phone.CallLog.Unseen() == 1)
 
 log("incoming")
 log("ended", "ended")
-check("a call the user declined is logged as declined", app.Log[1].dir == "declined" and app.Badge() == 1)
+check("a call the user declined is logged as declined", app.Log[1].dir == "declined" and Phone.CallLog.Unseen() == 1)
 
 log("ringing")
 clock = clock + 5
@@ -60,7 +60,7 @@ log("ended", "declined")
 check("an outgoing call nobody answered has no duration", app.Log[1].dir == "out" and app.Log[1].duration == 0)
 
 app.Open()
-check("opening the app clears the missed badge", app.Badge() == 0)
+check("opening the app clears the missed badge", Phone.CallLog.Unseen() == 0)
 
 app.Sel = 1
 app.Key("enter")

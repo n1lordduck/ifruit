@@ -52,11 +52,10 @@ Every setting, command, backup and privacy request procedure is in the [url=http
 [*] [b]Paint[/b]: draw with the arrow keys and save to the gallery.
 [*] [b]Weather[/b]: reads gWeather when it is installed.
 [*] [b]BuckMe[/b]: shows your DarkRP money, or any balance you feed it through a hook, with a recent activity list.
-[*] [b]Call[/b]: voice and video calls from Contacts. The voice reaches the other player at any distance, even on servers with proximity chat. Video is a live view from their phone camera, with front and back cameras, and your character holds the phone at the ear or in front of them.
-[*] [b]Contacts[/b]: online players with their DarkRP job, favorites kept first and who is on a call.
+[*] [b]Call[/b]: voice and video calls from the Phone app. The voice reaches the other player at any distance, even on servers with proximity chat. Video is a live view from their phone camera, with front and back cameras, and your character holds the phone at the ear or in front of them.
+[*] [b]Phone[/b]: Recents (missed calls with a badge, call back with one key), Favorites and Contacts (online players with their DarkRP job, search, who is on a call) in one app.
 [*] [b]Personalization[/b]: arrange and hide apps on the home screen (E), choose the ringtone, and set a different wallpaper (or gallery photo) for the lock screen.
 [*] [b]Calculator and Notes[/b]: a calculator you can type on and a notes app with pinning.
-[*] [b]Recents[/b]: call history with missed calls and a badge, call back with one key.
 [*] [b]Lock screen and quick settings[/b]: swipe, PIN or pattern lock with notifications, and a panel (UP on the home screen) with airplane mode, Do Not Disturb, silent, brightness and the notification list.
 [*] [b]Reminders, WAiNK and Settings[/b]: a to-do list with edit, undo and clear done, an entity scanner with distance and scan history and the phone preferences.
 [*] A real 3D phone in your hand with arm IK and an orbiting camera, or a flat 2D phone for models that cannot hold it.

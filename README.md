@@ -29,10 +29,9 @@ A phone for Garry's Mod, inspired by the phones of the GTA series. It is a real 
 | Weather | Reads gWeather when it is installed. |
 | BuckMe | Shows the player's money (DarkRP out of the box, or any addon through a hook), with a recent activity list. |
 | Call | Voice and video calls. The voice reaches the other player at any distance, even on proximity chat servers. Video is a live view from their phone camera, with front and back cameras, and the characters hold the phone at the ear or in front of them. |
-| Contacts | Online players with their DarkRP job, favorites kept first, and who is on a call. |
+| Phone | One app for calls with three tabs (LEFT and RIGHT): Recents with missed calls and a badge, Favorites, and Contacts (online players with their DarkRP job, who is on a call, search with S). Call with ENTER or C, video with V, favorite with F. |
 | Calculator | A phone calculator: type with the keyboard or move over the buttons. |
 | Notes | Longer notes, pinned ones stay on top. |
-| Recents | Call history with missed calls, a badge for the unseen ones, and one key to call back (voice or video). |
 | Lock screen and quick settings | A lock screen (swipe, PIN or pattern) with notifications, and a panel opened with UP on the home screen: airplane mode, Do Not Disturb, silent, brightness and the notification list. |
 | Reminders, WAiNK, Settings | A to-do list with edit, undo and clear done, an entity scanner with distance and scan history and the phone preferences. |
 
@@ -52,7 +51,7 @@ In Photos, **TAB** switches between photos and reels, **S** starts selecting, **
 
 On the home screen press **E** to arrange the apps: ENTER grabs an icon and the arrows move it, **H** hides or shows it, BACKSPACE finishes. The lock screen, ringtone and both wallpapers are in Settings, and a gallery photo can be the lock wallpaper with **L** in Photos.
 
-To call someone, open Contacts and press **C** for a voice call or **V** for a video call. During a call **M** mutes, **C** switches the camera in a video call and **BACKSPACE** hangs up. The commands `ifruit_answer` and `ifruit_hangup` can be bound to keys.
+To call someone, open Phone, pick the person in Contacts or Favorites and press **C** for a voice call or **V** for a video call (ENTER on a Recents entry calls back). During a call **M** mutes, **C** switches the camera in a video call and **BACKSPACE** hangs up. The commands `ifruit_answer` and `ifruit_hangup` can be bound to keys.
 
 If a hand clips through the phone, open the phone and run `ifruit_handinfo`: it prints where each fingertip is relative to the screen and flags the ones over it. Paste that with the playermodel name when you report it.
 

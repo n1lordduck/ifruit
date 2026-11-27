@@ -7,9 +7,10 @@ local ROW_HEIGHT = 72
 
 local Contacts = {
     Name = "app.contacts",
-    Order = 2,
     Sel = 1,
     List = {},
+    Mode = "all",
+    Search = "",
 }
 
 local FAVORITES_FILE = "duck_ifruit/favorites.json"
@@ -39,15 +40,20 @@ local function before(a, b)
     return a:Nick() < b:Nick()
 end
 
+local function listed(ply)
+    if ply == LocalPlayer() then return false end
+    if Contacts.Mode == "favorites" and not isFavorite(ply) then return false end
+
+    return Contacts.Search == "" or string.find(string.lower(ply:Nick()), Contacts.Search, 1, true) ~= nil
+end
+
 local function refreshList()
     local selected = Contacts.List[Contacts.Sel]
 
     Contacts.List = {}
 
     for _, ply in ipairs(player.GetAll()) do
-        if ply ~= LocalPlayer() then
-            Contacts.List[#Contacts.List + 1] = ply
-        end
+        if listed(ply) then Contacts.List[#Contacts.List + 1] = ply end
     end
 
     table.sort(Contacts.List, before)
@@ -95,7 +101,9 @@ function Contacts.Draw(w, h)
     refreshList()
 
     if #Contacts.List == 0 then
-        D.Text(Phone.L("contacts.nobody"), "IFruit_18B", w / 2, 340, T.text, TEXT_ALIGN_CENTER)
+        local empty = Contacts.Mode == "favorites" and "contacts.noFavorites" or "contacts.nobody"
+
+        D.Text(Phone.L(empty), "IFruit_18B", w / 2, 340, T.text, TEXT_ALIGN_CENTER)
     end
 
     local rows = visibleRows(h)
@@ -110,7 +118,11 @@ function Contacts.Draw(w, h)
     end
 
     D.Rect(0, 0, w, HEADER_HEIGHT, T.header)
-    D.Text(Phone.L("app.contacts"), "IFruit_30B", 24, 52, T.text)
+    D.Text(Phone.L(Contacts.Mode == "favorites" and "phone.tabFavorites" or "app.contacts"), "IFruit_30B", 24, 52, T.text)
+
+    if Contacts.Search ~= "" then
+        D.Text(Phone.L("contacts.searching", Contacts.Search), "IFruit_13", w - 24, 60, T.muted, TEXT_ALIGN_RIGHT)
+    end
 end
 
 Contacts.Hints = {
@@ -118,6 +130,7 @@ Contacts.Hints = {
     { "hint.callVoice", "C" },
     { "hint.callVideo", "V" },
     { "hint.favorite", "F" },
+    { "hint.search", "S" },
     { "hint.move", "key.upDown" },
     { "hint.exit", "BACKSPACE" },
 }
@@ -149,6 +162,23 @@ local function toggleFavorite()
     saveFavorites()
 end
 
+local function askSearch()
+    Phone.AskText(Phone.L("contacts.searchTitle"), Contacts.Search, 24, function(text)
+        Contacts.Search = string.lower(string.Trim(text))
+        Contacts.Sel = 1
+    end)
+end
+
+---@return boolean true when a search was active and has been cleared
+function Contacts.ClearSearch()
+    if Contacts.Search == "" then return false end
+
+    Contacts.Search = ""
+    Contacts.Sel = 1
+
+    return true
+end
+
 function Contacts.Key(name, key)
     if name == "up" then Contacts.Sel = math.max(1, Contacts.Sel - 1) end
     if name == "down" then Contacts.Sel = math.min(math.max(1, #Contacts.List), Contacts.Sel + 1) end
@@ -156,6 +186,7 @@ function Contacts.Key(name, key)
     if key == KEY_C then callSelected(false) end
     if key == KEY_V then callSelected(true) end
     if key == KEY_F then toggleFavorite() end
+    if key == KEY_S then askSearch() end
 end
 
 Phone.RegisterApp("contacts", Contacts)

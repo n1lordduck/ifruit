@@ -283,6 +283,19 @@ function glyphs.contacts(cx, cy, r)
     D.Round(cx - r * 0.4, cy + r * 0.12, r * 0.8, r * 0.38, 10, color_white)
 end
 
+function glyphs.phone(cx, cy, r)
+    D.Circle(cx, cy, r, Color(52, 190, 90))
+
+    for step = 0, 8 do
+        local angle = math.rad(200 + step * 16)
+
+        D.Circle(cx + math.cos(angle) * r * 0.42 + r * 0.04, cy - math.sin(angle) * r * 0.42 + r * 0.04, r * 0.11, color_white, 8)
+    end
+
+    D.Circle(cx - r * 0.38, cy - r * 0.3, r * 0.2, color_white, 12)
+    D.Circle(cx + r * 0.3, cy + r * 0.36, r * 0.2, color_white, 12)
+end
+
 function glyphs.camera(cx, cy, r)
     D.Circle(cx, cy, r, Color(18, 18, 20))
     D.Round(cx - r * 0.55, cy - r * 0.32, r * 1.1, r * 0.78, 6, color_white)

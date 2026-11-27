@@ -12,7 +12,6 @@ local OUTGOING = Color(120, 200, 255)
 
 local Recents = {
     Name = "app.recents",
-    Order = 2.2,
     Color = Color(52, 152, 219),
     Sel = 1,
     Log = {},
@@ -94,7 +93,7 @@ function Recents.Open()
     Recents.Sel = 1
 end
 
-function Recents.Badge()
+function Log.Unseen()
     return unseen
 end
 
