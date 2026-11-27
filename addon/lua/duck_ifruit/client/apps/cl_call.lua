@@ -131,7 +131,7 @@ local ENDED_TEXTS = {
 
 local function announceEnd(reason)
     if reason == "missed" then
-        Phone.Toast(Phone.L("app.call"), Phone.L("call.missed", partnerName()))
+        Phone.PushNotification("recents", Phone.L("app.call"), Phone.L("call.missed", partnerName()))
         return
     end
 
@@ -142,6 +142,10 @@ end
 
 local function endLocalCall(reason)
     local wasIdle = Calls.state == "idle"
+
+    if not wasIdle then
+        hook.Run("DuckIFruitCallLog", "ended", reason, Calls.partner, Calls.lastPartnerName, Calls.video)
+    end
 
     stopRinging()
 
@@ -197,7 +201,10 @@ local function applyState(state, reason, partner, video, partnerMuted, partnerCa
 
     updateMicrophone()
 
-    if state ~= previous then enterState(state) end
+    if state ~= previous then
+        hook.Run("DuckIFruitCallLog", state, reason, partner, Calls.lastPartnerName, video)
+        enterState(state)
+    end
 end
 
 net.Receive("IFruit_CallState", function()

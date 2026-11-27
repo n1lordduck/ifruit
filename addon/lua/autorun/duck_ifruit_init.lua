@@ -78,6 +78,7 @@ local packages = {
             "client/apps/cl_whatup.lua",
             "client/apps/cl_contacts.lua",
             "client/apps/cl_call.lua",
+            "client/apps/cl_recents.lua",
             "client/apps/cl_maps.lua",
             "client/apps/cl_misc.lua",
 
