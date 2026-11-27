@@ -36,6 +36,7 @@ The addon stores only what it needs, lists it, and lets you limit or delete it.
 [*] [b]Settings:[/b] protected, non replicated server ConVars (ifruit_cfg_*), changed from the in-game operator panel (ifruit_adminpanel) or the ifruit_admin console command. Only superadmins and the console have access, checked on the server on every request.
 [*] [b]Audit:[/b] every change and every deletion is written to an audit log with who did it.
 [*] [b]Network:[/b] media travels in 40 KB chunks, one chunk per player every 0.12 s and 4 MB/s in total by default (uploads.serverKBps), with a 60 KB photo limit and a 450 KB reel limit. Players who are not using the phone cost almost nothing, so it is safe on busy DarkRP and sandbox servers. Players can turn background preloading off with ifruit_preload 0.
+[*] [b]Calls:[/b] voice goes through the game's own voice system and video is rendered on the players' computers, nothing is recorded or stored. Settings: calls.enabled, calls.video, calls.ringSeconds, calls.maxMinutes. Video calls keep the other player in the caller's visibility, which costs a little network traffic.
 [*] [b]Moderation:[/b] block players and words, delete posts, forget everything about one player, back up the index.
 [*] [b]FastDL:[/b] copy models/duck_ifruit and materials/models/duck_ifruit to your file server.
 [/list]
@@ -51,6 +52,7 @@ Every setting, command, backup and privacy request procedure is in the [url=http
 [*] [b]Paint[/b]: draw with the arrow keys and save to the gallery.
 [*] [b]Weather[/b]: reads gWeather when it is installed.
 [*] [b]BuckMe[/b]: shows your DarkRP money, or any balance you feed it through a hook.
+[*] [b]Call[/b]: voice and video calls from Contacts. The voice reaches the other player at any distance, even on servers with proximity chat. Video is a live view from their phone camera, with front and back cameras, and your character holds the phone at the ear or in front of them.
 [*] [b]Contacts[/b]: online players, with their DarkRP job.
 [*] [b]Reminders, WAiNK and Settings[/b]: a to-do list, an entity scanner and the phone preferences.
 [*] A real 3D phone in your hand with arm IK and an orbiting camera, or a flat 2D phone for models that cannot hold it.

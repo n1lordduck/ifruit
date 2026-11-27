@@ -96,6 +96,7 @@ Shared.Catalog = {
 Shared.NotStored = {
     "WhatUp messages and attached photos: the server only relays them from one online player to another and forgets. The history and the photos stay on each player's computer, in garrysmod/data/duck_ifruit/chats and chatmedia.",
     "Photos taken and reels recorded before they are posted: they stay only on the player's computer (garrysmod/data/duck_ifruit/photos and reels). They only reach the server when the person posts.",
+    "Calls: who is calling whom lives only in the server's memory while the call lasts. Voice goes through the game's own voice system and video is rendered on each player's computer from the world state, so nothing is recorded or stored.",
     "IP addresses: the addon never reads or stores them. (The game server and your firewall keep their own records, out of the addon's reach.)",
     "Position, inventory, weapons or any other game data of the player.",
     "Wallet balance: it belongs to the economy addon (for example DarkRP). The phone only asks to debit and credit.",

@@ -28,6 +28,7 @@ A phone for Garry's Mod, inspired by the phones of the GTA series. It is a real 
 | Paint | Draw with the arrow keys and save to the gallery. |
 | Weather | Reads gWeather when it is installed. |
 | BuckMe | Shows the player's money (DarkRP out of the box, or any addon through a hook). |
+| Call | Voice and video calls. The voice reaches the other player at any distance, even on proximity chat servers. Video is a live view from their phone camera, with front and back cameras, and the characters hold the phone at the ear or in front of them. |
 | Contacts | Online players, with their DarkRP job. |
 | Reminders, WAiNK, Settings | A to-do list, an entity scanner and the phone preferences. |
 
@@ -42,6 +43,8 @@ cp -r addon "<garrysmod>/addons/ifruit"
 ```
 
 Restart the game or server. Press **N** (rebindable in the Q menu) to take the phone out. Arrow keys move, **ENTER** selects, **BACKSPACE** goes back.
+
+To call someone, open Contacts and press **C** for a voice call or **V** for a video call. During a call **M** mutes, **C** switches the camera in a video call and **BACKSPACE** hangs up. The commands `ifruit_answer` and `ifruit_hangup` can be bound to keys.
 
 If a hand clips through the phone, open the phone and run `ifruit_handinfo`: it prints where each fingertip is relative to the screen and flags the ones over it. Paste that with the playermodel name when you report it.
 

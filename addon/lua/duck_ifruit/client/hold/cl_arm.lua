@@ -783,10 +783,18 @@ local function callbackNeedsRefresh(ply)
     return isHolding and starved
 end
 
+local function holdsPhoneAtEar(ply)
+    return Hold.CallPose(ply) == "ear" and not ply:InVehicle()
+end
+
 local function wantsPhone(ply)
     if not ply:Alive() then return false end
-    if ply ~= LocalPlayer() then return ply:GetNWBool("IFruitOpen") end
-    if not Phone.IsOpen then return false end
+    if ply ~= LocalPlayer() then return ply:GetNWBool("IFruitOpen") or holdsPhoneAtEar(ply) end
+
+    if not Phone.IsOpen then
+        return holdsPhoneAtEar(ply) and not Phone.ResolveFlatMode(ply)
+    end
+
     if Phone.FlatActive then return false end
 
     local app = Phone.Current

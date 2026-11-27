@@ -217,10 +217,47 @@ local function offsetConVar(isSelfie, isPresenting)
 end
 
 ---@param ply Player
+---@return string|nil pose "ear", or "front" and "back" for a video call with the phone open
+function Hold.CallPose(ply)
+    if ply == LocalPlayer() then
+        return Phone.Calls and Phone.Calls.Pose() or nil
+    end
+
+    local pose = ply:GetNWString("IFruitCallPose")
+
+    return pose ~= "" and pose or nil
+end
+
+local EAR_TILT = math.rad(12)
+
+local function earFrame(ply, forward, right, up, scale)
+    local offset = Hold.ConVarVector("ifruit_ear") * scale
+    local center = ply:EyePos() + forward * offset.x + right * offset.y + up * offset.z
+    local normal = right * -1
+    local screenUp = (up * math.cos(EAR_TILT) + forward * math.sin(EAR_TILT)):GetNormalized()
+
+    return {
+        origin = ply:GetPos(),
+        P = center,
+        n = normal,
+        u = screenUp,
+        r = screenUp:Cross(normal):GetNormalized(),
+        view = normal,
+        presenting = false,
+    }
+end
+
+---@param ply Player
 ---@return table frame
 function Hold.Frame(ply)
     local forward, right, up = Hold.YawFrame(ply)
-    local isSelfie = Hold.IsSelfie(ply)
+    local pose = Hold.CallPose(ply)
+
+    if pose == "ear" then
+        return earFrame(ply, forward, right, up, Hold.ModelScale(ply))
+    end
+
+    local isSelfie = Hold.IsSelfie(ply) or pose == "front"
     local isPresenting = not isSelfie and Hold.IsPresenting(ply)
     local scale = Hold.ModelScale(ply)
 

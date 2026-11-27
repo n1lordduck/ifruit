@@ -64,6 +64,8 @@ end
 
 Contacts.Hints = {
     { "hint.sendMessage", "ENTER" },
+    { "hint.callVoice", "C" },
+    { "hint.callVideo", "V" },
     { "hint.move", "key.upDown" },
     { "hint.exit", "BACKSPACE" },
 }
@@ -78,10 +80,18 @@ local function openChatWithSelected()
     Phone.OpenChat(Phone.PlayerKey(ply), ply:Nick())
 end
 
-function Contacts.Key(name)
+local function callSelected(video)
+    local ply = Contacts.List[Contacts.Sel]
+
+    if IsValid(ply) and Phone.Calls then Phone.Calls.Dial(ply, video) end
+end
+
+function Contacts.Key(name, key)
     if name == "up" then Contacts.Sel = math.max(1, Contacts.Sel - 1) end
     if name == "down" then Contacts.Sel = math.min(math.max(1, #Contacts.List), Contacts.Sel + 1) end
     if name == "enter" then openChatWithSelected() end
+    if key == KEY_C then callSelected(false) end
+    if key == KEY_V then callSelected(true) end
 end
 
 Phone.RegisterApp("contacts", Contacts)

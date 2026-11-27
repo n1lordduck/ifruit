@@ -53,7 +53,7 @@ IsValid = function(o) return o ~= nil end
 local convars = {
     ifruit_size = "0.0105", ifruit_hold = "15 5 -4", ifruit_selfie = "28 9 -2", ifruit_present = "22 4 0",
     ifruit_tilt = "12", ifruit_roll = "0", ifruit_gripstyle = "1", ifruit_gripangle = "15",
-    ifruit_gripcurl = "1", ifruit_handgrip = "4 2",
+    ifruit_gripcurl = "1", ifruit_handgrip = "4 2", ifruit_ear = "0 6.5 -1",
 }
 GetConVar = function(name)
     return {
@@ -148,6 +148,7 @@ local function newPlayer(garbageRightArm, handScale)
     function ply:GetPos() return Vector(0, 0, 0) end
     function ply:GetModelScale() return 1 end
     function ply:GetNWBool() return false end
+    function ply:GetNWString() return "" end
     return ply
 end
 
@@ -337,6 +338,25 @@ Hold.CurlChain(ids, noFrame, chain, { 50, 50, 50 }, axis)
 local noFrameHeight = tipHeight(noFrame)
 Hold.EaseOffScreen(ids, noFrame, chain, { 50, 50, 50 }, axis, {})
 check("a grip without a frame (the flat grip) is left alone", tipHeight(noFrame) == noFrameHeight)
+
+-- phone at the ear during a call
+
+local earer = newPlayer()
+function earer:GetNWString() return "ear" end
+
+check("another player's call pose is read from the server", Hold.CallPose(earer) == "ear")
+
+local earFrame = Hold.Frame(earer)
+local earRight = Angle(0, 0, 0):Right()
+local eyeToPhone = earFrame.P - earer:EyePos()
+
+check("at the ear the phone sits beside the head", math.abs(eyeToPhone:Dot(earRight) - 6.5) < 0.01)
+check("at the ear the screen faces the head", earFrame.n:Dot(earRight) < -0.99)
+check("at the ear the phone stands upright", earFrame.u.z > 0.95)
+check("the ear frame is orthogonal", math.abs(earFrame.r:Dot(earFrame.u)) < 0.01 and math.abs(earFrame.r:Dot(earFrame.n)) < 0.01)
+
+local normalFrame = Hold.Frame(newPlayer())
+check("without a call the normal hold position is used", math.abs((normalFrame.P - Vector(0, 0, 64)):Dot(earRight) - 6.5) > 0.5 or normalFrame.n:Dot(earRight) > -0.9)
 
 -- clearance behind the screen
 

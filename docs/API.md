@@ -113,6 +113,23 @@ While the phone is open the server removes attack, use and reload, clears impuls
 
 `ifruit_size`, `ifruit_hold`, `ifruit_selfie`, `ifruit_handgrip`, `ifruit_camdist`, `ifruit_camyaw`, `ifruit_campitch`, `ifruit_orbitspeed`, `ifruit_present`, `ifruit_roll`, `ifruit_tilt`.
 
+## Calls
+
+Voice and video calls between two players. The server owns the call state (`server/sv_calls.lua`); the Call app (`client/apps/cl_call.lua`) is the interface. The player dials from Contacts (C for a voice call, V for video) or from your own code with `DuckIFruit.Calls.Dial(ply, video)`.
+
+- **Voice:** while a call is active the two players hear each other at any distance, in 2D, through the game's own voice system, even on servers with proximity voice chat. This is done with the `PlayerCanHearPlayersVoice` hook, which runs for every listener and talker pair, so the check is a single table lookup. If another addon decides first (a hook that returns a value before ours), it wins. The microphone is opened with `permissions.EnableVoiceChat`, which asks the player for permission once; `ifruit_callopenmic 0` leaves it to push to talk.
+- **Video:** nothing is streamed. The server keeps the other player in the caller's visibility set (`SetupPlayerVisibility`) and each client renders the other player's camera view into a small render target, at `ifruit_callvideofps`.
+- **Poses:** with the phone away the player holds it at the ear (`ifruit_ear`), with the phone open in a video call the pose follows the camera in use (front or back). Other players see these through the `IFruitInCall` and `IFruitCallPose` network variables.
+
+Server functions and hooks:
+
+- `DuckIFruit.GetCall(ply)` returns the call table or nil, `DuckIFruit.EndCall(ply)` ends it.
+- `DuckIFruitCanCall(ply)`: return false to stop a player from calling or being called.
+- `DuckIFruitCallStarted(caller, callee, video)` and `DuckIFruitCallEnded(caller, callee)`.
+- `DuckIFruit.RefreshCallPose(ply)` re-sends the pose after something else changed the phone state.
+
+Client: `DuckIFruit.Calls.Dial(ply, video)`, `.Answer()`, `.HangUp()`, `.Pose()` and the console commands `ifruit_answer` and `ifruit_hangup`, handy to bind. Operator settings: `calls.enabled`, `calls.video`, `calls.ringSeconds`, `calls.maxMinutes`.
+
 ## Avatars
 
 `DuckIFruit.Avatars.Draw(steamId64, cx, cy, radius, name, backdrop)` draws the Steam profile picture in a circle, with a colored letter while it loads or for keys that are not a SteamID64. `backdrop` is the color behind the avatar, used for the rounded edge. `DuckIFruit.Avatars.Get(key)` returns the cached panel (or nil) and `DuckIFruit.Avatars.Count()` tells how many are kept (limit 64).

@@ -30,6 +30,7 @@ local packages = {
             "server/sv_feed.lua",
             "server/sv_media.lua",
             "server/sv_chat.lua",
+            "server/sv_calls.lua",
             "server/sv_videos.lua",
             "server/sv_flatmode.lua",
             "server/integrations/sv_darkrp.lua",
@@ -70,6 +71,7 @@ local packages = {
             "client/apps/cl_snapmatic.lua",
             "client/apps/cl_whatup.lua",
             "client/apps/cl_contacts.lua",
+            "client/apps/cl_call.lua",
             "client/apps/cl_maps.lua",
             "client/apps/cl_misc.lua",
 

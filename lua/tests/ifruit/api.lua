@@ -126,6 +126,25 @@ return {
         },
 
         {
+            name = "The call hooks are registered",
+            func = function()
+                expect( hook.GetTable().PlayerCanHearPlayersVoice["DuckIFruit.CallVoice"] ).to.beA( "function" )
+                expect( hook.GetTable().SetupPlayerVisibility["DuckIFruit.CallVideo"] ).to.beA( "function" )
+                expect( DuckIFruit.GetCall ).to.beA( "function" )
+                expect( DuckIFruit.EndCall ).to.beA( "function" )
+            end
+        },
+
+        {
+            name = "The call settings exist with safe defaults",
+            func = function()
+                expect( DuckIFruit.GetSetting( "calls.enabled" ) ).to.beTrue()
+                expect( DuckIFruit.GetSetting( "calls.maxMinutes" ) ).to.beA( "number" )
+                expect( DuckIFruit.GetSetting( "calls.ringSeconds" ) ).to.beGreaterThan( 9 )
+            end
+        },
+
+        {
             name = "Player keys are stable digit strings",
             func = function()
                 expect( DuckIFruit.PlayerKey( NULL ) ).to.equal( "0" )

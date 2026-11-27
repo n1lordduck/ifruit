@@ -9,13 +9,14 @@ Settings.Groups = {
     uploads = "Uploads",
     feed = "Feed and storage",
     chat = "Messages",
+    calls = "Calls",
     videos = "Reels videos",
     moderation = "Moderation",
     retention = "Automatic cleanup",
     audit = "Audit",
 }
 
-Settings.GroupOrder = { "phone", "uploads", "feed", "retention", "chat", "videos", "moderation", "audit" }
+Settings.GroupOrder = { "phone", "uploads", "feed", "retention", "chat", "calls", "videos", "moderation", "audit" }
 
 local TRUE_WORDS = { ["1"] = true, ["true"] = true, ["yes"] = true, ["sim"] = true, ["on"] = true }
 local FALSE_WORDS = { ["0"] = true, ["false"] = true, ["no"] = true, ["nao"] = true, ["off"] = true }
@@ -250,6 +251,56 @@ Settings.Register({
     summary = "Most data per second the server spends sending Snapmatic photos and reels to all players together.",
     details = "Each player already gets at most one 40 KB chunk every 0.12 s. This limit is shared by everyone, so a wave of players joining at the same time cannot flood your connection. When more players are waiting than the limit allows, they are served in rotation.",
     impact = "Removes no data. Lower values make media load slower for everyone when many players download at once.",
+})
+
+Settings.Register({
+    id = "calls.enabled",
+    type = "bool",
+    default = true,
+    group = "calls",
+    title = "Calls enabled",
+    summary = "Allows voice and video calls between players.",
+    details = "While a call is active the two players hear each other through the game's own voice system at any distance, even on servers with proximity voice chat, in 2D like a phone. Nothing is recorded. Turn it off to remove the Call feature without removing the addon.",
+    impact = "Ends no data. Calls in progress keep running until they end.",
+})
+
+Settings.Register({
+    id = "calls.video",
+    type = "bool",
+    default = true,
+    group = "calls",
+    title = "Video calls enabled",
+    summary = "Allows video calls, shown as a live view from the other player's phone camera.",
+    details = "Video is not streamed. While a video call is active the server keeps the other player's position in your visibility set so your game can render what their camera sees. This costs a little server network traffic for each player in a video call. With it off, calls are voice only.",
+    impact = "No data is removed. Video calls in progress keep running until they end.",
+})
+
+Settings.Register({
+    id = "calls.ringSeconds",
+    type = "int",
+    default = 30,
+    min = 10,
+    max = 120,
+    unit = "seconds",
+    group = "calls",
+    title = "Ring time",
+    summary = "How long a call rings before it counts as missed.",
+    details = "After this time without an answer the call ends and the person called sees a missed call.",
+    impact = "Removes no data.",
+})
+
+Settings.Register({
+    id = "calls.maxMinutes",
+    type = "int",
+    default = 0,
+    min = 0,
+    max = 240,
+    unit = "minutes",
+    group = "calls",
+    title = "Longest call",
+    summary = "Calls are ended after this many minutes. Zero means no limit.",
+    details = "A safety net against calls left open by players who walked away.",
+    impact = "Ends calls that last longer than the limit.",
 })
 
 Settings.Register({

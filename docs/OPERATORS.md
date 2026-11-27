@@ -90,6 +90,7 @@ Everything lives in `garrysmod/data/duck_ifruit`. The addon sends nothing outsid
 
 - WhatUp messages and attached photos: the server only relays them from one online player to another and forgets. The history and the photos stay on each player's computer, in garrysmod/data/duck_ifruit/chats and chatmedia.
 - Photos taken and reels recorded before they are posted: they stay only on the player's computer (garrysmod/data/duck_ifruit/photos and reels). They only reach the server when the person posts.
+- Calls: who is calling whom lives only in the server's memory while the call lasts. Voice goes through the game's own voice system and video is rendered on each player's computer from the world state, so nothing is recorded or stored.
 - IP addresses: the addon never reads or stores them. (The game server and your firewall keep their own records, out of the addon's reach.)
 - Position, inventory, weapons or any other game data of the player.
 - Wallet balance: it belongs to the economy addon (for example DarkRP). The phone only asks to debit and credit.
@@ -409,6 +410,68 @@ Maximum number of characters per message.
 The 200 ceiling comes from the protocol.
 
 Effect: None.
+
+### Calls
+
+#### Calls enabled
+
+| Field | Value |
+|-------|-------|
+| Identifier | `calls.enabled` |
+| ConVar | `ifruit_cfg_calls_enabled` |
+| Default | on |
+| Range | on or off |
+
+Allows voice and video calls between players.
+
+While a call is active the two players hear each other through the game's own voice system at any distance, even on servers with proximity voice chat, in 2D like a phone. Nothing is recorded. Turn it off to remove the Call feature without removing the addon.
+
+Effect: Ends no data. Calls in progress keep running until they end.
+
+#### Video calls enabled
+
+| Field | Value |
+|-------|-------|
+| Identifier | `calls.video` |
+| ConVar | `ifruit_cfg_calls_video` |
+| Default | on |
+| Range | on or off |
+
+Allows video calls, shown as a live view from the other player's phone camera.
+
+Video is not streamed. While a video call is active the server keeps the other player's position in your visibility set so your game can render what their camera sees. This costs a little server network traffic for each player in a video call. With it off, calls are voice only.
+
+Effect: No data is removed. Video calls in progress keep running until they end.
+
+#### Ring time
+
+| Field | Value |
+|-------|-------|
+| Identifier | `calls.ringSeconds` |
+| ConVar | `ifruit_cfg_calls_ringSeconds` |
+| Default | 30 seconds |
+| Range | 10 to 120 |
+
+How long a call rings before it counts as missed.
+
+After this time without an answer the call ends and the person called sees a missed call.
+
+Effect: Removes no data.
+
+#### Longest call
+
+| Field | Value |
+|-------|-------|
+| Identifier | `calls.maxMinutes` |
+| ConVar | `ifruit_cfg_calls_maxMinutes` |
+| Default | 0 minutes |
+| Range | 0 to 240 |
+
+Calls are ended after this many minutes. Zero means no limit.
+
+A safety net against calls left open by players who walked away.
+
+Effect: Ends calls that last longer than the limit.
 
 ### Reels videos
 

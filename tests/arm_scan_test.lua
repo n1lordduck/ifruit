@@ -94,6 +94,8 @@ local function fakePlayer()
 
     function ply:Alive() return true end
     function ply:GetNWBool() return self.open end
+    function ply:GetNWString() return self.pose or "" end
+    function ply:InVehicle() return self.inVehicle == true end
     function ply:GetModel() return "m.mdl" end
     function ply:GetActiveWeapon() return nil end
     function ply:AddCallback() self.added = self.added + 1 return self.added end
@@ -126,6 +128,27 @@ local anyCallback = false
 for _, ply in ipairs(crowd) do if ply.added > 0 then anyCallback = true end end
 
 check("players without a phone get no bone callback", not anyCallback)
+
+local earer = fakePlayer()
+crowd[#crowd + 1] = earer
+earer.pose = "ear"
+frames(10)
+
+check("a remote player holding the phone at the ear raises an arm", earer.added == 1)
+
+earer.pose = ""
+earer.inVehicle = false
+frames(120)
+
+check("when the call ends the arm is lowered again", earer.removed >= 1)
+
+earer.pose = "ear"
+earer.inVehicle = true
+frames(10)
+
+check("nobody raises an arm for a call from inside a vehicle", earer.added == 1)
+
+earer.pose = ""
 
 crowd[3].open = true
 frames(10)

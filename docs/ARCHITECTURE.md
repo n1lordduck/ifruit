@@ -80,6 +80,10 @@ The UI is 400x800 logical pixels, drawn into a 512x1024 render target in `PreRen
 
 While the phone is open the server removes attack, use and reload, clears impulses and blocks weapon switching, flashlight, spray and pickups. The client blocks the same binds, plus noclip and the context menu, and stops the arrow keys from moving or turning the player. Keys are read by polling `input.IsKeyDown` in `Think` with edge detection, not with `PlayerButtonDown`: that hook is predicted, and in singleplayer it is never called on the client, which would leave the phone impossible to open. `net` messages are `IFruit_*`, registered in `sh_netstrings.lua`; blobs are compressed JSON with a 16-bit header, photos are JPEG 432x576 up to 60000 bytes and fetched on demand.
 
+## Calls
+
+`server/sv_calls.lua` holds one call table per pair of players (ringing, then active), validates every request and pushes the state to both sides with `IFruit_CallState`. It never stores anything on disk. Voice routing is the `PlayerCanHearPlayersVoice` hook (one table lookup per pair), video adds the other player to the caller's visibility with `SetupPlayerVisibility`, and the pose is published as the `IFruitInCall` and `IFruitCallPose` network variables so every client can raise the right arm. On the client `client/apps/cl_call.lua` is the app: it rings, opens the microphone with `permissions.EnableVoiceChat`, renders the other player's camera into a render target and answers the keys. `Hold.CallPose` and `earFrame` in `hold/cl_frame.lua` place the phone at the ear, and `wantsPhone` in `hold/cl_arm.lua` raises the arm for a call even when the phone is closed.
+
 ## Performance on busy servers
 
 The phone is built so that a player who is not using it costs almost nothing, on the client and on the server.

@@ -88,7 +88,7 @@ for _, path in ipairs(listLua(root .. "/lua/duck_ifruit")) do
 
         for literal in string.gmatch(source, '"([%w%.]+)"') do
             local ok = false
-            for _, prefix in ipairs({ "app", "bg", "buck", "camera", "filter", "common", "contacts", "hint", "home", "key", "maps", "net", "notes", "photos", "reel", "render", "settings", "snap", "feed", "srv", "time", "upload", "waink", "weather", "whatup", "qmenu", "admin", "group", "paint", "toast" }) do
+            for _, prefix in ipairs({ "app", "bg", "buck", "call", "camera", "filter", "common", "contacts", "hint", "home", "key", "maps", "net", "notes", "photos", "reel", "render", "settings", "snap", "feed", "srv", "time", "upload", "waink", "weather", "whatup", "qmenu", "admin", "group", "paint", "toast" }) do
                 if string.sub(literal, 1, #prefix + 1) == prefix .. "." and string.sub(literal, -1) ~= "." then ok = true end
             end
 

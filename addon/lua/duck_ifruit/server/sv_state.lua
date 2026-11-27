@@ -2,6 +2,7 @@ local Phone = DuckIFruit
 local Util = Phone.Util
 
 local BLOCKED_KEYS = bit.bor(IN_ATTACK, IN_ATTACK2, IN_USE, IN_RELOAD)
+local CALL_BLOCKED_KEYS = bit.bor(IN_ATTACK, IN_ATTACK2, IN_RELOAD)
 
 ---@param ply Player
 ---@return boolean
@@ -89,10 +90,16 @@ net.Receive("IFruit_State", function(_, ply)
 end)
 
 hook.Add("StartCommand", "DuckIFruit.BlockInteract", function(ply, cmd)
-    if not ply:GetNWBool("IFruitOpen") then return end
+    if ply:GetNWBool("IFruitOpen") then
+        cmd:RemoveKey(BLOCKED_KEYS)
+        cmd:SetImpulse(0)
 
-    cmd:RemoveKey(BLOCKED_KEYS)
-    cmd:SetImpulse(0)
+        return
+    end
+
+    if ply:GetNWBool("IFruitInCall") and ply:GetNWString("IFruitCallPose") == "ear" then
+        cmd:RemoveKey(CALL_BLOCKED_KEYS)
+    end
 end)
 
 local function blockWhileOpen(ply)

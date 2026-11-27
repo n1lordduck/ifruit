@@ -27,6 +27,12 @@ Phone.NetStrings = {
     "IFruit_MsgImage",
     "IFruit_ChatImage",
     "IFruit_ChatAck",
+
+    "IFruit_CallDial",
+    "IFruit_CallReply",
+    "IFruit_CallEnd",
+    "IFruit_CallOptions",
+    "IFruit_CallState",
 }
 
 Phone.APIVersion = 1

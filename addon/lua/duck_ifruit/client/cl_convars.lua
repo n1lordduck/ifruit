@@ -10,6 +10,10 @@ local definitions = {
     { "ifruit_preload", "1", "Download Snapmatic reels and photos in the background after joining (0 or 1)" },
     { "ifruit_preloaddelay", "3", "Seconds to wait after joining before downloading starts" },
 
+    { "ifruit_callopenmic", "1", "Open the microphone automatically during calls (0 or 1)" },
+    { "ifruit_callvideofps", "15", "Frames per second of the video call view" },
+    { "ifruit_ear", "0 6.5 -1", "Phone position at the ear during a call: forward side height" },
+
     { "ifruit_size", "0.0105", "Phone size (units per pixel)" },
     { "ifruit_hold", "15 5 -4", "Phone position: forward side height" },
     { "ifruit_selfie", "28 9 -2", "Phone position in selfie: forward side height" },

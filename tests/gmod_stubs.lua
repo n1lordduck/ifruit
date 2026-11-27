@@ -108,7 +108,7 @@ hook = {
         for _, fn in pairs(Stubs.hooks[name] or {}) do fn(...) end
     end,
 }
-timer = { Create = function(id, _, _, fn) Stubs.timers[id] = fn end }
+timer = { Create = function(id, _, _, fn) Stubs.timers[id] = fn end, Remove = function(id) Stubs.timers[id] = nil end }
 concommand = { Add = function(name, fn) Stubs.commands[name] = fn end }
 
 local current, incoming
@@ -118,6 +118,8 @@ net = {
     WriteUInt = function(v) table.insert(current.values, v) end,
     WriteBool = function(v) table.insert(current.values, v) end,
     WriteData = function(v) table.insert(current.values, v) end,
+    WriteEntity = function(v) table.insert(current.values, v) end,
+    WriteFloat = function(v) table.insert(current.values, v) end,
     Send = function(ply) current.to = ply; table.insert(Stubs.sent, current); current = nil end,
     SendToServer = function() table.insert(Stubs.toServer, current); current = nil end,
     Broadcast = function() table.insert(Stubs.sent, current); current = nil end,
@@ -126,6 +128,8 @@ net = {
     ReadUInt = function() return table.remove(incoming, 1) end,
     ReadBool = function() return table.remove(incoming, 1) end,
     ReadData = function() return table.remove(incoming, 1) end,
+    ReadEntity = function() return table.remove(incoming, 1) end,
+    ReadFloat = function() return table.remove(incoming, 1) end,
 }
 
 function Stubs.deliver(name, ply, ...)
