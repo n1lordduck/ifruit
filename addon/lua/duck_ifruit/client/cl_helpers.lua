@@ -27,3 +27,12 @@ end
 function Phone.WindowStart(selected, total, rows)
     return math.Clamp(selected - rows + 1, 1, math.max(1, total - rows + 1))
 end
+
+---@return table|nil decoded table sent with Util.SendJson, nil when it is damaged
+function Phone.ReadBlob()
+    local length = net.ReadUInt(16)
+    local packed = net.ReadData(length)
+    local json = util.Decompress(packed or "")
+
+    return json and util.JSONToTable(json) or nil
+end

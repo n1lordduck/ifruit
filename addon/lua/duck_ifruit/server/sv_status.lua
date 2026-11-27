@@ -388,3 +388,24 @@ end)
 function Phone.AllStatuses()
     return store.list
 end
+
+local PUBLISHED = {
+    ["status.enabled"] = "IFruitStatusEnabled",
+    ["status.photos"] = "IFruitStatusPhotos",
+}
+
+local function publish(id)
+    SetGlobalBool(PUBLISHED[id], Phone.GetSetting(id) == true)
+end
+
+local function publishAll()
+    for id in pairs(PUBLISHED) do publish(id) end
+end
+
+hook.Add("DuckIFruitSettingChanged", "DuckIFruit.PublishStatus", function(id)
+    if PUBLISHED[id] then publish(id) end
+end)
+
+hook.Add("InitPostEntity", "DuckIFruit.PublishStatusOnStart", publishAll)
+
+timer.Simple(0, publishAll)

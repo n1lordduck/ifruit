@@ -22,7 +22,7 @@ local WhatUp = {
     Name = "WhatUp",
     Order = 1,
     View = "threads",
-    Badge = function() return Phone.Unread end,
+    Badge = function() return Phone.Unread + (Phone.Status and Phone.Status.Pending or 0) end,
     Sel = 1,
     Scroll = 0,
     MaxScroll = 0,
@@ -57,9 +57,30 @@ local function drawAvatar(key, x, y, radius, name, backdrop)
     Phone.Avatars.Draw(key, x, y, radius, name, backdrop)
 end
 
-local function drawThreadsHeader(w)
+---@param w number
+---@param active number 1 chats, 2 status
+function Phone.DrawWhatUpHeader(w, active)
     D.Rect(0, 0, w, HEADER_HEIGHT, T.header)
-    D.Text("WhatUp", "IFruit_30B", 24, 52, T.accent)
+    D.Text("WhatUp", "IFruit_30B", 24, 40, T.accent)
+
+    local tabs = { Phone.L("whatup.tabChats"), Phone.L("whatup.tabStatus") }
+
+    for index, label in ipairs(tabs) do
+        local x = 24 + (index - 1) * 110
+        local selected = index == active
+
+        D.Text(label, selected and "IFruit_15B" or "IFruit_15", x, 74, selected and T.text or T.muted)
+
+        if selected then D.Round(x, 94, 80, 3, 2, T.accent) end
+    end
+
+    if active == 1 and Phone.Status and Phone.Status.Pending > 0 then
+        D.Circle(24 + 110 + 82, 80, 5, T.accent, 10)
+    end
+end
+
+local function drawThreadsHeader(w)
+    Phone.DrawWhatUpHeader(w, 1)
 end
 
 local function drawThreadRow(thread, y, w, selected)
@@ -309,6 +330,11 @@ local function drawPicker(w, h)
 end
 
 function WhatUp.Draw(w, h)
+    if WhatUp.View == "status" then
+        Phone.Status.Draw(w, h)
+        return
+    end
+
     if WhatUp.Picker then
         drawPicker(w, h)
     elseif WhatUp.View == "chat" then
@@ -319,6 +345,8 @@ function WhatUp.Draw(w, h)
 end
 
 function WhatUp.Hints()
+    if WhatUp.View == "status" then return Phone.Status.Hints() end
+
     if WhatUp.Picker then
         return { { "hint.choose", "ENTER" }, { "hint.move", "key.arrows" }, { "hint.cancel", "BACKSPACE" } }
     end
@@ -327,10 +355,18 @@ function WhatUp.Hints()
         return { { "hint.write", "ENTER" }, { "hint.attachPhoto", "A" }, { "hint.scroll", "key.upDown" }, { "hint.threads", "BACKSPACE" } }
     end
 
-    return { { "hint.open", "ENTER" }, { "hint.move", "key.upDown" }, { "hint.deleteChat", "D" }, { "hint.exit", "BACKSPACE" } }
+    return { { "hint.open", "ENTER" }, { "hint.move", "key.upDown" }, { "hint.deleteChat", "D" }, { "hint.statusTab", "key.right" }, { "hint.exit", "BACKSPACE" } }
 end
 
 function WhatUp.Back()
+    if WhatUp.View == "status" then
+        if Phone.Status.Back() then return true end
+
+        WhatUp.View = "threads"
+
+        return true
+    end
+
     if WhatUp.Picker then
         WhatUp.Picker = nil
 
@@ -464,7 +500,26 @@ local function deleteSelectedThread()
     Phone.Toast("WhatUp", Phone.L("whatup.deleted"))
 end
 
+local function openStatusTab()
+    if not Phone.Status.Available() then
+        Phone.Toast("WhatUp", Phone.L("status.off"))
+        return
+    end
+
+    WhatUp.View = "status"
+    Phone.Status.Open()
+end
+
 function WhatUp.Key(name, key)
+    if WhatUp.View == "status" then
+        if Phone.Status.Key(name, key) == "chats" then
+            WhatUp.View = "threads"
+            Phone.RequestThreads()
+        end
+
+        return
+    end
+
     if WhatUp.Picker then
         handlePickerKey(name)
 
@@ -478,6 +533,7 @@ function WhatUp.Key(name, key)
         return
     end
 
+    if name == "right" then openStatusTab() return end
     if name == "enter" then openSelectedThread() end
     if key == KEY_D then deleteSelectedThread() end
     if name == "up" then WhatUp.Sel = math.max(1, WhatUp.Sel - 1) end

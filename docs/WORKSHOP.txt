@@ -31,6 +31,7 @@ The addon stores only what it needs, lists it, and lets you limit or delete it.
 
 [list]
 [*] [b]Where:[/b] everything lives in garrysmod/data/duck_ifruit. Nothing is sent outside your server.
+[*] [b]Status:[/b] text or photo statuses (settings status.enabled, status.photos, status.hours) are stored with who viewed them, and the friend lists players keep for them, in garrysmod/data/duck_ifruit (statuses.json, circles.json and the status folder). They expire after status.hours, a player has at most 10 and the server keeps 300. Only the poster can read the viewer list, and blocked players are cut off without being told.
 [*] [b]Never stored on the server:[/b] WhatUp messages and photos (the server only relays them between online players; text sent to a phone in airplane mode waits in server memory, at most 20 messages for an hour, and is gone on restart), photos and reels before they are posted, IP addresses, positions, inventories or any other game data.
 [*] [b]Data retention:[/b] posts are removed by age (feed.retentionDays), per-player limit (feed.maxPerPlayer), post limit (feed.maxPosts, default 200) and disk limit (feed.maxStorageMB). The rules run on every new post and on a periodic sweep.
 [*] [b]Settings:[/b] protected, non replicated server ConVars (ifruit_cfg_*), changed from the in-game operator panel (ifruit_adminpanel) or the ifruit_admin console command. Only superadmins and the console have access, checked on the server on every request.
@@ -53,6 +54,7 @@ Every setting, command, backup and privacy request procedure is in the [url=http
 [*] [b]Weather[/b]: reads gWeather when it is installed.
 [*] [b]BuckMe[/b]: shows your DarkRP money, or any balance you feed it through a hook, with a recent activity list.
 [*] [b]Call[/b]: voice and video calls from the Phone app. The voice reaches the other player at any distance, even on servers with proximity chat. Video is a live view from their phone camera, with front and back cameras, and your character holds the phone at the ear or in front of them.
+[*] [b]Status[/b]: WhatUp has a Status tab. Post a text or a gallery photo for everyone, friends or close friends, see who viewed yours, and keep the people you follow in order. Mark people as friends, close friends or blocked with G in Phone.
 [*] [b]Phone[/b]: Recents (missed calls with a badge, call back with one key), Favorites and Contacts (online players with their DarkRP job, search, who is on a call) in one app.
 [*] [b]Personalization[/b]: arrange and hide apps on the home screen (E), choose the ringtone, and set a different wallpaper (or gallery photo) for the lock screen.
 [*] [b]Calculator and Notes[/b]: a calculator you can type on and a notes app with pinning.

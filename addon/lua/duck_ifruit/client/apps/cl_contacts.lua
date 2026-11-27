@@ -86,8 +86,11 @@ local function drawRow(ply, y, w, selected)
     D.Text(Phone.Nick(ply), "IFruit_15B", 86, y + 14, T.text)
 
     local info, color = statusOf(ply)
+    local tag, tagColor = Phone.Circles.Describe(Phone.PlayerKey(ply))
 
     D.Text(info, "IFruit_13", 86, y + 40, color)
+
+    if tag then D.Text(tag, "IFruit_11", w - 56, y + 46, tagColor, TEXT_ALIGN_RIGHT) end
 
     if isFavorite(ply) then D.Circle(w - 30, y + ROW_HEIGHT / 2 - 3, 6, STAR_COLOR, 12) end
 end
@@ -131,6 +134,7 @@ Contacts.Hints = {
     { "hint.callVideo", "V" },
     { "hint.favorite", "F" },
     { "hint.search", "S" },
+    { "hint.circle", "G" },
     { "hint.move", "key.upDown" },
     { "hint.exit", "BACKSPACE" },
 }
@@ -162,6 +166,20 @@ local function toggleFavorite()
     saveFavorites()
 end
 
+local function cycleCircle()
+    local ply = Contacts.List[Contacts.Sel]
+
+    if not IsValid(ply) then return end
+
+    local key = Phone.PlayerKey(ply)
+
+    Phone.Circles.Cycle(key)
+
+    local tag = Phone.Circles.Describe(key)
+
+    Phone.Toast(Phone.L("app.contacts"), Phone.L("circles.set", Phone.Nick(ply), tag or Phone.L("circles.normal")))
+end
+
 local function askSearch()
     Phone.AskText(Phone.L("contacts.searchTitle"), Contacts.Search, 24, function(text)
         Contacts.Search = string.lower(string.Trim(text))
@@ -187,6 +205,7 @@ function Contacts.Key(name, key)
     if key == KEY_V then callSelected(true) end
     if key == KEY_F then toggleFavorite() end
     if key == KEY_S then askSearch() end
+    if key == KEY_G then cycleCircle() end
 end
 
 Phone.RegisterApp("contacts", Contacts)

@@ -21,7 +21,7 @@ A phone for Garry's Mod, inspired by the phones of the GTA series. It is a real 
 | App | What it does |
 | --- | --- |
 | Snapmatic | Photo and reel feed with hearts, comments and Steam avatars. Loads in the background. |
-| WhatUp | Chat with players online, with photos from your gallery. History stays on each player's PC, and a conversation can be deleted with its photos. Unread counters, typing indicator, delivered and read ticks (switchable in Settings). |
+| WhatUp | Chat with players online, with photos from your gallery. History stays on each player's PC, and a conversation can be deleted with its photos. Unread counters, typing indicator, delivered and read ticks (switchable in Settings), and a Status tab: text or photo statuses for everyone, friends or close friends, with the list of who viewed them. |
 | Camera | Photos, selfies and reels, with zoom, filters and a grid. |
 | Photos | Every shot and reel in one gallery. Post it, use it as your wallpaper, or select many and delete them together. Shows how much space they take. |
 | Maps | A live top-down map around you. Other players can be switched off (P), and servers can hide them or turn the app off. |
@@ -29,7 +29,7 @@ A phone for Garry's Mod, inspired by the phones of the GTA series. It is a real 
 | Weather | Reads gWeather when it is installed. |
 | BuckMe | Shows the player's money (DarkRP out of the box, or any addon through a hook), with a recent activity list. |
 | Call | Voice and video calls. The voice reaches the other player at any distance, even on proximity chat servers. Video is a live view from their phone camera, with front and back cameras, and the characters hold the phone at the ear or in front of them. |
-| Phone | One app for calls with three tabs (LEFT and RIGHT): Recents with missed calls and a badge, Favorites, and Contacts (online players with their DarkRP job, who is on a call, search with S). Call with ENTER or C, video with V, favorite with F. |
+| Phone | One app for calls with three tabs (LEFT and RIGHT): Recents with missed calls and a badge, Favorites, and Contacts (online players with their DarkRP job, who is on a call, search with S). Call with ENTER or C, video with V, favorite with F, and G sets the person as friend, close friend or blocked (it decides who sees your statuses and blocks messages, calls and statuses). |
 | Calculator | A phone calculator: type with the keyboard or move over the buttons. |
 | Notes | Longer notes, pinned ones stay on top. |
 | Lock screen and quick settings | A lock screen (swipe, PIN or pattern) with notifications, and a panel opened with UP on the home screen: airplane mode, Do Not Disturb, silent, brightness and the notification list. |

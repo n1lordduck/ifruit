@@ -137,6 +137,8 @@ Client: `DuckIFruit.Calls.Dial(ply, video)`, `.Answer()`, `.HangUp()`, `.Pose()`
 - Airplane mode is enforced on the server for calls (`Phone.IsAirplane(ply)`).
 - The panel opens with UP on the first row of the home screen, or with the `ifruit_shade` command. The lock screen supports swipe, PIN and pattern (`ifruit_lockmode`); the code is stored hashed in `ifruit_lockcode`.
 - The home screen order and the apps the user hid are stored in `duck_ifruit/layout.json` and applied by `Phone.GetVisibleApps()`, after your app `Order`. `Phone.Ringtone()` and `Phone.RingSound()` give the chosen ring.
+- `Phone.Text.Sanitize(text, maxChars)` and `Phone.Text.Truncate(text, maxChars)` clean untrusted text (valid UTF-8, no control, direction or zero width characters) and cut it by letters; `Phone.Nick(ply)` is the safe player name to store, send or draw.
+- `Phone.Circles.Get(owner, other)` (server) returns how `owner` marked `other`: 0 normal, 1 friend, 2 close friend, 3 blocked. `Phone.Circles.IsBlockedBetween(a, b)` tells if either blocked the other.
 - `Phone.AddOverlay(id, provider, priority)` shows a screen over everything (the lock screen and the panel use it). The provider returns the screen table or nil, and the screen is a normal app table with `Draw`, `Key`, `Hints` and `Back`; when `Back` is missing or returns false the phone is put away. Set `Blocking = true` to stop other apps from opening behind it.
 
 ## Storage and maps
