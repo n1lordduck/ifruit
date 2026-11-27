@@ -129,18 +129,43 @@ function D.QR(qr, x, y, side)
     end
 end
 
+local function widthOf(text)
+    return (surface.GetTextSize(text))
+end
+
+local function breakLongWord(word, maxW)
+    local pieces, piece = {}, ""
+
+    for character in string.gmatch(word, utf8.charpattern) do
+        if piece ~= "" and widthOf(piece .. character) > maxW then
+            pieces[#pieces + 1] = piece
+            piece = character
+        else
+            piece = piece .. character
+        end
+    end
+
+    if piece ~= "" then pieces[#pieces + 1] = piece end
+
+    return pieces
+end
+
 function D.Wrap(text, font, maxW)
     surface.SetFont(font)
     local lines, line = {}, ""
 
     for word in string.gmatch(tostring(text), "%S+") do
-        local test = line == "" and word or (line .. " " .. word)
+        local pieces = widthOf(word) > maxW and breakLongWord(word, maxW) or { word }
 
-        if surface.GetTextSize(test) > maxW and line ~= "" then
-            lines[#lines + 1] = line
-            line = word
-        else
-            line = test
+        for _, piece in ipairs(pieces) do
+            local test = line == "" and piece or (line .. " " .. piece)
+
+            if widthOf(test) > maxW and line ~= "" then
+                lines[#lines + 1] = line
+                line = piece
+            else
+                line = test
+            end
         end
     end
 
