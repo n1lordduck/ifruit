@@ -258,5 +258,20 @@ end
 
 check("with the default limit one pump serves five waiting players", allServed)
 
+local ownedPost = Phone.FeedStore.Create(A, { kind = "photo", caption = "mine" }, photoThumb, photo)
+local ownedId = ownedPost.id
+
+advance(30)
+deliver("IFruit_DeletePost", B, ownedId)
+check("another player cannot delete someone else's post", Phone.FeedStore.Find(ownedId) ~= nil)
+
+advance(30)
+deliver("IFruit_DeletePost", A, ownedId)
+check("the author deletes their own post", Phone.FeedStore.Find(ownedId) == nil)
+
+advance(30)
+deliver("IFruit_DeletePost", A, 999999)
+check("deleting an unknown post is ignored", true)
+
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"))
 os.exit(failures == 0 and 0 or 1)

@@ -75,6 +75,28 @@ function Phone.SaveChat(sid)
     file.Write(chatPath(sid), util.TableToJSON({ name = Phone.ChatNames[sid] or sid, msgs = msgs }))
 end
 
+---@param sid string other player key
+---@return number images deleted along with the conversation
+function Phone.DeleteChat(sid)
+    Phone.LoadChat(sid)
+
+    local images = 0
+
+    for _, msg in ipairs(Phone.ChatHist[sid]) do
+        if msg.img then
+            file.Delete(Phone.ChatMediaPath(msg.img))
+            images = images + 1
+        end
+    end
+
+    file.Delete(chatPath(sid))
+
+    Phone.ChatHist[sid] = nil
+    Phone.ChatNames[sid] = nil
+
+    return images
+end
+
 function Phone.IsOnline(sid)
     return IsValid(Phone.FindPlayer(sid))
 end
@@ -121,6 +143,12 @@ end
 
 function Phone.SendLike(id)
     net.Start("IFruit_Like")
+    net.WriteUInt(id, 32)
+    net.SendToServer()
+end
+
+function Phone.SendDeletePost(id)
+    net.Start("IFruit_DeletePost")
     net.WriteUInt(id, 32)
     net.SendToServer()
 end

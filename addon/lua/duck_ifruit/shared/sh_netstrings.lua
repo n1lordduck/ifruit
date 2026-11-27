@@ -11,6 +11,7 @@ Phone.NetStrings = {
     "IFruit_PostRemoved",
     "IFruit_Like",
     "IFruit_Comment",
+    "IFruit_DeletePost",
 
     "IFruit_UpBegin",
     "IFruit_UpAck",

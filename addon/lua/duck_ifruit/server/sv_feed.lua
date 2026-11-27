@@ -465,6 +465,16 @@ net.Receive("IFruit_Like", function(_, ply)
     Util.SendJson("IFruit_PostUpdate", Store.WithNames(post))
 end)
 
+net.Receive("IFruit_DeletePost", function(_, ply)
+    if not Util.Cooldown(ply, "deletePost", 1) then return end
+
+    local post = findPost(net.ReadUInt(32))
+
+    if not post or post.sid ~= Phone.PlayerKey(ply) then return end
+
+    Store.RemovePosts({ post })
+end)
+
 net.Receive("IFruit_Comment", function(_, ply)
     if not Util.Cooldown(ply, "comment", 2) then return end
     if not Phone.GetSetting("feed.commentsEnabled") then return end

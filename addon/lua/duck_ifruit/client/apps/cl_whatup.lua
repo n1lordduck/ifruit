@@ -284,7 +284,7 @@ function WhatUp.Hints()
         return { { "hint.write", "ENTER" }, { "hint.attachPhoto", "A" }, { "hint.scroll", "key.upDown" }, { "hint.threads", "BACKSPACE" } }
     end
 
-    return { { "hint.open", "ENTER" }, { "hint.move", "key.upDown" }, { "hint.exit", "BACKSPACE" } }
+    return { { "hint.open", "ENTER" }, { "hint.move", "key.upDown" }, { "hint.deleteChat", "D" }, { "hint.exit", "BACKSPACE" } }
 end
 
 function WhatUp.Back()
@@ -385,6 +385,28 @@ local function handleChatKey(name)
     if name == "down" then WhatUp.Scroll = math.max(0, WhatUp.Scroll - SCROLL_STEP) end
 end
 
+local DELETE_ARM_SECONDS = 3
+
+local function deleteSelectedThread()
+    local thread = Phone.Threads[WhatUp.Sel]
+
+    if not thread then return end
+
+    if WhatUp.DeleteArmed ~= thread.sid or RealTime() > (WhatUp.DeleteUntil or 0) then
+        WhatUp.DeleteArmed = thread.sid
+        WhatUp.DeleteUntil = RealTime() + DELETE_ARM_SECONDS
+        Phone.Toast("WhatUp", Phone.L("whatup.deleteConfirm", thread.name))
+        return
+    end
+
+    WhatUp.DeleteArmed = nil
+    Phone.DeleteChat(thread.sid)
+    Phone.RequestThreads()
+
+    WhatUp.Sel = math.Clamp(WhatUp.Sel, 1, math.max(1, #Phone.Threads))
+    Phone.Toast("WhatUp", Phone.L("whatup.deleted"))
+end
+
 function WhatUp.Key(name, key)
     if WhatUp.Picker then
         handlePickerKey(name)
@@ -400,6 +422,7 @@ function WhatUp.Key(name, key)
     end
 
     if name == "enter" then openSelectedThread() end
+    if key == KEY_D then deleteSelectedThread() end
     if name == "up" then WhatUp.Sel = math.max(1, WhatUp.Sel - 1) end
     if name == "down" then WhatUp.Sel = math.min(math.max(1, #Phone.Threads), WhatUp.Sel + 1) end
 end

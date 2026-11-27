@@ -21,16 +21,16 @@ A phone for Garry's Mod, inspired by the phones of the GTA series. It is a real 
 | App | What it does |
 | --- | --- |
 | Snapmatic | Photo and reel feed with hearts, comments and Steam avatars. Loads in the background. |
-| WhatUp | Chat with players online, with photos from your gallery. History stays on each player's PC. |
+| WhatUp | Chat with players online, with photos from your gallery. History stays on each player's PC, and a conversation can be deleted with its photos. |
 | Camera | Photos, selfies and reels, with zoom, filters and a grid. |
 | Photos | Every shot and reel in one gallery. Post it, use it as your wallpaper, or select many and delete them together. Shows how much space they take. |
 | Maps | A live top-down map around you. Other players can be switched off (P), and servers can hide them or turn the app off. |
 | Paint | Draw with the arrow keys and save to the gallery. |
 | Weather | Reads gWeather when it is installed. |
-| BuckMe | Shows the player's money (DarkRP out of the box, or any addon through a hook). |
+| BuckMe | Shows the player's money (DarkRP out of the box, or any addon through a hook), with a recent activity list. |
 | Call | Voice and video calls. The voice reaches the other player at any distance, even on proximity chat servers. Video is a live view from their phone camera, with front and back cameras, and the characters hold the phone at the ear or in front of them. |
-| Contacts | Online players, with their DarkRP job. |
-| Reminders, WAiNK, Settings | A to-do list, an entity scanner and the phone preferences. |
+| Contacts | Online players with their DarkRP job, favorites kept first, and who is on a call. |
+| Reminders, WAiNK, Settings | A to-do list with edit, undo and clear done, an entity scanner and the phone preferences. |
 
 The phone also has a flat 2D mode for models that cannot hold a 3D phone, tweakable grip and camera settings in the Q menu (Utilities, iFruit), and five languages (English, Portuguese, German, Russian, Spanish) that follow the game language.
 

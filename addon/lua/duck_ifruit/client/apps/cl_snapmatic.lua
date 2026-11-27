@@ -545,6 +545,7 @@ function Snap.Hints()
         { "hint.comment", "C" },
         { "hint.viewComments", "V" },
         { "hint.post", "P" },
+        { "hint.deletePost", "D" },
         { "hint.next", "key.upDown" },
         { "hint.tab", "key.leftRight" },
     }
@@ -595,6 +596,28 @@ local function likeCurrent()
 
     toggleLikeLocally(post)
     Phone.SendLike(post.id)
+end
+
+local DELETE_ARM_SECONDS = 3
+
+local function deleteCurrent()
+    local post = currentPost()
+
+    if not post or post.sid ~= Phone.PlayerKey(LocalPlayer()) then
+        if post then Phone.Toast("Snapmatic", Phone.L("snap.notYours")) end
+        return
+    end
+
+    if Snap.DeleteArmed ~= post.id or RealTime() > (Snap.DeleteUntil or 0) then
+        Snap.DeleteArmed = post.id
+        Snap.DeleteUntil = RealTime() + DELETE_ARM_SECONDS
+        Phone.Toast("Snapmatic", Phone.L("snap.deleteConfirm"))
+        return
+    end
+
+    Snap.DeleteArmed = nil
+    Phone.SendDeletePost(post.id)
+    Phone.Toast("Snapmatic", Phone.L("snap.deleted"))
 end
 
 local function moveIndex(kind, step)
@@ -697,6 +720,7 @@ function Snap.Key(name, key)
     if key == KEY_C then askComment() end
     if key == KEY_V then Snap.ShowComments = not Snap.ShowComments end
     if key == KEY_P then openPicker(kind) end
+    if key == KEY_D then deleteCurrent() end
 end
 
 Phone.RegisterApp("snapmatic", Snap)

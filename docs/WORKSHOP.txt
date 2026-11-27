@@ -45,16 +45,16 @@ Every setting, command, backup and privacy request procedure is in the [url=http
 [h1]What does this addon have?[/h1]
 [list]
 [*] [b]Snapmatic[/b]: photo and reel feed with hearts, comments and Steam avatars. Loads in the background.
-[*] [b]WhatUp[/b]: chat with players online, with photos from your gallery. History stays on each player's PC.
+[*] [b]WhatUp[/b]: chat with players online, with photos from your gallery. History stays on each player's PC, and a conversation can be deleted with its photos.
 [*] [b]Camera[/b]: photos, selfies and reels, with zoom, filters and a grid.
 [*] [b]Photos[/b]: every shot and reel in one gallery. Post it, use it as your wallpaper, or select many and delete them together. Settings can also keep only your newest photos and reels automatically.
 [*] [b]Maps[/b]: a live top-down map around you. You can hide other players on it, and server owners can hide them for everyone or turn the app off (maps.showPlayers, maps.enabled).
 [*] [b]Paint[/b]: draw with the arrow keys and save to the gallery.
 [*] [b]Weather[/b]: reads gWeather when it is installed.
-[*] [b]BuckMe[/b]: shows your DarkRP money, or any balance you feed it through a hook.
+[*] [b]BuckMe[/b]: shows your DarkRP money, or any balance you feed it through a hook, with a recent activity list.
 [*] [b]Call[/b]: voice and video calls from Contacts. The voice reaches the other player at any distance, even on servers with proximity chat. Video is a live view from their phone camera, with front and back cameras, and your character holds the phone at the ear or in front of them.
-[*] [b]Contacts[/b]: online players, with their DarkRP job.
-[*] [b]Reminders, WAiNK and Settings[/b]: a to-do list, an entity scanner and the phone preferences.
+[*] [b]Contacts[/b]: online players with their DarkRP job, favorites kept first and who is on a call.
+[*] [b]Reminders, WAiNK and Settings[/b]: a to-do list with edit, undo and clear done, an entity scanner and the phone preferences.
 [*] A real 3D phone in your hand with arm IK and an orbiting camera, or a flat 2D phone for models that cannot hold it.
 [*] Adjustable grip, size and camera in the Q menu (Utilities, iFruit).
 [*] Five languages that follow your game language: English, Portuguese, German, Russian and Spanish.
