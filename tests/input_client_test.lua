@@ -20,6 +20,9 @@ IsValid = function(o) return o ~= nil end
 vgui = { GetKeyboardFocus = function() return nil end }
 gui = { IsGameUIVisible = function() return false end }
 IsFirstTimePredicted = function() return true end
+KEY_LAST = 20
+local held = {}
+input = { IsKeyDown = function(key) return held[key] == true end }
 CreateConVar("ifruit_key", tostring(KEY_B))
 GetConVar = function(name) return Stubs.convars[name] end
 concommand = { Add = function() end }
@@ -36,7 +39,14 @@ Phone.CallApp = function(_, call, name, key) if call == "Key" then keys[#keys + 
 
 dofile(root .. "/lua/duck_ifruit/client/cl_input.lua")
 
-local press = Stubs.hooks["PlayerButtonDown"]["DuckIFruit.Keys"]
+local poll = Stubs.hooks["Think"]["DuckIFruit.Keys"]
+
+local function press(_, key)
+    held[key] = true
+    poll()
+    held[key] = false
+    poll()
+end
 
 press(ply, KEY_ENTER)
 tick(0.05)
@@ -71,6 +81,18 @@ press(ply, KEY_DOWN)
 tick(0.06)
 press(ply, KEY_UP)
 check("arrows keep a quick repeat", #keys == before + 3)
+
+tick(1)
+local beforeHold = #keys
+held[KEY_C] = true
+poll()
+poll()
+poll()
+held[KEY_C] = false
+poll()
+check("holding a key down counts as a single press", #keys == beforeHold + 1)
+
+check("the key hook does not depend on PlayerButtonDown, which singleplayer never calls on the client", Stubs.hooks.PlayerButtonDown == nil or Stubs.hooks.PlayerButtonDown["DuckIFruit.Keys"] == nil)
 
 local blockArrows = Stubs.hooks["PlayerBindPress"]["DuckIFruit.BlockArrows"]
 

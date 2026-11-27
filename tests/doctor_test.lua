@@ -30,7 +30,7 @@ function ply:GetNWBool() return false end
 function ply:IsTyping() return false end
 LocalPlayer = function() return ply end
 
-hook.GetTable = function() return { PlayerButtonDown = { ["DuckIFruit.Keys"] = function() end } } end
+hook.GetTable = function() return { Think = { ["DuckIFruit.Keys"] = function() end } } end
 
 DuckIFruit = {}
 local Phone = DuckIFruit

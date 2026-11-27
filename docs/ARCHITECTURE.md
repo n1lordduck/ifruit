@@ -78,7 +78,7 @@ The UI is 400x800 logical pixels, drawn into a 512x1024 render target in `PreRen
 
 ## Input and network
 
-While the phone is open the server removes attack, use and reload, clears impulses and blocks weapon switching, flashlight, spray and pickups. The client blocks the same binds, plus noclip and the context menu, and stops the arrow keys from moving or turning the player. `net` messages are `IFruit_*`, registered in `sh_netstrings.lua`; blobs are compressed JSON with a 16-bit header, photos are JPEG 432x576 up to 60000 bytes and fetched on demand.
+While the phone is open the server removes attack, use and reload, clears impulses and blocks weapon switching, flashlight, spray and pickups. The client blocks the same binds, plus noclip and the context menu, and stops the arrow keys from moving or turning the player. Keys are read by polling `input.IsKeyDown` in `Think` with edge detection, not with `PlayerButtonDown`: that hook is predicted, and in singleplayer it is never called on the client, which would leave the phone impossible to open. `net` messages are `IFruit_*`, registered in `sh_netstrings.lua`; blobs are compressed JSON with a 16-bit header, photos are JPEG 432x576 up to 60000 bytes and fetched on demand.
 
 ## Tests
 

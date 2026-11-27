@@ -24,7 +24,7 @@ end
 local function keyReport()
     local convar = GetConVar("ifruit_key")
     local code = Phone.PhoneKeyCode()
-    local hooks = hook.GetTable().PlayerButtonDown
+    local hooks = hook.GetTable().Think
 
     report(string.format("phone key: ifruit_key = %q, code %d (%s)", convar:GetString(), code, tostring(input.GetKeyName(code))))
     report("key hook registered: " .. yesNo(hooks and hooks["DuckIFruit.Keys"] ~= nil))

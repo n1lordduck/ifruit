@@ -87,10 +87,7 @@ local function isInteractBind(bind)
         or lowered == "phys_swap"
 end
 
-hook.Add("PlayerButtonDown", "DuckIFruit.Keys", function(ply, key)
-    if ply ~= LocalPlayer() or not IsFirstTimePredicted() then return end
-    if not canReadKeys(ply) then return end
-
+local function onKeyPressed(key)
     if key == Phone.PhoneKeyCode() then
         if pressedTooSoon(key, PHONE_KEY_DEBOUNCE) then return end
 
@@ -103,6 +100,24 @@ hook.Add("PlayerButtonDown", "DuckIFruit.Keys", function(ply, key)
     if pressedTooSoon(key, debounceFor(key)) then return end
 
     handlePhoneKey(key)
+end
+
+local keyWasDown = {}
+
+hook.Add("Think", "DuckIFruit.Keys", function()
+    local ply = LocalPlayer()
+
+    if not IsValid(ply) then return end
+
+    local readable = canReadKeys(ply)
+
+    for key = 1, KEY_LAST do
+        local isDown = input.IsKeyDown(key)
+
+        if isDown and not keyWasDown[key] and readable then onKeyPressed(key) end
+
+        keyWasDown[key] = isDown
+    end
 end)
 
 hook.Add("PlayerBindPress", "DuckIFruit.BlockInteract", function(ply, bind)
