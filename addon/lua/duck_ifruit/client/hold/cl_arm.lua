@@ -361,13 +361,27 @@ local function fingertipOf(matrices, chain)
     return position + (position - previous:GetTranslation()) * TIP_EXTENSION
 end
 
+local function chainOverlapsScreen(matrices, chain, grip)
+    local tip = fingertipOf(matrices, chain)
+
+    if not tip then return false end
+
+    if Hold.TipOverlapsScreen(tip, grip.frame, grip.size) then return true end
+
+    for _, bone in ipairs(chain) do
+        local matrix = matrices[bone]
+
+        if matrix and Hold.TipOverlapsScreen(matrix:GetTranslation(), grip.frame, grip.size) then return true end
+    end
+
+    return false
+end
+
 local function easeOffScreen(ids, matrices, chain, angles, axis, grip)
     if not grip.frame then return end
 
     for _ = 1, OVERLAP_STEPS do
-        local tip = fingertipOf(matrices, chain)
-
-        if not tip or not Hold.TipOverlapsScreen(tip, grip.frame, grip.size) then return end
+        if not chainOverlapsScreen(matrices, chain, grip) then return end
 
         local undo = {}
 
@@ -495,6 +509,37 @@ local function rememberHand(ply, ids, arm)
     Hold.RememberHand(model, measureMiddleFinger(ply, ids, arm), Hold.ModelScale(ply))
 end
 
+---@return table[] one row per finger: name, x, y, z in phone pixels (x right, y up, z toward the viewer) and whether the tip is over the screen
+local function describeTips(ids, matrices, frame, grip)
+    local rows = {}
+    local size = grip.size or GetConVar("ifruit_size"):GetFloat()
+    local names = { "index", "middle", "ring", "pinky" }
+
+    local function describe(name, chain)
+        local tip = fingertipOf(matrices, chain)
+
+        if not tip then return end
+
+        local offset = tip - frame.P
+
+        rows[#rows + 1] = {
+            name = name,
+            x = offset:Dot(frame.r) / size,
+            y = offset:Dot(frame.u) / size,
+            z = offset:Dot(frame.n) / size,
+            overlaps = Hold.TipOverlapsScreen(tip, frame, size),
+        }
+    end
+
+    for index, chain in ipairs(ids.fingerChains) do
+        describe(names[index] or ("finger" .. index), chain)
+    end
+
+    describe("thumb", ids.thumbChain)
+
+    return rows
+end
+
 local function buildRightArm(ply, strength)
     local ids = findArm(ply, "right")
 
@@ -531,6 +576,11 @@ local function buildRightArm(ply, strength)
 
     if grip.curl then
         applyCurl(ids, matrices, grip, strength)
+    end
+
+    if Hold.CaptureTips then
+        Hold.CaptureTips = false
+        ply.IFruitTips = describeTips(ids, matrices, frame, grip)
     end
 
     commitMatrices(ply, matrices)

@@ -246,6 +246,23 @@ function armless:GetModel() return "armless.mdl" end
 check("a model without arm bones is reported as unsupported", Hold.HasArm(armless) == false)
 check("a model with arm bones is supported", Hold.HasArm(normal) == true)
 
+-- hand report data
+
+convars.ifruit_gripstyle = "1"
+Hold.CaptureTips = true
+local reported = newPlayer()
+Hold.BuildArms(reported)
+
+check("the capture flag is consumed by one build", Hold.CaptureTips == false)
+check("the report has the four fingers and the thumb", reported.IFruitTips ~= nil and #reported.IFruitTips == 5)
+
+local rowsAreNumbers = true
+for _, row in ipairs(reported.IFruitTips or {}) do
+    if type(row.x) ~= "number" or type(row.y) ~= "number" or type(row.z) ~= "number" or type(row.overlaps) ~= "boolean" then rowsAreNumbers = false end
+end
+
+check("every row carries phone-space numbers and an overlap flag", rowsAreNumbers)
+
 -- fingertips over the screen
 
 local testFrame = { P = Vector(0, 0, 0), r = Vector(1, 0, 0), u = Vector(0, 1, 0), n = Vector(0, 0, 1) }

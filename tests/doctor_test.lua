@@ -74,4 +74,45 @@ Stubs.commands.ifruit_doctor()
 
 check("the report names the panel that holds keyboard focus", string.find(table.concat(printed, "\n"), "TextEntry (DTextEntry)", 1, true) ~= nil)
 
+-- hand report
+
+CreateConVar("ifruit_gripstyle", "1")
+CreateConVar("ifruit_gripcurl", "1")
+CreateConVar("ifruit_size", "0.0105")
+
+Phone.Hold = {
+    HandRatio = function() return 1.06 end,
+    HasBigHands = function() return false end,
+}
+
+local pending
+local realSimple = timer.Simple
+timer.Simple = function(_, fn) pending = fn end
+
+printed = {}
+Phone.IsOpen = false
+Stubs.commands.ifruit_handinfo()
+check("the hand report asks to open the phone first", string.find(table.concat(printed, "\n"), "open the phone first", 1, true) ~= nil)
+
+printed = {}
+Phone.IsOpen = true
+Stubs.commands.ifruit_handinfo()
+check("the hand report asks the arm code to capture the next frame", Phone.Hold.CaptureTips == true)
+
+function ply:GetModel() return "models/killy.mdl" end
+ply.IFruitFrame = {}
+ply.IFruitTips = {
+    { name = "index", x = -120, y = 40, z = 12, overlaps = true },
+    { name = "thumb", x = 200, y = -380, z = -30, overlaps = false },
+}
+pending()
+
+local handText = table.concat(printed, "\n")
+
+check("the hand report lists the hand ratio", string.find(handText, "hand ratio 1.06", 1, true) ~= nil)
+check("the hand report flags a tip over the screen", string.find(handText, "index", 1, true) ~= nil and string.find(handText, "OVER THE SCREEN", 1, true) ~= nil)
+check("the hand report lists a tip that is fine", string.find(handText, "thumb", 1, true) ~= nil and string.find(handText, "ok", 1, true) ~= nil)
+
+timer.Simple = realSimple
+
 print(counter.failures == 0 and "ALL PASSED" or "FAILURES")

@@ -54,3 +54,39 @@ concommand.Add("ifruit_doctor", function()
     keyReport()
     stateReport()
 end, nil, "Prints what could stop the iFruit phone from opening. Paste the output when reporting a bug")
+
+local TIPS_WAIT = 0.4
+
+local function printTips(ply)
+    local tips = ply.IFruitTips
+
+    if not tips then
+        report("hand: no data, hold the phone with the wrap grip and try again")
+        return
+    end
+
+    local frame = ply.IFruitFrame
+    local ratio = Phone.Hold.HandRatio(ply)
+
+    report(string.format("hand: model %s, hand ratio %.2f, grip style %d, curl %.2f", ply:GetModel(), ratio, GetConVar("ifruit_gripstyle"):GetInt(), GetConVar("ifruit_gripcurl"):GetFloat()))
+    report(string.format("hand: phone size %.4f, big hands: %s", GetConVar("ifruit_size"):GetFloat(), yesNo(Phone.Hold.HasBigHands(ply))))
+    report(frame and "hand: tips in phone pixels, x right, y up, z toward you (screen is 400 x 800)" or "hand: no frame")
+
+    for _, row in ipairs(tips) do
+        report(string.format("  %-7s x %7.0f  y %7.0f  z %7.0f  %s", row.name, row.x, row.y, row.z, row.overlaps and "OVER THE SCREEN" or "ok"))
+    end
+end
+
+concommand.Add("ifruit_handinfo", function()
+    local ply = LocalPlayer()
+
+    if not Phone.IsOpen then
+        report("hand: open the phone first, then run ifruit_handinfo again")
+        return
+    end
+
+    ply.IFruitTips = nil
+    Phone.Hold.CaptureTips = true
+
+    timer.Simple(TIPS_WAIT, function() printTips(ply) end)
+end, nil, "Prints where your fingertips are relative to the phone, to help fix hands that clip. Open the phone first")
