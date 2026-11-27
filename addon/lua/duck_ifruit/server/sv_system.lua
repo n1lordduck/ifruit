@@ -17,4 +17,5 @@ net.Receive("IFruit_Airplane", function(_, ply)
     ply:SetNWBool("IFruitAirplane", on)
 
     if on and Phone.EndCall then Phone.EndCall(ply) end
+    if not on and Phone.FlushPendingChat then Phone.FlushPendingChat(ply) end
 end)

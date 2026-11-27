@@ -11,6 +11,8 @@ Phone.Videos = Phone.Videos or {}
 Phone.Threads = Phone.Threads or {}
 Phone.ChatHist = Phone.ChatHist or {}
 Phone.ChatNames = Phone.ChatNames or {}
+Phone.ChatUnread = Phone.ChatUnread or {}
+Phone.Typing = Phone.Typing or {}
 Phone.PhotoMats = Phone.PhotoMats or {}
 
 local function readBlob()
@@ -24,6 +26,10 @@ end
 
 local function isOpenApp(id)
     return Phone.Current and Phone.Current.Id == id
+end
+
+local function chatAllowed()
+    return not Phone.Sys.Get("airplane")
 end
 
 function Phone.MySid()
@@ -61,6 +67,7 @@ function Phone.LoadChat(sid)
 
     Phone.ChatHist[sid] = data.msgs or {}
     Phone.ChatNames[sid] = data.name or Phone.ChatNames[sid] or sid
+    Phone.ChatUnread[sid] = data.unread or 0
 end
 
 function Phone.SaveChat(sid)
@@ -72,7 +79,7 @@ function Phone.SaveChat(sid)
         if removed.img then file.Delete(Phone.ChatMediaPath(removed.img)) end
     end
 
-    file.Write(chatPath(sid), util.TableToJSON({ name = Phone.ChatNames[sid] or sid, msgs = msgs }))
+    file.Write(chatPath(sid), util.TableToJSON({ name = Phone.ChatNames[sid] or sid, msgs = msgs, unread = Phone.ChatUnread[sid] or 0 }))
 end
 
 ---@param sid string other player key
@@ -91,6 +98,8 @@ function Phone.DeleteChat(sid)
 
     file.Delete(chatPath(sid))
 
+    Phone.Unread = math.max(0, Phone.Unread - (Phone.ChatUnread[sid] or 0))
+    Phone.ChatUnread[sid] = nil
     Phone.ChatHist[sid] = nil
     Phone.ChatNames[sid] = nil
 
@@ -118,7 +127,7 @@ local function readThread(fileName)
 
     if preview == "" and last.img then preview = Phone.L("whatup.photoPreview") end
 
-    return { sid = sid, name = data.name or sid, last = preview, ts = last.ts, online = Phone.IsOnline(sid) }
+    return { sid = sid, name = data.name or sid, last = preview, ts = last.ts, online = Phone.IsOnline(sid), unread = data.unread or 0 }
 end
 
 function Phone.RequestThreads()
@@ -135,6 +144,11 @@ end
 
 
 function Phone.SendMessage(sid, text)
+    if not chatAllowed() then
+        Phone.Toast("WhatUp", Phone.L("whatup.airplane"))
+        return
+    end
+
     net.Start("IFruit_Msg")
     net.WriteString(sid)
     net.WriteString(text)
@@ -285,6 +299,89 @@ local function rememberSender(fromSid, otherSid, fromName, toSid)
     if IsValid(other) then Phone.ChatNames[otherSid] = other:Nick() end
 end
 
+local function sendReceipt(netName, sid, ts)
+    if not chatAllowed() then return end
+
+    net.Start(netName)
+    net.WriteString(sid)
+    net.WriteUInt(ts, 32)
+    net.SendToServer()
+end
+
+---@param sid string conversation the user is looking at
+function Phone.MarkChatRead(sid)
+    local unread = Phone.ChatUnread[sid] or 0
+    local history = Phone.ChatHist[sid] or {}
+    local mine = Phone.MySid()
+
+    Phone.Unread = math.max(0, Phone.Unread - unread)
+    Phone.ChatUnread[sid] = 0
+
+    if unread > 0 then Phone.SaveChat(sid) end
+
+    if not GetConVar("ifruit_readreceipts"):GetBool() then return end
+
+    for index = #history, 1, -1 do
+        if history[index].f ~= mine then
+            sendReceipt("IFruit_ChatRead", sid, history[index].ts)
+            return
+        end
+    end
+end
+
+local RECEIPT_RANK = { [1] = 1, [2] = 2 }
+
+---@param peer string conversation the receipt belongs to
+---@param ts number messages of mine up to this time
+---@param status number 1 delivered, 2 read
+function Phone.ApplyReceipt(peer, ts, status)
+    Phone.LoadChat(peer)
+
+    local mine, changed = Phone.MySid(), false
+
+    for _, message in ipairs(Phone.ChatHist[peer]) do
+        if message.f == mine and message.ts <= ts and (message.s or 0) < RECEIPT_RANK[status] then
+            message.s = status
+            changed = true
+        end
+    end
+
+    if changed then Phone.SaveChat(peer) end
+end
+
+net.Receive("IFruit_ChatStatus", function()
+    local peer = net.ReadString()
+    local ts = net.ReadUInt(32)
+    local status = net.ReadUInt(2)
+
+    if RECEIPT_RANK[status] then Phone.ApplyReceipt(peer, ts, status) end
+end)
+
+local TYPING_SECONDS = 6
+
+net.Receive("IFruit_ChatTypingState", function()
+    local peer = net.ReadString()
+
+    Phone.Typing[peer] = net.ReadBool() and RealTime() + TYPING_SECONDS or nil
+end)
+
+---@param sid string
+---@return boolean
+function Phone.IsTyping(sid)
+    return (Phone.Typing[sid] or 0) > RealTime()
+end
+
+---@param sid string
+---@param isTyping boolean
+function Phone.SendTyping(sid, isTyping)
+    if not chatAllowed() or not GetConVar("ifruit_readreceipts"):GetBool() then return end
+
+    net.Start("IFruit_ChatTyping")
+    net.WriteString(sid)
+    net.WriteBool(isTyping)
+    net.SendToServer()
+end
+
 local function recordMessage(fromSid, fromName, toSid, text, ts, img)
     local mine = Phone.MySid()
     local otherSid = (fromSid == mine) and toSid or fromSid
@@ -296,15 +393,23 @@ local function recordMessage(fromSid, fromName, toSid, text, ts, img)
     Phone.SaveChat(otherSid)
 
     if fromSid ~= mine then
-        if not (isOpenApp("whatup") and Phone.ChatOpenSid == otherSid) then
+        Phone.Typing[otherSid] = nil
+
+        sendReceipt("IFruit_ChatRecv", otherSid, ts)
+
+        if isOpenApp("whatup") and Phone.ChatOpenSid == otherSid then
+            Phone.MarkChatRead(otherSid)
+        else
+            Phone.ChatUnread[otherSid] = (Phone.ChatUnread[otherSid] or 0) + 1
             Phone.Unread = Phone.Unread + 1
+            Phone.SaveChat(otherSid)
+
+            local preview = text
+
+            if preview == "" then preview = Phone.L("whatup.photoPreview") end
+
+            Phone.PushNotification("whatup", fromName, preview)
         end
-
-        local preview = text
-
-        if preview == "" then preview = Phone.L("whatup.photoPreview") end
-
-        Phone.Toast(fromName, preview)
     end
 
     if isOpenApp("whatup") then Phone.RequestThreads() end
@@ -376,6 +481,11 @@ end
 ---@param text string caption, may be empty
 ---@param photoName string file name in the gallery
 function Phone.SendImageMessage(sid, text, photoName)
+    if not chatAllowed() then
+        Phone.Toast("WhatUp", Phone.L("whatup.airplane"))
+        return
+    end
+
     purgeOldSentImages()
 
     imageNonce = imageNonce % 65000 + 1

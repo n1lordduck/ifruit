@@ -6,7 +6,7 @@ DuckIFruit = {}
 
 for _, path in ipairs({
     "shared/sh_framework.lua", "shared/sh_config.lua", "shared/sh_settings.lua", "shared/sh_media.lua",
-    "server/sv_util.lua", "server/sv_settings.lua", "server/sv_moderation.lua", "server/sv_chat.lua",
+    "server/sv_util.lua", "server/sv_settings.lua", "server/sv_moderation.lua", "server/sv_chat.lua", "server/sv_system.lua",
 }) do
     Stubs.load(root, path)
 end
@@ -76,6 +76,45 @@ Phone.SetSetting("moderation.blockedWords", "forbidden")
 sendImage(A, B.key, "this is forbidden", 14, thumb)
 check("the caption goes through moderation", lastTo(A, "IFruit_ChatAck").values[2] == false)
 Phone.SetSetting("moderation.blockedWords", "")
+
+
+advance(10)
+deliver("IFruit_Airplane", B, true)
+local beforeB = #messagesTo(B, "IFruit_Chat")
+deliver("IFruit_Msg", A, B.key, "while you were away")
+check("the sender sees the message even when the other phone is in airplane mode", messagesTo(A, "IFruit_Chat")[#messagesTo(A, "IFruit_Chat")].values[4] == "while you were away")
+check("a phone in airplane mode receives nothing", #messagesTo(B, "IFruit_Chat") == beforeB)
+
+sendImage(A, B.key, "", 15, thumb)
+check("photos are refused while the other phone is in airplane mode", lastTo(A, "IFruit_ChatAck").values[2] == false)
+
+advance(1)
+deliver("IFruit_Airplane", B, false)
+local delivered = messagesTo(B, "IFruit_Chat")
+check("leaving airplane mode delivers what was held", #delivered == beforeB + 1 and delivered[#delivered].values[4] == "while you were away")
+
+advance(1)
+deliver("IFruit_ChatRecv", B, A.key, 1234)
+local status = lastTo(A, "IFruit_ChatStatus")
+check("a delivery receipt reaches the sender", status and status.values[1] == B.key and status.values[2] == 1234 and status.values[3] == 1)
+
+advance(1)
+deliver("IFruit_ChatRead", B, A.key, 1234)
+status = lastTo(A, "IFruit_ChatStatus")
+check("a read receipt reaches the sender", status.values[3] == 2)
+
+advance(1)
+deliver("IFruit_ChatTyping", B, A.key, true)
+local typing = lastTo(A, "IFruit_ChatTypingState")
+check("typing reaches the other person", typing and typing.values[1] == B.key and typing.values[2] == true)
+
+advance(1)
+deliver("IFruit_Airplane", A, true)
+advance(1)
+local before = #messagesTo(B, "IFruit_ChatTypingState")
+deliver("IFruit_ChatTyping", A, B.key, true)
+check("a phone in airplane mode does not signal typing", #messagesTo(B, "IFruit_ChatTypingState") == before)
+deliver("IFruit_Airplane", A, false)
 
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"))
 os.exit(failures == 0 and 0 or 1)

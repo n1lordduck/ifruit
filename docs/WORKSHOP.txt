@@ -31,7 +31,7 @@ The addon stores only what it needs, lists it, and lets you limit or delete it.
 
 [list]
 [*] [b]Where:[/b] everything lives in garrysmod/data/duck_ifruit. Nothing is sent outside your server.
-[*] [b]Never stored on the server:[/b] WhatUp messages and photos (the server only relays them between online players), photos and reels before they are posted, IP addresses, positions, inventories or any other game data.
+[*] [b]Never stored on the server:[/b] WhatUp messages and photos (the server only relays them between online players; text sent to a phone in airplane mode waits in server memory, at most 20 messages for an hour, and is gone on restart), photos and reels before they are posted, IP addresses, positions, inventories or any other game data.
 [*] [b]Data retention:[/b] posts are removed by age (feed.retentionDays), per-player limit (feed.maxPerPlayer), post limit (feed.maxPosts, default 200) and disk limit (feed.maxStorageMB). The rules run on every new post and on a periodic sweep.
 [*] [b]Settings:[/b] protected, non replicated server ConVars (ifruit_cfg_*), changed from the in-game operator panel (ifruit_adminpanel) or the ifruit_admin console command. Only superadmins and the console have access, checked on the server on every request.
 [*] [b]Audit:[/b] every change and every deletion is written to an audit log with who did it.
@@ -45,7 +45,7 @@ Every setting, command, backup and privacy request procedure is in the [url=http
 [h1]What does this addon have?[/h1]
 [list]
 [*] [b]Snapmatic[/b]: photo and reel feed with hearts, comments and Steam avatars. Loads in the background.
-[*] [b]WhatUp[/b]: chat with players online, with photos from your gallery. History stays on each player's PC, and a conversation can be deleted with its photos.
+[*] [b]WhatUp[/b]: chat with players online, with photos from your gallery. History stays on each player's PC, and a conversation can be deleted with its photos. Unread counters, typing indicator and delivered/read ticks, which can be turned off in Settings.
 [*] [b]Camera[/b]: photos, selfies and reels, with zoom, filters and a grid.
 [*] [b]Photos[/b]: every shot and reel in one gallery. Post it, use it as your wallpaper, or select many and delete them together. Settings can also keep only your newest photos and reels automatically.
 [*] [b]Maps[/b]: a live top-down map around you. You can hide other players on it, and server owners can hide them for everyone or turn the app off (maps.showPlayers, maps.enabled).

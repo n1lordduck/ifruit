@@ -163,6 +163,9 @@ function Stubs.makePlayer(name, key, options)
     function ply:IsSuperAdmin() return self.superadmin end
     function ply:PrintMessage(_, text) table.insert(self.printed, text) end
     function ply:GetInfo() return options.lang or "en" end
+    ply.nw = {}
+    function ply:SetNWBool(name, value) self.nw[name] = value end
+    function ply:GetNWBool(name) return self.nw[name] == true end
     Stubs.players[#Stubs.players + 1] = ply
     return ply
 end

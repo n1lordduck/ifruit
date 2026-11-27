@@ -21,7 +21,7 @@ A phone for Garry's Mod, inspired by the phones of the GTA series. It is a real 
 | App | What it does |
 | --- | --- |
 | Snapmatic | Photo and reel feed with hearts, comments and Steam avatars. Loads in the background. |
-| WhatUp | Chat with players online, with photos from your gallery. History stays on each player's PC, and a conversation can be deleted with its photos. |
+| WhatUp | Chat with players online, with photos from your gallery. History stays on each player's PC, and a conversation can be deleted with its photos. Unread counters, typing indicator, delivered and read ticks (switchable in Settings). |
 | Camera | Photos, selfies and reels, with zoom, filters and a grid. |
 | Photos | Every shot and reel in one gallery. Post it, use it as your wallpaper, or select many and delete them together. Shows how much space they take. |
 | Maps | A live top-down map around you. Other players can be switched off (P), and servers can hide them or turn the app off. |

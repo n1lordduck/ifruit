@@ -13,6 +13,7 @@ local definitions = {
     { "ifruit_dnd", "0", "Do not disturb: notifications are kept but make no sound and show no pop-up (0 or 1)" },
     { "ifruit_silent", "0", "Silent: no ring and no notification sound (0 or 1)" },
     { "ifruit_airplane", "0", "Airplane mode: no calls and no WhatUp messages (0 or 1)" },
+    { "ifruit_readreceipts", "1", "Tell people when you read their WhatUp messages and when you are typing (0 or 1)" },
     { "ifruit_lockmode", "none", "Lock screen: none, swipe, pin or pattern" },
     { "ifruit_lockcode", "", "Hash of the lock code (do not edit)" },
     { "ifruit_lockgrace", "10", "Seconds the phone stays unlocked after being put away (0 locks every time)" },

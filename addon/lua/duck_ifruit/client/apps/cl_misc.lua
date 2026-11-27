@@ -578,6 +578,7 @@ local items = {
     { label = "shade.airplane", kind = "toggle", cvar = "ifruit_airplane" },
     { label = "shade.dnd", kind = "toggle", cvar = "ifruit_dnd" },
     { label = "shade.silent", kind = "toggle", cvar = "ifruit_silent" },
+    { label = "settings.readReceipts", kind = "toggle", cvar = "ifruit_readreceipts" },
     { header = "settings.sectionSecurity" },
     { label = "settings.lockMode", kind = "lockmode" },
     { label = "settings.lockGrace", kind = "slider", cvar = "ifruit_lockgrace", min = 0, max = 120, step = 5, digits = 0, zeroText = "settings.lockAlways" },

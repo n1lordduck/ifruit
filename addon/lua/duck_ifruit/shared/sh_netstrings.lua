@@ -28,6 +28,11 @@ Phone.NetStrings = {
     "IFruit_MsgImage",
     "IFruit_ChatImage",
     "IFruit_ChatAck",
+    "IFruit_ChatRecv",
+    "IFruit_ChatRead",
+    "IFruit_ChatStatus",
+    "IFruit_ChatTyping",
+    "IFruit_ChatTypingState",
 
     "IFruit_CallDial",
     "IFruit_CallReply",

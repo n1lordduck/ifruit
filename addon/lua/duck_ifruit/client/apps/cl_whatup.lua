@@ -15,6 +15,8 @@ local PICKER_COLUMNS, PICKER_CELL_WIDTH, PICKER_CELL_HEIGHT, PICKER_GAP = 3, 120
 local PICKER_TOP = HEADER_HEIGHT + 8
 
 local OUTGOING_TIME = Color(160, 200, 190)
+local TYPING_TIMER = "IFruit.Typing"
+local TYPING_PING = 2
 
 local WhatUp = {
     Name = "WhatUp",
@@ -36,7 +38,7 @@ function Phone.OpenChat(sid, name)
     WhatUp.Scroll = 0
 
     Phone.RequestChat(sid)
-    Phone.Unread = 0
+    Phone.MarkChatRead(sid)
 end
 
 function WhatUp.Open()
@@ -67,11 +69,21 @@ local function drawThreadRow(thread, y, w, selected)
 
     drawAvatar(thread.sid, 46, y + ROW_HEIGHT / 2 - 3, 24, thread.name, selected and T.selected or T.bg)
     D.Text(thread.name, "IFruit_15B", 86, y + 12, T.text)
-    D.Text(string.sub(thread.last, 1, 30), "IFruit_13", 86, y + 42, T.muted)
+
+    if Phone.IsTyping(thread.sid) then
+        D.Text(Phone.L("whatup.typing"), "IFruit_13", 86, y + 42, T.accent)
+    else
+        D.Text(string.sub(thread.last, 1, 30), "IFruit_13", 86, y + 42, thread.unread > 0 and T.text or T.muted)
+    end
 
     local status = thread.online and D.TimeAgo(thread.ts) or Phone.L("common.offline")
 
     D.Text(status, "IFruit_11", w - 22, y + 14, thread.online and T.accent or T.muted, TEXT_ALIGN_RIGHT)
+
+    if thread.unread > 0 then
+        D.Circle(w - 34, y + 48, 11, T.accent, 16)
+        D.Text(tostring(math.min(thread.unread, 99)), "IFruit_11", w - 34, y + 48, Color(0, 0, 0), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+    end
 end
 
 local function drawThreads(w, h)
@@ -117,7 +129,7 @@ local function layoutFor(message)
     cached = {
         lines = lines,
         timeText = timeText,
-        width = math.max(widest, timeWidth, message.img and IMAGE_WIDTH or 0) + 28,
+        width = math.max(widest, timeWidth + 20, message.img and IMAGE_WIDTH or 0) + 28,
         height = imageBlock + #lines * LINE_HEIGHT + 34,
         imageBlock = imageBlock,
     }
@@ -142,6 +154,25 @@ local function drawChatImage(name, x, y)
     draw.NoTexture()
 end
 
+local TICK_GRAY = Color(160, 200, 190)
+local TICK_READ = Color(80, 190, 255)
+local TICK_SIZE = 5
+
+local function drawTick(x, y, color)
+    surface.SetDrawColor(color)
+    surface.DrawLine(x, y, x + TICK_SIZE * 0.5, y + TICK_SIZE * 0.6)
+    surface.DrawLine(x + TICK_SIZE * 0.5, y + TICK_SIZE * 0.6, x + TICK_SIZE * 1.5, y - TICK_SIZE * 0.7)
+end
+
+local function drawReceipt(message, right, bottom)
+    local status = message.s or 0
+    local color = status >= 2 and TICK_READ or TICK_GRAY
+
+    drawTick(right - TICK_SIZE * 1.6, bottom, color)
+
+    if status >= 1 then drawTick(right - TICK_SIZE * 0.6, bottom, color) end
+end
+
 local function drawBubble(message, layout, top, w, isMine)
     local x = isMine and (w - layout.width - 14) or 14
 
@@ -155,7 +186,14 @@ local function drawBubble(message, layout, top, w, isMine)
         D.Text(line, "IFruit_15", x + 14, top + 8 + layout.imageBlock + (i - 1) * LINE_HEIGHT, T.text)
     end
 
-    D.Text(layout.timeText, "IFruit_11", x + layout.width - 12, top + layout.height - 6, isMine and OUTGOING_TIME or T.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
+    local right = x + layout.width - 12
+
+    if isMine then
+        drawReceipt(message, right, top + layout.height - 13)
+        right = right - TICK_SIZE * 3
+    end
+
+    D.Text(layout.timeText, "IFruit_11", right, top + layout.height - 6, isMine and OUTGOING_TIME or T.muted, TEXT_ALIGN_RIGHT, TEXT_ALIGN_BOTTOM)
 end
 
 local function spacingBetween(older, newer)
@@ -201,6 +239,11 @@ local function drawChatHeader(w, online)
     D.Rect(0, 0, w, HEADER_HEIGHT, T.header)
     drawAvatar(Phone.ChatOpenSid, 46, 66, 22, name, T.header)
     D.Text(name, "IFruit_18B", 82, 48, T.text)
+    if Phone.IsTyping(Phone.ChatOpenSid) then
+        D.Text(Phone.L("whatup.typing"), "IFruit_13", 82, 76, T.accent)
+        return
+    end
+
     D.Text(Phone.L(online and "common.online" or "common.offline"), "IFruit_13", 82, 76, online and T.accent or T.muted)
 end
 
@@ -313,7 +356,25 @@ local function askMessage()
         return
     end
 
+    local function stopTyping()
+        timer.Remove(TYPING_TIMER)
+        Phone.SendTyping(sid, false)
+    end
+
+    timer.Create(TYPING_TIMER, TYPING_PING, 0, function()
+        local input = Phone.Input
+
+        if not input or not IsValid(input.panel) then
+            stopTyping()
+            return
+        end
+
+        if input.panel:GetValue() ~= "" then Phone.SendTyping(sid, true) end
+    end)
+
     Phone.AskText(Phone.L("whatup.messageTo", Phone.ChatName or ""), "", Phone.MaxMessage, function(text)
+        stopTyping()
+
         if text == "" then return end
 
         if not Phone.Throttle("message", MESSAGE_SPACING) then
