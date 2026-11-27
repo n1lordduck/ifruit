@@ -130,7 +130,7 @@ local ENDED_TEXTS = {
 
 local function announceEnd(reason)
     if reason == "missed" then
-        Phone.PushNotification("recents", Phone.L("app.call"), Phone.L("call.missed", partnerName()))
+        Phone.PushNotification("phone", Phone.L("app.call"), Phone.L("call.missed", partnerName()))
         return
     end
 
@@ -147,6 +147,7 @@ local function endLocalCall(reason)
     end
 
     stopRinging()
+    Phone.ClearNotificationsOf("call")
 
     Calls.state = "idle"
     Calls.muted = false
@@ -166,6 +167,7 @@ local function enterState(state)
         Phone.PushNotification("call", Phone.L("app.call"), Phone.L("call.ringToast", partnerName(), string.upper(input.GetKeyName(Phone.PhoneKeyCode()) or "?")))
     elseif state == "active" then
         stopRinging()
+        Phone.ClearNotificationsOf("call")
     end
 
     if Phone.IsOpen then Phone.OpenApp("call") end

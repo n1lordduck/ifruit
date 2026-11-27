@@ -99,7 +99,7 @@ function Contacts.Draw(w, h)
     end
 
     local rows = visibleRows(h)
-    local first = math.Clamp(Contacts.Sel - rows + 1, 1, math.max(1, #Contacts.List - rows + 1))
+    local first = Phone.WindowStart(Contacts.Sel, #Contacts.List, rows)
 
     for row = 0, rows - 1 do
         local ply = Contacts.List[first + row]

@@ -32,6 +32,7 @@ Phone.FindPlayer = function(key) return online[key] end
 local app
 Phone.RegisterApp = function(id, def) app = def; app.Id = id end
 
+dofile(root .. "/lua/duck_ifruit/client/cl_helpers.lua")
 dofile(root .. "/lua/duck_ifruit/client/apps/cl_recents.lua")
 
 local bob = { valid = true, key = "76561198000000002" }

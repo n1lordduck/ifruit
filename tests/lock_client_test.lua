@@ -147,4 +147,22 @@ Phone.Calls.state = "incoming"
 open()
 check("an incoming call is never hidden behind the lock", Phone.Locked == false)
 
+Lock.Choose("pin")
+pressDigits("1357")
+Lock.Key("enter")
+pressDigits("1357")
+Lock.Key("enter")
+Phone.Calls.state = "idle"
+close()
+clock = clock + 60
+open()
+check("the PIN lock is back before the call test", Phone.Locked == true)
+close()
+Phone.Calls.state = "incoming"
+open()
+check("opening the phone during a call does not drop the lock", Phone.Locked == true)
+check("the call screen is reachable without the code", overlays.lock() == nil)
+Phone.Calls.state = "idle"
+check("the lock screen returns when the call ends", overlays.lock() == Lock)
+
 counter.finish()

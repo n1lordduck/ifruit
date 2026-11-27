@@ -26,6 +26,7 @@ Phone.FindPlayer = function(key) return key == bob.key and bob or nil end
 Phone.Media = { IsJpeg = function() return true end }
 Phone.Sys = { Get = function() return Stubs.airplane == true end }
 Phone.RegisterApp = function() end
+Phone.OnReady = function(callback) Stubs.onReady = callback end
 Phone.Unread = 0
 
 local notifications = {}
@@ -95,6 +96,11 @@ Stubs.deliver("IFruit_ChatTypingState", nil, bob.key, true)
 check("typing shows for a few seconds", Phone.IsTyping(bob.key))
 clock = clock + 7
 check("typing expires", not Phone.IsTyping(bob.key))
+
+Stubs.files["duck_ifruit/chats/" .. me.key .. "_" .. bob.key .. ".json"] = util.TableToJSON({ name = "Bob", msgs = { { f = bob.key, t = "x", ts = 5 } }, unread = 3 })
+Phone.Unread = 0
+Stubs.onReady()
+check("the total unread count is rebuilt from the saved chats", Phone.Unread == 3)
 
 Stubs.airplane = true
 Stubs.toServer = {}

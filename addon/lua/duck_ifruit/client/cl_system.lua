@@ -14,10 +14,19 @@ local FLAGS = {
     airplane = "ifruit_airplane",
 }
 
+local convars = {}
+
 ---@param flag string dnd, silent or airplane
 ---@return boolean
 function Sys.Get(flag)
-    return GetConVar(FLAGS[flag]):GetBool()
+    local convar = convars[flag]
+
+    if not convar then
+        convar = GetConVar(FLAGS[flag])
+        convars[flag] = convar
+    end
+
+    return convar:GetBool()
 end
 
 ---@param flag string
@@ -71,8 +80,12 @@ end
 ---@param app string|nil app id opened when the notification is chosen
 ---@param title string
 ---@param text string
-function Phone.PushNotification(app, title, text)
+---@param collapse boolean|nil replace the newest notification when it has the same app and title
+function Phone.PushNotification(app, title, text, collapse)
     local list = Phone.Notifications
+    local newest = list[1]
+
+    if collapse and newest and newest.app == app and newest.title == title then table.remove(list, 1) end
 
     table.insert(list, 1, { app = app, title = title, text = text, at = os.time() })
 
@@ -119,16 +132,18 @@ hook.Add("DuckIFruitAppOpened", "DuckIFruit.ClearAppNotifications", function(app
     Phone.ClearNotificationsOf(app.Id)
 end)
 
-local function statusBadges()
-    local badges = {}
-
-    if Sys.Get("airplane") then badges[#badges + 1] = "AIR" end
-    if Sys.Get("dnd") then badges[#badges + 1] = "DND" elseif Sys.Get("silent") then badges[#badges + 1] = "MUTE" end
-
-    return badges
-end
+local badgeState, badgeList = "", {}
 
 ---@return string[]
 function Sys.Badges()
-    return statusBadges()
+    local state = (Sys.Get("airplane") and "1" or "0") .. (Sys.Get("dnd") and "1" or "0") .. (Sys.Get("silent") and "1" or "0")
+
+    if state == badgeState then return badgeList end
+
+    badgeState, badgeList = state, {}
+
+    if Sys.Get("airplane") then badgeList[#badgeList + 1] = "AIR" end
+    if Sys.Get("dnd") then badgeList[#badgeList + 1] = "DND" elseif Sys.Get("silent") then badgeList[#badgeList + 1] = "MUTE" end
+
+    return badgeList
 end

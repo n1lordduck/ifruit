@@ -153,6 +153,6 @@ net.Receive("IFruit_PostUpdate", function()
     if post.sid ~= Phone.MySid() then
         local key = post.kind == "reel" and "feed.postedReel" or "feed.postedPhoto"
 
-        Phone.Toast("Snapmatic", Phone.L(key, post.name))
+        Phone.PushNotification("snapmatic", "Snapmatic", Phone.L(key, post.name), true)
     end
 end)

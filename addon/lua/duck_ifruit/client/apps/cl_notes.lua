@@ -9,7 +9,6 @@ local ROW_HEIGHT = 74
 local HEADER_HEIGHT = 100
 local READ_LINE = 26
 local SCROLL_STEP = 52
-local CONFIRM_SECONDS = 3
 
 local PAPER = Color(255, 247, 214)
 local PIN_COLOR = Color(255, 160, 40)
@@ -92,7 +91,7 @@ local function drawList(w, h)
     end
 
     local rows = visibleRows(h)
-    local first = math.Clamp(Notes.Sel - rows + 1, 1, math.max(1, #Notes.List - rows + 1))
+    local first = Phone.WindowStart(Notes.Sel, #Notes.List, rows)
 
     for row = 0, rows - 1 do
         local note = Notes.List[first + row]
@@ -192,13 +191,11 @@ local function togglePin(note)
 end
 
 local function deleteNote()
-    if (Notes.ArmedUntil or 0) < CurTime() then
-        Notes.ArmedUntil = CurTime() + CONFIRM_SECONDS
+    if not Phone.Confirm("noteDelete" .. Notes.Sel) then
         Phone.Toast(Phone.L("app.notes"), Phone.L("notes2.armDelete"))
         return
     end
 
-    Notes.ArmedUntil = nil
 
     table.remove(Notes.List, Notes.Sel)
 

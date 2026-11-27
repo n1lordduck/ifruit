@@ -54,9 +54,7 @@ local function visibleRows(h)
 end
 
 local function firstRow(h)
-    local rows = visibleRows(h)
-
-    return math.Clamp(Notes.Sel - rows + 1, 1, math.max(1, #Notes.List - rows + 1))
+    return Phone.WindowStart(Notes.Sel, #Notes.List, visibleRows(h))
 end
 
 local function drawNote(note, y, w, selected)
@@ -476,7 +474,7 @@ local function recordChange(value)
 
         if #history > HISTORY_MAX then history[#history] = nil end
 
-        Phone.Toast("BuckMe", signed(delta))
+        Phone.PushNotification("buckme", "BuckMe", signed(delta), true)
     end
 
     lastValue = value

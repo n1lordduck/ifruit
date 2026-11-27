@@ -43,6 +43,7 @@ Phone.Anim = 1
 
 local toasts, opened, wentHome = {}, {}, 0
 Phone.Sys = { Get = function() return false end }
+Phone.ClearNotificationsOf = function(app) Stubs.cleared = Stubs.cleared or {}; Stubs.cleared[#Stubs.cleared + 1] = app end
 Phone.RingSound = function() return "ring.wav" end
 Phone.PlayAlert = function(sound) Stubs.played = Stubs.played or {}; Stubs.played[#Stubs.played + 1] = sound end
 Phone.PushNotification = function(_, title, text) toasts[#toasts + 1] = text end
@@ -155,5 +156,7 @@ Calls.Dial(bob, false)
 check("a second dial while ringing is ignored", #Stubs.toServer == sentBefore)
 deliver("idle", "declined")
 check("a declined call is announced", string.find(toasts[#toasts], "declined", 1, true) ~= nil)
+
+check("the incoming call notification is removed when the call ends", Stubs.cleared and Stubs.cleared[#Stubs.cleared] == "call")
 
 print(counter.failures == 0 and "ALL PASSED" or "FAILURES")

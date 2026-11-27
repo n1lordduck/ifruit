@@ -2,7 +2,7 @@ local Phone = DuckIFruit
 local D = Phone.Draw
 
 local MAX_DIGITS = 12
-local RESULT_FORMAT = "%.10g"
+local RESULT_FORMAT = "%.12g"
 
 local Engine = { Display = "0", Accumulator = nil, Operator = nil, Fresh = true, Failed = false }
 

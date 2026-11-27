@@ -187,9 +187,11 @@ function Lock.IsSetupActive()
 end
 
 local function shouldLockOnOpen()
-    if Lock.Mode() == "none" or callInProgress() then return false end
+    if Lock.Mode() == "none" then return false end
 
     if Phone.Locked then return true end
+
+    if callInProgress() then return false end
 
     return RealTime() - lastClosedAt >= GetConVar("ifruit_lockgrace"):GetFloat()
 end

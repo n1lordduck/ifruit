@@ -598,8 +598,6 @@ local function likeCurrent()
     Phone.SendLike(post.id)
 end
 
-local DELETE_ARM_SECONDS = 3
-
 local function deleteCurrent()
     local post = currentPost()
 
@@ -608,14 +606,11 @@ local function deleteCurrent()
         return
     end
 
-    if Snap.DeleteArmed ~= post.id or RealTime() > (Snap.DeleteUntil or 0) then
-        Snap.DeleteArmed = post.id
-        Snap.DeleteUntil = RealTime() + DELETE_ARM_SECONDS
+    if not Phone.Confirm("snapDelete" .. post.id) then
         Phone.Toast("Snapmatic", Phone.L("snap.deleteConfirm"))
         return
     end
 
-    Snap.DeleteArmed = nil
     Phone.SendDeletePost(post.id)
     Phone.Toast("Snapmatic", Phone.L("snap.deleted"))
 end

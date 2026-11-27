@@ -129,7 +129,7 @@ local function drawNotifications(w, h)
 
     local rows = math.max(1, math.floor((h - top - 30) / NOTE_H))
     local selected = Shade.Sel - FIRST_NOTIFICATION + 1
-    local first = math.Clamp(selected - rows + 1, 1, math.max(1, #list - rows + 1))
+    local first = Phone.WindowStart(selected, #list, rows)
 
     for row = 0, rows - 1 do
         local entry = list[first + row]
@@ -168,7 +168,9 @@ function Shade.Hints()
 end
 
 local function lastSelectable()
-    return FIRST_NOTIFICATION + math.max(0, #Phone.Notifications - 1)
+    if #Phone.Notifications == 0 then return SLIDER_ROW end
+
+    return FIRST_NOTIFICATION + #Phone.Notifications - 1
 end
 
 local function moveFromTiles(name)
@@ -231,7 +233,7 @@ local function moveFromNotifications(name)
     if name == "left" then
         Phone.DismissNotification(index)
 
-        Shade.Sel = math.Clamp(Shade.Sel, #Phone.Notifications > 0 and FIRST_NOTIFICATION or SLIDER_ROW, math.max(SLIDER_ROW, lastSelectable()))
+        Shade.Sel = math.min(Shade.Sel, lastSelectable())
     end
 
     if name == "enter" then openNotification(index) end

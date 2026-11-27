@@ -46,6 +46,10 @@ function Phone.FlushPendingChat(ply)
     end
 end
 
+hook.Add("PlayerDisconnected", "DuckIFruit.DropPendingChat", function(ply)
+    pending[Phone.PlayerKey(ply)] = nil
+end)
+
 local function deliverMessage(from, target, text)
     local entry = {
         fromKey = Phone.PlayerKey(from),
@@ -65,6 +69,8 @@ local function deliverMessage(from, target, text)
 end
 
 local function relayTo(ply, targetKey, writer)
+    if not Phone.GetSetting("chat.enabled") or Phone.Moderation.IsBlocked(ply) then return end
+
     local target = Util.IsPlayerKey(targetKey) and Phone.FindPlayer(targetKey)
 
     if not IsValid(target) or target == ply then return end

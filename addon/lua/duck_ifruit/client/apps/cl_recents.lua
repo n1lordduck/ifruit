@@ -6,7 +6,6 @@ local LOG_FILE = "duck_ifruit/calllog.json"
 local LOG_LIMIT = 60
 local ROW_HEIGHT = 72
 local HEADER_HEIGHT = 100
-local CONFIRM_SECONDS = 3
 
 local MISSED = Color(255, 90, 90)
 local OUTGOING = Color(120, 200, 255)
@@ -140,7 +139,7 @@ function Recents.Draw(w, h)
     end
 
     local rows = visibleRows(h)
-    local first = math.Clamp(Recents.Sel - rows + 1, 1, math.max(1, #log - rows + 1))
+    local first = Phone.WindowStart(Recents.Sel, #log, rows)
 
     for row = 0, rows - 1 do
         local entry = log[first + row]
@@ -189,13 +188,11 @@ end
 local function clearAll()
     if #Recents.Log == 0 then return end
 
-    if (Recents.ArmedUntil or 0) < CurTime() then
-        Recents.ArmedUntil = CurTime() + CONFIRM_SECONDS
+    if not Phone.Confirm("recentsClear") then
         Phone.Toast(Phone.L("app.recents"), Phone.L("recents.armClear"))
         return
     end
 
-    Recents.ArmedUntil = nil
     Recents.Log = {}
     Recents.Sel = 1
     save()

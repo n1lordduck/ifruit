@@ -46,6 +46,7 @@ local packages = {
             "client/cl_registry.lua",
             "client/cl_layout.lua",
             "client/cl_state.lua",
+            "client/cl_helpers.lua",
             "client/cl_system.lua",
             "client/cl_textinput.lua",
             "client/cl_input.lua",

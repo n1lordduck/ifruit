@@ -329,6 +329,21 @@ function Phone.MarkChatRead(sid)
     end
 end
 
+local function rebuildUnreadTotal()
+    local total = 0
+
+    for _, fileName in ipairs(file.Find(CHAT_DIR .. "/" .. Phone.MySid() .. "_*.json", "DATA")) do
+        local raw = file.Read(CHAT_DIR .. "/" .. fileName, "DATA")
+        local data = raw and util.JSONToTable(raw)
+
+        total = total + (data and tonumber(data.unread) or 0)
+    end
+
+    Phone.Unread = total
+end
+
+Phone.OnReady(rebuildUnreadTotal)
+
 local RECEIPT_RANK = { [1] = 1, [2] = 2 }
 
 ---@param peer string conversation the receipt belongs to

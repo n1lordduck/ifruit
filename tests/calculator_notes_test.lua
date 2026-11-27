@@ -12,6 +12,7 @@ local check = counter.check
 
 Stubs.now = 100
 CurTime = function() return Stubs.now end
+RealTime = function() return Stubs.now end
 for digit = 0, 9 do _G["KEY_" .. digit] = 1 + digit; _G["KEY_PAD_" .. digit] = 37 + digit end
 surface = setmetatable({}, { __index = function() return function() end end })
 
@@ -29,6 +30,7 @@ local toasts, asked = {}, nil
 Phone.Toast = function(_, text) toasts[#toasts + 1] = text end
 Phone.AskText = function(title, default, max, onSubmit) asked = { title = title, default = default, submit = onSubmit } end
 
+dofile(root .. "/lua/duck_ifruit/client/cl_helpers.lua")
 dofile(root .. "/lua/duck_ifruit/client/apps/cl_calculator.lua")
 dofile(root .. "/lua/duck_ifruit/client/apps/cl_notes.lua")
 
@@ -66,6 +68,8 @@ check("floating point noise is trimmed", result("0", ".", "1", "+", "0", ".", "2
 check("clear resets", result("1", "+", "2", "C") == "0" and Engine.Operator == nil)
 check("a result can be used for the next operation", result("2", "+", "2", "=", "*", "3", "=") == "12")
 check("numbers stop growing past the limit", #result("1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1", "1") == 12)
+
+check("results keep twelve digits", result("1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "1", "2", "+", "1", "=") == "123456789013")
 
 local calc = apps.calculator
 Engine.Reset()

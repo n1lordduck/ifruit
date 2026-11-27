@@ -356,24 +356,9 @@ local function askMessage()
         return
     end
 
-    local function stopTyping()
+    Phone.AskText(Phone.L("whatup.messageTo", Phone.ChatName or ""), "", Phone.MaxMessage, function(text)
         timer.Remove(TYPING_TIMER)
         Phone.SendTyping(sid, false)
-    end
-
-    timer.Create(TYPING_TIMER, TYPING_PING, 0, function()
-        local input = Phone.Input
-
-        if not input or not IsValid(input.panel) then
-            stopTyping()
-            return
-        end
-
-        if input.panel:GetValue() ~= "" then Phone.SendTyping(sid, true) end
-    end)
-
-    Phone.AskText(Phone.L("whatup.messageTo", Phone.ChatName or ""), "", Phone.MaxMessage, function(text)
-        stopTyping()
 
         if text == "" then return end
 
@@ -384,6 +369,22 @@ local function askMessage()
 
         Phone.SendMessage(sid, text)
         WhatUp.Scroll = 0
+    end)
+
+    local ownInput = Phone.Input
+
+    local function stopTyping()
+        timer.Remove(TYPING_TIMER)
+        Phone.SendTyping(sid, false)
+    end
+
+    timer.Create(TYPING_TIMER, TYPING_PING, 0, function()
+        if Phone.Input ~= ownInput or not IsValid(ownInput.panel) then
+            stopTyping()
+            return
+        end
+
+        if ownInput.panel:GetValue() ~= "" then Phone.SendTyping(sid, true) end
     end)
 end
 
@@ -446,21 +447,16 @@ local function handleChatKey(name)
     if name == "down" then WhatUp.Scroll = math.max(0, WhatUp.Scroll - SCROLL_STEP) end
 end
 
-local DELETE_ARM_SECONDS = 3
-
 local function deleteSelectedThread()
     local thread = Phone.Threads[WhatUp.Sel]
 
     if not thread then return end
 
-    if WhatUp.DeleteArmed ~= thread.sid or RealTime() > (WhatUp.DeleteUntil or 0) then
-        WhatUp.DeleteArmed = thread.sid
-        WhatUp.DeleteUntil = RealTime() + DELETE_ARM_SECONDS
+    if not Phone.Confirm("chatDelete" .. thread.sid) then
         Phone.Toast("WhatUp", Phone.L("whatup.deleteConfirm", thread.name))
         return
     end
 
-    WhatUp.DeleteArmed = nil
     Phone.DeleteChat(thread.sid)
     Phone.RequestThreads()
 
