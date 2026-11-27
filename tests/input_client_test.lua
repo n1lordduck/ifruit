@@ -41,6 +41,8 @@ dofile(root .. "/lua/duck_ifruit/client/cl_input.lua")
 
 local poll = Stubs.hooks["Think"]["DuckIFruit.Keys"]
 
+poll()
+
 local function press(_, key)
     held[key] = true
     poll()
@@ -93,6 +95,24 @@ poll()
 check("holding a key down counts as a single press", #keys == beforeHold + 1)
 
 check("the key hook does not depend on PlayerButtonDown, which singleplayer never calls on the client", Stubs.hooks.PlayerButtonDown == nil or Stubs.hooks.PlayerButtonDown["DuckIFruit.Keys"] == nil)
+
+Phone.IsOpen = false
+local checked = 0
+local realIsKeyDown = input.IsKeyDown
+input.IsKeyDown = function(key) checked = checked + 1; return realIsKeyDown(key) end
+poll()
+check("with the phone closed only the phone key is read", checked == 1)
+
+tick(1)
+local beforeOpen = #keys
+held[KEY_ENTER] = true
+Phone.IsOpen = true
+poll()
+poll()
+check("a key already held when the phone opens is not counted as a press", #keys == beforeOpen)
+held[KEY_ENTER] = false
+poll()
+input.IsKeyDown = realIsKeyDown
 
 local blockArrows = Stubs.hooks["PlayerBindPress"]["DuckIFruit.BlockArrows"]
 

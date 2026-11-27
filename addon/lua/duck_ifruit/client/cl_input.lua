@@ -40,9 +40,13 @@ local function pressedTooSoon(key, window)
     return false
 end
 
+local phoneKeyConVar
+
 ---@return number code key code of the phone key, 0 when ifruit_key is not a valid key
 function Phone.PhoneKeyCode()
-    local convar = GetConVar("ifruit_key")
+    phoneKeyConVar = phoneKeyConVar or GetConVar("ifruit_key")
+
+    local convar = phoneKeyConVar
     local code = convar:GetInt()
 
     if code > 0 then return code end
@@ -103,6 +107,17 @@ local function onKeyPressed(key)
 end
 
 local keyWasDown = {}
+local wasOpenLastFrame = false
+
+local function scanKeys(first, last, fire)
+    for key = first, last do
+        local isDown = input.IsKeyDown(key)
+
+        if fire and isDown and not keyWasDown[key] then onKeyPressed(key) end
+
+        keyWasDown[key] = isDown
+    end
+end
 
 hook.Add("Think", "DuckIFruit.Keys", function()
     local ply = LocalPlayer()
@@ -111,13 +126,19 @@ hook.Add("Think", "DuckIFruit.Keys", function()
 
     local readable = canReadKeys(ply)
 
-    for key = 1, KEY_LAST do
-        local isDown = input.IsKeyDown(key)
+    if not Phone.IsOpen then
+        local phoneKey = Phone.PhoneKeyCode()
 
-        if isDown and not keyWasDown[key] and readable then onKeyPressed(key) end
+        if phoneKey > 0 then scanKeys(phoneKey, phoneKey, readable) end
 
-        keyWasDown[key] = isDown
+        wasOpenLastFrame = false
+
+        return
     end
+
+    scanKeys(1, KEY_LAST, readable and wasOpenLastFrame)
+
+    wasOpenLastFrame = true
 end)
 
 hook.Add("PlayerBindPress", "DuckIFruit.BlockInteract", function(ply, bind)

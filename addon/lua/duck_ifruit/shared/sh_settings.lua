@@ -239,6 +239,20 @@ Settings.Register({
 })
 
 Settings.Register({
+    id = "uploads.serverKBps",
+    type = "int",
+    default = 4096,
+    min = 128,
+    max = 102400,
+    unit = "KB/s",
+    group = "uploads",
+    title = "Total download speed",
+    summary = "Most data per second the server spends sending Snapmatic photos and reels to all players together.",
+    details = "Each player already gets at most one 40 KB chunk every 0.12 s. This limit is shared by everyone, so a wave of players joining at the same time cannot flood your connection. When more players are waiting than the limit allows, they are served in rotation.",
+    impact = "Removes no data. Lower values make media load slower for everyone when many players download at once.",
+})
+
+Settings.Register({
     id = "feed.maxPosts",
     type = "int",
     default = 200,

@@ -7,6 +7,8 @@ local UPLOAD_IDLE_LIMIT = 45
 local PUMP_INTERVAL = 0.12
 local MAX_QUEUED_JOBS = 24
 local BYTES_PER_KB = 1000
+local CHUNK_CACHE_LIMIT = 32
+local DEFAULT_SERVER_KBPS = 4096
 
 local COOLDOWN_SETTINGS = { photo = "uploads.cooldownPhoto", reel = "uploads.cooldownReel" }
 local ENABLED_SETTINGS = { photo = "uploads.photos", reel = "uploads.reels" }
@@ -26,6 +28,14 @@ local lastBegan = {}
 
 ---@type table<Player, string>
 local retryable = {}
+
+---@type table<string, string[]>
+local chunkCache = {}
+
+---@type string[]
+local chunkCacheOrder = {}
+
+local pumpCursor = 0
 
 local function signatureOf(request)
     return table.concat({ request.kind, request.fullSize, request.thumbSize, request.frames, request.caption }, "|")
@@ -257,6 +267,32 @@ local function alreadyQueued(queue, id, variant)
     return false
 end
 
+local function rememberChunks(key, chunks)
+    if #chunkCacheOrder >= CHUNK_CACHE_LIMIT then
+        chunkCache[table.remove(chunkCacheOrder, 1)] = nil
+    end
+
+    chunkCache[key] = chunks
+    chunkCacheOrder[#chunkCacheOrder + 1] = key
+end
+
+local function chunksFor(id, variant)
+    local key = id .. ":" .. variant
+    local cached = chunkCache[key]
+
+    if cached then return cached end
+
+    local data = Store.ReadMedia(id, variant)
+
+    if not data then return nil end
+
+    local chunks = Media.SplitChunks(data)
+
+    rememberChunks(key, chunks)
+
+    return chunks
+end
+
 local function enqueueDownload(ply, id, variant)
     if variant ~= Media.Variant.Thumb and variant ~= Media.Variant.Full then return end
 
@@ -266,14 +302,14 @@ local function enqueueDownload(ply, id, variant)
 
     if alreadyQueued(queue, id, variant) or #queue >= MAX_QUEUED_JOBS then return end
 
-    local data = Store.Find(id) and Store.ReadMedia(id, variant)
+    local chunks = Store.Find(id) and chunksFor(id, variant)
 
-    if not data then
+    if not chunks then
         sendMissing(ply, id, variant)
         return
     end
 
-    queue[#queue + 1] = { id = id, variant = variant, chunks = Media.SplitChunks(data), index = 0 }
+    queue[#queue + 1] = { id = id, variant = variant, chunks = chunks, index = 0 }
 end
 
 net.Receive("IFruit_MediaReq", function(_, ply)
@@ -297,18 +333,47 @@ local function sendNextChunk(ply, job)
     net.Send(ply)
 end
 
-local function pumpDownloads()
+local function waitingPlayers()
+    local list = {}
+
     for ply, queue in pairs(downloads) do
         if not IsValid(ply) then
             downloads[ply] = nil
         elseif queue[1] then
-            sendNextChunk(ply, queue[1])
-
-            if queue[1].index >= #queue[1].chunks then
-                table.remove(queue, 1)
-            end
+            list[#list + 1] = ply
         end
     end
+
+    return list
+end
+
+local function chunkBudget()
+    local kbps = Phone.GetSetting("uploads.serverKBps") or DEFAULT_SERVER_KBPS
+    local chunkKB = Media.ChunkSize / BYTES_PER_KB
+
+    return math.max(1, math.floor(kbps * PUMP_INTERVAL / chunkKB))
+end
+
+local function pumpDownloads()
+    local players = waitingPlayers()
+    local count = #players
+
+    if count == 0 then return end
+
+    local budget = math.min(count, chunkBudget())
+
+    for step = 1, budget do
+        local ply = players[(pumpCursor + step - 1) % count + 1]
+        local queue = downloads[ply]
+
+        sendNextChunk(ply, queue[1])
+
+        if queue[1].index >= #queue[1].chunks then
+            table.remove(queue, 1)
+        end
+    end
+
+    pumpCursor = (pumpCursor + budget) % count
 end
 
 local function expireUploads()

@@ -224,6 +224,21 @@ A reel is a sheet of frames in a single JPEG. If the client cannot compress it d
 
 Effect: Lower values save disk and network. Long or very detailed reels may stop fitting.
 
+#### Total download speed
+
+| Field | Value |
+|-------|-------|
+| Identifier | `uploads.serverKBps` |
+| ConVar | `ifruit_cfg_uploads_serverKBps` |
+| Default | 4096 KB/s |
+| Range | 128 to 102400 |
+
+Most data per second the server spends sending Snapmatic photos and reels to all players together.
+
+Each player already gets at most one 40 KB chunk every 0.12 s. This limit is shared by everyone, so a wave of players joining at the same time cannot flood your connection. When more players are waiting than the limit allows, they are served in rotation.
+
+Effect: Removes no data. Lower values make media load slower for everyone when many players download at once.
+
 ### Feed and storage
 
 #### Maximum stored posts
@@ -534,7 +549,8 @@ Every run that deleted something writes an audit line with the reason, the count
 ## Network and performance
 
 - Media travels in 40 KB chunks, compressed at the source: small thumbnails, photos at decreasing quality until they fit (60 KB limit) and reels as a sheet of frames in a single JPEG (450 KB limit).
-- The server sends **one chunk per player every 0.12 s**, which is at most about 330 KB/s per player, and accepts up to 24 queued requests from each.
+- The server sends **one chunk per player every 0.12 s**, which is at most about 330 KB/s per player, and accepts up to 24 queued requests from each. All players together are also capped by `uploads.serverKBps` (default 4096 KB/s); when more players are waiting than that allows they are served in rotation, so a wave of joins cannot flood your connection.
+- Recently served photos and reels (the newest 32 files) are kept split in memory and shared between players, so a crowd asking for the same media costs one disk read, not one per player.
 - The client downloads at most 3 items at a time, in priority order (what is on screen first, then the next ones), and ignores what is no longer being viewed.
 - Preloading: 3 seconds after joining, each client downloads in the background the 10 newest posts of each kind (thumbnails) and the 4 newest reels and 3 newest photos in full, with at most one background download at a time. Players who do not want it can turn it off with `ifruit_preload 0`. It adds a little traffic when each player joins.
 - Client cache in `data/duck_ifruit/cache`, limited to 500 files (the oldest are deleted).

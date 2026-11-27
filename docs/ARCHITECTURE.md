@@ -80,6 +80,15 @@ The UI is 400x800 logical pixels, drawn into a 512x1024 render target in `PreRen
 
 While the phone is open the server removes attack, use and reload, clears impulses and blocks weapon switching, flashlight, spray and pickups. The client blocks the same binds, plus noclip and the context menu, and stops the arrow keys from moving or turning the player. Keys are read by polling `input.IsKeyDown` in `Think` with edge detection, not with `PlayerButtonDown`: that hook is predicted, and in singleplayer it is never called on the client, which would leave the phone impossible to open. `net` messages are `IFruit_*`, registered in `sh_netstrings.lua`; blobs are compressed JSON with a 16-bit header, photos are JPEG 432x576 up to 60000 bytes and fetched on demand.
 
+## Performance on busy servers
+
+The phone is built so that a player who is not using it costs almost nothing, on the client and on the server.
+
+- **Arms:** the per-frame arm update only visits players who have a phone out. The full player list is scanned 10 times a second to notice new ones, and the bone callback is registered only while a player is holding the phone and removed afterwards. With 100 players and nobody holding a phone the Think hook went from about 700 API calls per frame to about 28 (counted with call-counting stubs, not measured in game).
+- **Keys:** while the phone is closed only the phone key is read each frame (1 call instead of about 100). All keys are read only while it is open, and a key that is already down when the phone opens is not counted as a press.
+- **Media:** photos and reels are split into chunks once and the chunk list is shared between players (a small cache of the 32 newest files), so a wave of players preloading the same media does not read the disk once per player. The server also has a total speed cap, `uploads.serverKBps`, served in rotation, on top of the per-player pace.
+- **Closed phone:** `CreateMove`, `CalcView`, the HUD hooks and the screenspace effects return early when the phone is closed.
+
 ## Tests
 
 Two layers, both run by GitHub Actions (`.github/workflows`):

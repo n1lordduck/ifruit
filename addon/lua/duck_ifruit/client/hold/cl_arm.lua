@@ -614,10 +614,57 @@ local function updatePlayer(ply)
     syncWeapons(ply, isHolding)
 end
 
-hook.Add("Think", "DuckIFruit.UpdateArms", function()
+local SCAN_INTERVAL = 0.1
+
+local activePlayers = {}
+local nextScan = 0
+
+local function retirePlayer(ply)
+    removeCallback(ply)
+    syncWeapons(ply, false)
+
+    ply.IFruitArm = 0
+    activePlayers[ply] = nil
+end
+
+local function scanForPhones()
     for _, ply in ipairs(player.GetAll()) do
-        updatePlayer(ply)
+        if not activePlayers[ply] and wantsPhone(ply) then
+            activePlayers[ply] = true
+        end
     end
+end
+
+local function activateLocalPlayer()
+    local ply = LocalPlayer()
+
+    if IsValid(ply) and not activePlayers[ply] and wantsPhone(ply) then
+        activePlayers[ply] = true
+    end
+end
+
+local function updateActivePlayers()
+    for ply in pairs(activePlayers) do
+        if not IsValid(ply) then
+            activePlayers[ply] = nil
+        else
+            updatePlayer(ply)
+
+            if (ply.IFruitArm or 0) <= 0 and not wantsPhone(ply) then
+                retirePlayer(ply)
+            end
+        end
+    end
+end
+
+hook.Add("Think", "DuckIFruit.UpdateArms", function()
+    if CurTime() >= nextScan then
+        nextScan = CurTime() + SCAN_INTERVAL
+        scanForPhones()
+    end
+
+    activateLocalPlayer()
+    updateActivePlayers()
 end)
 
 hook.Add("ShutDown", "DuckIFruit.RestoreWeapons", restoreWeapons)

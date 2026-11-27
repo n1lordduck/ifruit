@@ -202,5 +202,61 @@ check("feed pages carry the current player name", sawRenamed)
 check("stored post keeps its original name", Phone.FeedStore.Page("photo", 0, 1)[1].name == "A")
 check("name hash answers by key", Phone.FeedStore.NameOf("111") == "A Renamed")
 
+-- bandwidth sharing and the chunk cache
+
+local crowd = {}
+for index = 1, 5 do crowd[index] = makePlayer("C" .. index, "9" .. index) end
+
+local reads = 0
+local realReadMedia = Phone.FeedStore.ReadMedia
+Phone.FeedStore.ReadMedia = function(...) reads = reads + 1 return realReadMedia(...) end
+
+advance(1)
+for _, ply in ipairs(crowd) do deliver("IFruit_MediaReq", ply, 1, Media.Variant.Full) end
+
+check("players asking for the same media share one disk read", reads <= 1)
+
+Phone.FeedStore.ReadMedia = realReadMedia
+
+Phone.SetSetting("uploads.serverKBps", 128)
+
+local function chunksSentTo(list)
+    local total = 0
+    for _, ply in ipairs(list) do total = total + #messagesTo(ply, "IFruit_MediaData") end
+    return total
+end
+
+local beforeCap = chunksSentTo(crowd)
+Phone.MediaTransfer.Pump()
+
+check("a low total speed limit allows one chunk per pump", chunksSentTo(crowd) - beforeCap == 1)
+
+for _ = 1, 4 do Phone.MediaTransfer.Pump() end
+
+local servedEach = true
+for _, ply in ipairs(crowd) do
+    if #messagesTo(ply, "IFruit_MediaData") == 0 then servedEach = false end
+end
+
+check("waiting players are served in rotation", servedEach)
+
+Phone.ResetSetting("uploads.serverKBps")
+
+local waiting = {}
+for index = 1, 5 do
+    waiting[index] = makePlayer("D" .. index, "8" .. index)
+    advance(0.5)
+    deliver("IFruit_MediaReq", waiting[index], 1, Media.Variant.Thumb)
+end
+
+Phone.MediaTransfer.Pump()
+
+local allServed = true
+for _, ply in ipairs(waiting) do
+    if #messagesTo(ply, "IFruit_MediaData") ~= 1 then allServed = false end
+end
+
+check("with the default limit one pump serves five waiting players", allServed)
+
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"))
 os.exit(failures == 0 and 0 or 1)
