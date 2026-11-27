@@ -363,20 +363,89 @@ local Buck = {
     Order = 9,
 }
 
-local function balance()
+local HISTORY_MAX = 30
+local WATCH_SECONDS = 2
+local COUNT_SPEED = 6
+local GAIN = Color(110, 230, 150)
+local LOSS = Color(255, 110, 110)
+
+local history = {}
+local lastValue
+local shown
+
+local function balanceInfo()
     local value, formatted = hook.Run("DuckIFruitBalance", LocalPlayer())
-    if formatted then return formatted end
-    if value then return "$" .. string.Comma(value) end
+
+    return value, formatted
+end
+
+local function signed(delta)
+    return (delta > 0 and "+$" or "-$") .. string.Comma(math.abs(delta))
+end
+
+local function recordChange(value)
+    if lastValue and value ~= lastValue then
+        local delta = value - lastValue
+
+        table.insert(history, 1, { delta = delta, at = os.time() })
+
+        if #history > HISTORY_MAX then history[#history] = nil end
+
+        Phone.Toast("BuckMe", signed(delta))
+    end
+
+    lastValue = value
+end
+
+timer.Create("IFruit.BuckWatch", WATCH_SECONDS, 0, function()
+    if not IsValid(LocalPlayer()) then return end
+
+    local value = balanceInfo()
+
+    if isnumber(value) then recordChange(value) end
+end)
+
+local function displayValue(value, formatted)
+    if not isnumber(value) then return formatted end
+
+    shown = shown or value
+    shown = Lerp(math.min(1, FrameTime() * COUNT_SPEED), shown, value)
+
+    if math.abs(shown - value) < 1 then shown = value end
+
+    return "$" .. string.Comma(math.Round(shown))
+end
+
+local function drawHistory(w, h)
+    D.Text(Phone.L("buck.activity"), "IFruit_15B", 28, 360, Color(255, 255, 255, 200))
+
+    if #history == 0 then
+        D.Text(Phone.L("buck.noActivity"), "IFruit_13", 28, 392, Color(255, 255, 255, 120))
+        return
+    end
+
+    for index, entry in ipairs(history) do
+        local y = 392 + (index - 1) * 34
+
+        if y > h - 90 then break end
+
+        D.Text(os.date("%H:%M", entry.at), "IFruit_13", 28, y, Color(255, 255, 255, 140))
+        D.Text(signed(entry.delta), "IFruit_15B", w - 28, y - 2, entry.delta > 0 and GAIN or LOSS, TEXT_ALIGN_RIGHT)
+    end
 end
 
 function Buck.Draw(w, h)
     D.VGradient(0, 0, w, h, Color(20, 80, 50), Color(8, 20, 16), 40)
     D.Text("BuckMe", "IFruit_30B", w / 2, 110, color_white, TEXT_ALIGN_CENTER)
-    local value = balance()
 
-    if value then
+    local value, formatted = balanceInfo()
+    local text = displayValue(value, formatted)
+
+    if text then
         D.Text(Phone.L("buck.balance"), "IFruit_15", w / 2, 250, Color(255, 255, 255, 170), TEXT_ALIGN_CENTER)
-        D.Text(value, "IFruit_44B", w / 2, 280, color_white, TEXT_ALIGN_CENTER)
+        D.Text(text, "IFruit_44B", w / 2, 280, color_white, TEXT_ALIGN_CENTER)
+
+        if isnumber(value) then drawHistory(w, h) end
     else
         D.Text(Phone.L("buck.noAccount"), "IFruit_18B", w / 2, 300, color_white, TEXT_ALIGN_CENTER)
         D.Text(Phone.L("buck.noEconomy"), "IFruit_13", w / 2, 336, Color(255, 255, 255, 150), TEXT_ALIGN_CENTER)

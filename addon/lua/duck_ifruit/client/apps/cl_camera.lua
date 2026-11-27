@@ -203,6 +203,47 @@ local function drawLastShot(h)
     Phone.DrawFiltered(Phone.GetPhotoMat(last), 40, h - th - 60, tw, th, Phone.PhotoFilter(last))
 end
 
+local TIMER_STEPS = { 0, 3, 10 }
+local TIMER_STALE_GRACE = 1
+local TIMER_BEEP = "buttons/button17.wav"
+
+Camera.TimerStep = 1
+
+local function timerSeconds()
+    return TIMER_STEPS[Camera.TimerStep]
+end
+
+local function cancelTimer()
+    Camera.TimerEnd = nil
+end
+
+local function tickTimer(w, h)
+    local finish = Camera.TimerEnd
+
+    if not finish then return end
+
+    local now = RealTime()
+
+    if now > finish + TIMER_STALE_GRACE then
+        cancelTimer()
+        return
+    end
+
+    local left = math.ceil(finish - now)
+
+    if left ~= Camera.TimerShown and left > 0 then surface.PlaySound(TIMER_BEEP) end
+
+    Camera.TimerShown = left
+
+    if now >= finish then
+        cancelTimer()
+        Phone.Shooting = true
+        return
+    end
+
+    D.Text(tostring(left), "IFruit_44B", w / 2, h / 2 - 30, Color(255, 255, 255, 230), TEXT_ALIGN_CENTER)
+end
+
 function Camera.HudDraw(w, h)
     local overlay = filterOverlays[Phone.Filters[Camera.Filter]]
     if overlay then D.Rect(0, 0, w, h, Color(overlay.r, overlay.g, overlay.b, overlay.a * 0.8)) end
@@ -219,6 +260,7 @@ function Camera.HudDraw(w, h)
 
     if Camera.Grid then drawGrid(x0, cropW, h) end
     drawBrackets(w, h)
+    tickTimer(w, h)
     drawInfo(w, h)
     drawLastShot(h)
 end
@@ -240,6 +282,7 @@ function Camera.Hints()
         { "hint.zoomAdjust", "key.upDown" },
         { "hint.filter", "key.leftRight" },
         { "hint.grid", "G" },
+        { "hint.selfTimer", "T" },
         { "hint.selfie", "X" },
         { "hint.exit", "BACKSPACE" },
     }
@@ -250,7 +293,14 @@ local REEL_TOGGLE_SPACING = 0.8
 
 local function pressShutter()
     if Camera.Mode ~= "reel" then
-        if Phone.Throttle("shutter", SHUTTER_SPACING) then Phone.Shooting = true end
+        if Camera.TimerEnd then
+            cancelTimer()
+        elseif timerSeconds() > 0 and Phone.Throttle("shutter", SHUTTER_SPACING) then
+            Camera.TimerEnd = RealTime() + timerSeconds()
+            Camera.TimerShown = nil
+        elseif Phone.Throttle("shutter", SHUTTER_SPACING) then
+            Phone.Shooting = true
+        end
 
         return
     end
@@ -278,6 +328,11 @@ function Camera.Key(name, key)
     if name == "right" then Camera.Filter = Camera.Filter % #Phone.Filters + 1 end
     if key == KEY_X then Camera.Selfie = not Camera.Selfie end
     if key == KEY_G then Camera.Grid = not Camera.Grid end
+
+    if key == KEY_T and not Camera.TimerEnd then
+        Camera.TimerStep = Camera.TimerStep % #TIMER_STEPS + 1
+        Phone.Toast(Phone.L("app.camera"), timerSeconds() == 0 and Phone.L("camera.timerOff") or Phone.L("camera.timerOn", timerSeconds()))
+    end
 end
 
 Phone.RegisterApp("camera", Camera)

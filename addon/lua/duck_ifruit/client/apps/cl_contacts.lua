@@ -12,7 +12,36 @@ local Contacts = {
     List = {},
 }
 
+local FAVORITES_FILE = "duck_ifruit/favorites.json"
+local STAR_COLOR = Color(255, 200, 60)
+
+local function loadFavorites()
+    local raw = file.Read(FAVORITES_FILE, "DATA")
+
+    return raw and util.JSONToTable(raw) or {}
+end
+
+local favorites = loadFavorites()
+
+local function saveFavorites()
+    file.Write(FAVORITES_FILE, util.TableToJSON(favorites))
+end
+
+local function isFavorite(ply)
+    return favorites[Phone.PlayerKey(ply)] == true
+end
+
+local function before(a, b)
+    local favA, favB = isFavorite(a), isFavorite(b)
+
+    if favA ~= favB then return favA end
+
+    return a:Nick() < b:Nick()
+end
+
 local function refreshList()
+    local selected = Contacts.List[Contacts.Sel]
+
     Contacts.List = {}
 
     for _, ply in ipairs(player.GetAll()) do
@@ -21,13 +50,25 @@ local function refreshList()
         end
     end
 
-    table.sort(Contacts.List, function(a, b) return a:Nick() < b:Nick() end)
+    table.sort(Contacts.List, before)
+
+    for index, ply in ipairs(Contacts.List) do
+        if ply == selected then Contacts.Sel = index end
+    end
 
     Contacts.Sel = math.Clamp(Contacts.Sel, 1, math.max(1, #Contacts.List))
 end
 
 function Contacts.Open()
     refreshList()
+end
+
+local function statusOf(ply)
+    if ply:GetNWBool("IFruitInCall") then return Phone.L("contacts.inCall"), T.muted end
+
+    local info, color = hook.Run("DuckIFruitContactInfo", ply)
+
+    return info or Phone.L("common.online"), color or T.accent
 end
 
 local function drawRow(ply, y, w, selected)
@@ -37,9 +78,16 @@ local function drawRow(ply, y, w, selected)
 
     Phone.Avatars.Draw(Phone.PlayerKey(ply), 46, y + ROW_HEIGHT / 2 - 3, 22, ply:Nick(), selected and T.selected or T.bg)
     D.Text(ply:Nick(), "IFruit_15B", 86, y + 14, T.text)
-    local info, color = hook.Run("DuckIFruitContactInfo", ply)
 
-    D.Text(info or Phone.L("common.online"), "IFruit_13", 86, y + 40, color or T.accent)
+    local info, color = statusOf(ply)
+
+    D.Text(info, "IFruit_13", 86, y + 40, color)
+
+    if isFavorite(ply) then D.Circle(w - 30, y + ROW_HEIGHT / 2 - 3, 6, STAR_COLOR, 12) end
+end
+
+local function visibleRows(h)
+    return math.max(1, math.floor((h - HEADER_HEIGHT - 6) / ROW_HEIGHT))
 end
 
 function Contacts.Draw(w, h)
@@ -50,12 +98,15 @@ function Contacts.Draw(w, h)
         D.Text(Phone.L("contacts.nobody"), "IFruit_18B", w / 2, 340, T.text, TEXT_ALIGN_CENTER)
     end
 
-    for i, ply in ipairs(Contacts.List) do
-        local y = HEADER_HEIGHT + 6 + (i - 1) * ROW_HEIGHT
+    local rows = visibleRows(h)
+    local first = math.Clamp(Contacts.Sel - rows + 1, 1, math.max(1, #Contacts.List - rows + 1))
 
-        if y > h - ROW_HEIGHT then break end
+    for row = 0, rows - 1 do
+        local ply = Contacts.List[first + row]
 
-        drawRow(ply, y, w, i == Contacts.Sel)
+        if not ply then break end
+
+        drawRow(ply, HEADER_HEIGHT + 6 + row * ROW_HEIGHT, w, first + row == Contacts.Sel)
     end
 
     D.Rect(0, 0, w, HEADER_HEIGHT, T.header)
@@ -66,6 +117,7 @@ Contacts.Hints = {
     { "hint.sendMessage", "ENTER" },
     { "hint.callVoice", "C" },
     { "hint.callVideo", "V" },
+    { "hint.favorite", "F" },
     { "hint.move", "key.upDown" },
     { "hint.exit", "BACKSPACE" },
 }
@@ -86,12 +138,24 @@ local function callSelected(video)
     if IsValid(ply) and Phone.Calls then Phone.Calls.Dial(ply, video) end
 end
 
+local function toggleFavorite()
+    local ply = Contacts.List[Contacts.Sel]
+
+    if not IsValid(ply) then return end
+
+    local key = Phone.PlayerKey(ply)
+
+    favorites[key] = not favorites[key] or nil
+    saveFavorites()
+end
+
 function Contacts.Key(name, key)
     if name == "up" then Contacts.Sel = math.max(1, Contacts.Sel - 1) end
     if name == "down" then Contacts.Sel = math.min(math.max(1, #Contacts.List), Contacts.Sel + 1) end
     if name == "enter" then openChatWithSelected() end
     if key == KEY_C then callSelected(false) end
     if key == KEY_V then callSelected(true) end
+    if key == KEY_F then toggleFavorite() end
 end
 
 Phone.RegisterApp("contacts", Contacts)
