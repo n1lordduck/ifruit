@@ -338,5 +338,31 @@ local noFrameHeight = tipHeight(noFrame)
 Hold.EaseOffScreen(ids, noFrame, chain, { 50, 50, 50 }, axis, {})
 check("a grip without a frame (the flat grip) is left alone", tipHeight(noFrame) == noFrameHeight)
 
+-- clearance behind the screen
+
+local clearGrip = { frame = testFrame, size = 1 }
+local clearIds = { thumbChain = { 1 }, fingerChains = { { 2, 3 } } }
+
+local function clearMatrices(zs)
+    local list = {}
+
+    for index, z in pairs(zs) do
+        local matrix = Matrix()
+        matrix.pos = Vector(0, 0, z)
+        list[index] = matrix
+    end
+
+    return list
+end
+
+check("joints well behind the screen need no extra clearance", Hold.WorstClearanceDeficit(clearIds, clearMatrices({ -200, -150, -150 }), clearGrip) == 0)
+check("a joint near the plane asks to be pushed back by the missing clearance", math.abs(Hold.WorstClearanceDeficit(clearIds, clearMatrices({ -200, -10, -150 }), clearGrip) - 60) < 1)
+
+local outside = clearMatrices({ -200, -150, -150 })
+outside[2].pos = Vector(300, 0, 20)
+check("a joint outside the screen area never asks for clearance", Hold.WorstClearanceDeficit(clearIds, outside, clearGrip) == 0)
+
+check("the learned push starts at zero for a new model", Hold.ExtraBehind(newPlayer(false, 3.3)) == 0)
+
 print(failures == 0 and "ALL PASSED" or (failures .. " FAILED"))
 os.exit(failures == 0 and 0 or 1)

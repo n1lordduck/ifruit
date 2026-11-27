@@ -11,6 +11,10 @@ local GRIP_OUT_PX = 70
 local GRIP_BEHIND_PX = 60
 local GRIP_DROP_PX = 40
 
+local CLEARANCE_PX = 70
+local MAX_EXTRA_BEHIND_PX = 140
+local EXTRA_BEHIND_RATE = 0.5
+local SETTLED_STRENGTH = 0.98
 local SCREEN_MARGIN_PX = 20
 local FRONT_PLANE_PX = 6
 local TIP_EXTENSION = 0.8
@@ -379,6 +383,62 @@ local function chainOverlapsScreen(matrices, chain, grip)
     return false
 end
 
+---@type table<string, number> pixels each playermodel's hand is pushed back, learned from how far its fingers poke toward the screen
+local learnedBehind = {}
+
+---@param ply Player
+---@return number pixels behind the standard grip depth
+function Hold.ExtraBehind(ply)
+    return learnedBehind[ply:GetModel()] or 0
+end
+
+---@param position Vector world position of a finger joint or tip
+---@param grip table wrap grip (frame, size)
+---@return number pixels the point is short of the clearance behind the screen, 0 when it is clear or outside the screen area
+local function clearanceDeficit(position, grip)
+    local offset = position - grip.frame.P
+    local size = grip.size
+    local x, y = offset:Dot(grip.frame.r) / size, offset:Dot(grip.frame.u) / size
+    local z = offset:Dot(grip.frame.n) / size
+
+    if math.abs(x) >= Phone.W / 2 or math.abs(y) >= Phone.H / 2 then return 0 end
+
+    return math.max(0, z + CLEARANCE_PX)
+end
+
+---@param ids table
+---@param matrices table
+---@param grip table
+---@return number worst deficit over every joint and tip of the fingers and the thumb
+function Hold.WorstClearanceDeficit(ids, matrices, grip)
+    local worst = 0
+
+    local function check(chain)
+        local tip = fingertipOf(matrices, chain)
+
+        if tip then worst = math.max(worst, clearanceDeficit(tip, grip)) end
+
+        for _, bone in ipairs(chain) do
+            local matrix = matrices[bone]
+
+            if matrix then worst = math.max(worst, clearanceDeficit(matrix:GetTranslation(), grip)) end
+        end
+    end
+
+    for _, chain in ipairs(ids.fingerChains) do check(chain) end
+
+    check(ids.thumbChain)
+
+    return worst
+end
+
+local function learnExtraBehind(ply, deficit)
+    local model = ply:GetModel()
+    local extra = (learnedBehind[model] or 0) + deficit * EXTRA_BEHIND_RATE
+
+    learnedBehind[model] = math.Clamp(extra, 0, MAX_EXTRA_BEHIND_PX)
+end
+
 local function tuckBehind(ids, matrices, chain, direction)
     local base = matrices[chain[1]]
     local tip = fingertipOf(matrices, chain)
@@ -465,7 +525,7 @@ local function wrapGrip(ply, frame, scale)
     local size = GetConVar("ifruit_size"):GetFloat() * Hold.PhoneScale(ply)
     local tilt = math.rad(GetConVar("ifruit_gripangle"):GetFloat())
     local outside = (Phone.W / 2 + GRIP_EDGE_PX + GRIP_OUT_PX) * size
-    local behind = GRIP_BEHIND_PX * size
+    local behind = (GRIP_BEHIND_PX + Hold.ExtraBehind(ply)) * size
     local drop = GRIP_DROP_PX * size
 
     local direction = (frame.r * -math.cos(tilt) + frame.u * math.sin(tilt)):GetNormalized()
@@ -611,6 +671,10 @@ local function buildRightArm(ply, strength)
 
     if grip.curl then
         applyCurl(ids, matrices, grip, strength)
+
+        if strength >= SETTLED_STRENGTH then
+            learnExtraBehind(ply, Hold.WorstClearanceDeficit(ids, matrices, grip))
+        end
     end
 
     if Hold.CaptureTips then

@@ -81,6 +81,7 @@ CreateConVar("ifruit_gripcurl", "1")
 CreateConVar("ifruit_size", "0.0105")
 
 Phone.Hold = {
+    ExtraBehind = function() return 42 end,
     HandRatio = function() return 1.06 end,
     HasBigHands = function() return false end,
 }
@@ -109,6 +110,7 @@ pending()
 
 local handText = table.concat(printed, "\n")
 
+check("the hand report shows how far the hand was pushed back", string.find(handText, "pushed back 42 px", 1, true) ~= nil)
 check("the hand report lists the hand ratio", string.find(handText, "hand ratio 1.06", 1, true) ~= nil)
 check("the hand report flags a tip over the screen", string.find(handText, "index", 1, true) ~= nil and string.find(handText, "OVER THE SCREEN", 1, true) ~= nil)
 check("the hand report lists a tip that is fine", string.find(handText, "thumb", 1, true) ~= nil and string.find(handText, "ok", 1, true) ~= nil)
