@@ -67,7 +67,7 @@ local function addKeyBinder(form)
     local binder = vgui.Create("DBinder")
 
     binder:SetTall(30)
-    binder:SetValue(GetConVar("ifruit_key"):GetInt())
+    binder:SetValue(Phone.PhoneKeyCode())
 
     binder.OnChange = function(_, code)
         RunConsoleCommand("ifruit_key", tostring(code))
