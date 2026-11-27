@@ -182,6 +182,7 @@ DuckIFruit.Lang.Add("en", {
     ["qmenu.brightness"] = "Brightness",
     ["qmenu.uifps"] = "Screen refresh rate (0 = every frame)",
     ["qmenu.camDistance"] = "Distance",
+    ["qmenu.posture"] = "Head pitch while the phone is out",
     ["qmenu.camPitch"] = "Preferred height (degrees)",
     ["qmenu.camYaw"] = "Preferred side (degrees)",
     ["qmenu.cameraHelp"] = "Move the mouse to orbit around the phone and hold the right button to zoom in slowly.",

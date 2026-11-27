@@ -182,6 +182,7 @@ DuckIFruit.Lang.Add("es", {
     ["qmenu.brightness"] = "Brillo",
     ["qmenu.uifps"] = "Frecuencia de la pantalla (0 = cada fotograma)",
     ["qmenu.camDistance"] = "Distancia",
+    ["qmenu.posture"] = "Inclinación de la cabeza con el móvil en la mano",
     ["qmenu.camPitch"] = "Altura preferida (grados)",
     ["qmenu.camYaw"] = "Lado preferido (grados)",
     ["qmenu.cameraHelp"] = "Mueve el ratón para girar alrededor del móvil y mantén el botón derecho para acercar despacio.",

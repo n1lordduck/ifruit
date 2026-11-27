@@ -22,6 +22,7 @@ local definitions = {
     { "ifruit_gripstyle", "1", "Grip: 1 fingers wrapped around the edge, 0 open hand behind" },
     { "ifruit_gripangle", "15", "Finger upward angle in degrees (grip 1)" },
     { "ifruit_gripcurl", "1", "How much the fingers curl (0 to 1.5)" },
+    { "ifruit_posture", "10", "Head pitch in degrees while the phone is out, so the character stands straight (positive looks down)" },
     { "ifruit_camdist", "22", "Camera distance to the phone" },
     { "ifruit_camyaw", "30", "Preferred camera side in degrees (positive: player right)" },
     { "ifruit_campitch", "20", "Preferred camera pitch in degrees" },

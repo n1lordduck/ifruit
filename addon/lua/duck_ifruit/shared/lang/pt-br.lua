@@ -182,6 +182,7 @@ DuckIFruit.Lang.Add("pt-br", {
     ["qmenu.brightness"] = "Brilho",
     ["qmenu.uifps"] = "Taxa de atualização da tela (0 = todo quadro)",
     ["qmenu.camDistance"] = "Distância",
+    ["qmenu.posture"] = "Inclinação da cabeça com o celular na mão",
     ["qmenu.camPitch"] = "Altura preferida (graus)",
     ["qmenu.camYaw"] = "Lado preferido (graus)",
     ["qmenu.cameraHelp"] = "Mova o mouse para girar em volta do celular e segure o botão direito para aproximar devagar.",

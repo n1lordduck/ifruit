@@ -57,8 +57,23 @@ local function appMouseConsumed(app, cmd)
     return Phone.CallApp(app, "MouseMove", cmd:GetMouseX(), cmd:GetMouseY()) == true
 end
 
-local function freezeView(cmd)
+local POSTURE_SPEED = 6
+
+local postureConVar
+
+local function straighten(angles)
+    postureConVar = postureConVar or GetConVar("ifruit_posture")
+
+    local blend = 1 - math.exp(-FrameTime() * POSTURE_SPEED)
+    local pitch = angles.p + (postureConVar:GetFloat() - angles.p) * blend
+
+    return Angle(pitch, angles.y, 0)
+end
+
+local function freezeView(cmd, upright)
     Phone.LockAng = Phone.LockAng or cmd:GetViewAngles()
+
+    if upright then Phone.LockAng = straighten(Phone.LockAng) end
 
     cmd:SetViewAngles(Phone.LockAng)
     cmd:SetMouseX(0)
@@ -99,7 +114,7 @@ hook.Add("CreateMove", "DuckIFruit.LockView", function(cmd)
         orbitWithMouse(cmd)
     end
 
-    freezeView(cmd)
+    freezeView(cmd, true)
 end)
 
 hook.Add("ShouldDrawLocalPlayer", "DuckIFruit.DrawLocalPlayer", function()

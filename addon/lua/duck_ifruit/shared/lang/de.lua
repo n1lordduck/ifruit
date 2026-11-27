@@ -182,6 +182,7 @@ DuckIFruit.Lang.Add("de", {
     ["qmenu.brightness"] = "Helligkeit",
     ["qmenu.uifps"] = "Bildwiederholrate des Displays (0 = jedes Bild)",
     ["qmenu.camDistance"] = "Abstand",
+    ["qmenu.posture"] = "Kopfneigung mit dem Handy in der Hand",
     ["qmenu.camPitch"] = "Bevorzugte Höhe (Grad)",
     ["qmenu.camYaw"] = "Bevorzugte Seite (Grad)",
     ["qmenu.cameraHelp"] = "Bewege die Maus, um das Handy zu umkreisen, und halte die rechte Taste für einen langsamen Zoom.",
