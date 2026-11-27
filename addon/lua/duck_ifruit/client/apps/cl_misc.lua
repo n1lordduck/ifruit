@@ -247,6 +247,15 @@ end
 
 function Weather.Open()
     Weather.OpenedAt = RealTime()
+    Weather.PromoShown = false
+end
+
+function Weather.Close()
+    if Weather.PromoShown then RunConsoleCommand("ifruit_gweatherpromo", "1") end
+end
+
+local function promoWanted()
+    return not Phone.IsWeatherProviderReady("gweather") and not GetConVar("ifruit_gweatherpromo"):GetBool()
 end
 
 local function drawWeatherInfo(info, w, h)
@@ -283,7 +292,10 @@ function Weather.Draw(w, h)
 
     if info then drawWeatherInfo(info, w, h) else drawWeatherEmpty(w, h) end
 
-    if not Phone.IsWeatherProviderReady("gweather") then drawGWeatherPromo(w, h) end
+    if promoWanted() then
+        Weather.PromoShown = true
+        drawGWeatherPromo(w, h)
+    end
 end
 
 Weather.Hints = { { "hint.exit", "BACKSPACE" } }

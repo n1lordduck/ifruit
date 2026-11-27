@@ -42,7 +42,7 @@ Phone.Storage = {
 local toasts = {}
 Phone.Toast = function(_, text) toasts[#toasts + 1] = text end
 
-for name, default in pairs({ ifruit_wallpaper = "1", ifruit_brightness = "0.7", ifruit_mapplayers = "1", ifruit_callopenmic = "1", ifruit_keepphotos = "0", ifruit_keepreels = "0", ifruit_airplane = "0", ifruit_lockwallpaper = "0", ifruit_ringtone = "1", ifruit_readreceipts = "1", ifruit_dnd = "0", ifruit_silent = "0", ifruit_lockmode = "none", ifruit_lockgrace = "10" }) do
+for name, default in pairs({ ifruit_wallpaper = "1", ifruit_brightness = "0.7", ifruit_mapplayers = "1", ifruit_callopenmic = "1", ifruit_keepphotos = "0", ifruit_keepreels = "0", ifruit_airplane = "0", ifruit_lockwallpaper = "0", ifruit_ringtone = "1", ifruit_readreceipts = "1", ifruit_dnd = "0", ifruit_silent = "0", ifruit_gweatherpromo = "0", ifruit_lockmode = "none", ifruit_lockgrace = "10" }) do
     CreateConVar(name, default)
 end
 
@@ -135,5 +135,17 @@ check("the list scrolls to keep the selection visible", app.Scroll > 0)
 
 app.Open()
 check("opening the app refreshes the storage counts", app.Counts.photos == 0 and app.Counts.reels == 0)
+
+RealTime = RealTime or function() return 0 end
+local weather = apps.weather
+
+weather.Open()
+weather.Draw(400, 800)
+weather.Close()
+check("the GWeather tip is remembered after it was shown once", Stubs.convars.ifruit_gweatherpromo.value == "1")
+
+weather.Open()
+weather.Draw(400, 800)
+check("the tip is not drawn again", weather.PromoShown == false)
 
 print(counter.failures == 0 and "ALL PASSED" or "FAILURES")

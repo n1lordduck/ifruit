@@ -17,6 +17,7 @@ local definitions = {
     { "ifruit_lockwallpaper", "0", "Lock screen wallpaper (0 same as home, 1 to 3 built in, 4 gallery photo)" },
     { "ifruit_lockphoto", "", "Gallery photo used on the lock screen" },
     { "ifruit_ringtone", "1", "Ringtone (number in the Settings list)" },
+    { "ifruit_gweatherpromo", "0", "Set to 1 once the GWeather tip in the Weather app has been shown (do not edit)" },
     { "ifruit_lockmode", "none", "Lock screen: none, swipe, pin or pattern" },
     { "ifruit_lockcode", "", "Hash of the lock code (do not edit)" },
     { "ifruit_lockgrace", "10", "Seconds the phone stays unlocked after being put away (0 locks every time)" },
