@@ -180,6 +180,7 @@ DuckIFruit.Lang.Add("es", {
     ["qmenu.flat"] = "Usar el móvil 2D simple",
     ["qmenu.flatHelp"] = "El móvil 2D queda en una esquina de la pantalla: sin brazo, sin cámara en tercera persona y nada en tus manos. Un servidor puede forzarlo. Marca la casilla de arriba para mantener tu propia elección, 2D o 3D, incluso cuando el servidor lo fuerce. Los modelos con esqueleto inusual o manos enormes lo reciben automáticamente.",
     ["qmenu.brightness"] = "Brillo",
+    ["qmenu.uifps"] = "Frecuencia de la pantalla (0 = cada fotograma)",
     ["qmenu.camDistance"] = "Distancia",
     ["qmenu.camPitch"] = "Altura preferida (grados)",
     ["qmenu.camYaw"] = "Lado preferido (grados)",

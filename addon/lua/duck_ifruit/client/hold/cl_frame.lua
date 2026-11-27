@@ -6,16 +6,31 @@ local Hold = Phone.Hold
 
 local FRESH_FRAMES = 2
 
+local parsedNumbers = {}
+
 local function parseNumbers(text, count)
+    local byText = parsedNumbers[count]
+
+    if not byText then
+        byText = {}
+        parsedNumbers[count] = byText
+    end
+
+    local cached = byText[text]
+
+    if cached then return cached end
+
     local numbers = {}
 
     for token in string.gmatch(text, "%-?[%d%.]+") do
         numbers[#numbers + 1] = tonumber(token)
     end
 
-    for i = 1, count do
-        numbers[i] = numbers[i] or 0
+    for index = 1, count do
+        numbers[index] = numbers[index] or 0
     end
+
+    byText[text] = numbers
 
     return numbers
 end

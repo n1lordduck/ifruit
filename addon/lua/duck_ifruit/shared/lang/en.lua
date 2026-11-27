@@ -180,6 +180,7 @@ DuckIFruit.Lang.Add("en", {
     ["qmenu.flat"] = "Use the simple 2D phone",
     ["qmenu.flatHelp"] = "The 2D phone sits in a corner of the screen: no arm, no third-person camera, nothing in your hands. A server can force it. Tick the box above to keep your own choice, 2D or 3D, even when the server forces it. Models with unusual skeletons or huge hands get it automatically.",
     ["qmenu.brightness"] = "Brightness",
+    ["qmenu.uifps"] = "Screen refresh rate (0 = every frame)",
     ["qmenu.camDistance"] = "Distance",
     ["qmenu.camPitch"] = "Preferred height (degrees)",
     ["qmenu.camYaw"] = "Preferred side (degrees)",

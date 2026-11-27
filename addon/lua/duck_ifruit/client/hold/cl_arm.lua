@@ -58,21 +58,53 @@ local function arcBetween(from, to)
     return { axis = axis / length, deg = degrees }
 end
 
+local function rotationMatrix(axis, degrees)
+    local radians = math.rad(degrees)
+    local cosine, sine = math.cos(radians), math.sin(radians)
+    local rest = 1 - cosine
+    local x, y, z = axis.x, axis.y, axis.z
+
+    return {
+        rest * x * x + cosine, rest * x * y - sine * z, rest * x * z + sine * y,
+        rest * x * y + sine * z, rest * y * y + cosine, rest * y * z - sine * x,
+        rest * x * z - sine * y, rest * y * z + sine * x, rest * z * z + cosine,
+    }
+end
+
+local function rotateNumbers(matrix, x, y, z)
+    return matrix[1] * x + matrix[2] * y + matrix[3] * z,
+        matrix[4] * x + matrix[5] * y + matrix[6] * z,
+        matrix[7] * x + matrix[8] * y + matrix[9] * z
+end
+
 local function applyRigid(matrix, transform)
     local angles = matrix:GetAngles()
     local forward, up = angles:Forward(), angles:Up()
-    local offset = matrix:GetTranslation() - transform.p0
+    local position = matrix:GetTranslation()
+    local from = transform.p0
+
+    local ox, oy, oz = position.x - from.x, position.y - from.y, position.z - from.z
+    local fx, fy, fz = forward.x, forward.y, forward.z
+    local ux, uy, uz = up.x, up.y, up.z
 
     for _, rotation in ipairs(transform.rots) do
-        offset = rodrigues(offset, rotation.axis, rotation.deg)
-        forward = rodrigues(forward, rotation.axis, rotation.deg)
-        up = rodrigues(up, rotation.axis, rotation.deg)
+        local rotationValues = rotation.matrix
+
+        if not rotationValues then
+            rotationValues = rotationMatrix(rotation.axis, rotation.deg)
+            rotation.matrix = rotationValues
+        end
+
+        ox, oy, oz = rotateNumbers(rotationValues, ox, oy, oz)
+        fx, fy, fz = rotateNumbers(rotationValues, fx, fy, fz)
+        ux, uy, uz = rotateNumbers(rotationValues, ux, uy, uz)
     end
 
+    local to = transform.p1
     local result = Matrix()
 
-    result:SetTranslation(transform.p1 + offset)
-    result:SetAngles(forward:AngleEx(up))
+    result:SetTranslation(Vector(to.x + ox, to.y + oy, to.z + oz))
+    result:SetAngles(Vector(fx, fy, fz):AngleEx(Vector(ux, uy, uz)))
 
     return result
 end

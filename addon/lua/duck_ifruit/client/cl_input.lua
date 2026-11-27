@@ -71,6 +71,8 @@ end
 local function handlePhoneKey(key)
     local name = KEY_NAMES[key]
 
+    if Phone.RequestRedraw then Phone.RequestRedraw() end
+
     if name == "back" then
         Phone.Back()
         return

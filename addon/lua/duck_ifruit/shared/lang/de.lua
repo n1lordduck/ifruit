@@ -180,6 +180,7 @@ DuckIFruit.Lang.Add("de", {
     ["qmenu.flat"] = "Das einfache 2D-Handy nutzen",
     ["qmenu.flatHelp"] = "Das 2D-Handy sitzt in einer Bildschirmecke: kein Arm, keine Third-Person-Kamera, nichts in deinen Händen. Ein Server kann es erzwingen. Setze den Haken oben, um deine eigene Wahl, 2D oder 3D, auch dann zu behalten, wenn der Server es erzwingt. Modelle mit ungewöhnlichem Skelett oder riesigen Händen bekommen es automatisch.",
     ["qmenu.brightness"] = "Helligkeit",
+    ["qmenu.uifps"] = "Bildwiederholrate des Displays (0 = jedes Bild)",
     ["qmenu.camDistance"] = "Abstand",
     ["qmenu.camPitch"] = "Bevorzugte Höhe (Grad)",
     ["qmenu.camYaw"] = "Bevorzugte Seite (Grad)",

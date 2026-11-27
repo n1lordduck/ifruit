@@ -40,6 +40,7 @@ local Paint = {
     Name = "app.paint",
     Order = 5.5,
     StatusDark = true,
+    UIFps = 60,
 }
 
 local state = {

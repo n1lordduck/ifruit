@@ -14,6 +14,41 @@ Phone.UIMat = CreateMaterial("IFruitUIMat", "UnlitGeneric", {
 })
 
 local renderFailureReported = false
+local nextScreenRender = 0
+local uiFpsConVar
+local brightnessConVar
+
+---@param app table|nil
+---@return number redraws per second, 0 for every frame
+local function screenRate(app)
+    uiFpsConVar = uiFpsConVar or GetConVar("ifruit_uifps")
+
+    local rate = uiFpsConVar:GetFloat()
+
+    if rate <= 0 then return 0 end
+
+    local appRate = app and app.UIFps
+
+    return appRate and math.max(rate, appRate) or rate
+end
+
+local function screenRenderDue()
+    local rate = screenRate(Phone.GetScreenTarget())
+
+    if rate <= 0 then return true end
+
+    local now = RealTime()
+
+    if now < nextScreenRender then return false end
+
+    nextScreenRender = math.max(nextScreenRender + 1 / rate, now)
+
+    return true
+end
+
+function Phone.RequestRedraw()
+    nextScreenRender = 0
+end
 
 ---@return string
 function Phone.TempText()
@@ -42,7 +77,9 @@ local function drawStatusBar(target)
 end
 
 local function drawBrightness()
-    local dim = 1 - math.Clamp(GetConVar("ifruit_brightness"):GetFloat(), 0.3, 1)
+    brightnessConVar = brightnessConVar or GetConVar("ifruit_brightness")
+
+    local dim = 1 - math.Clamp(brightnessConVar:GetFloat(), 0.3, 1)
 
     D.Rect(0, 0, Phone.W, Phone.H, Color(0, 0, 0, dim * 220))
 end
@@ -79,7 +116,12 @@ local function drawScreen()
 end
 
 hook.Add("PreRender", "DuckIFruit.RenderScreen", function()
-    if Phone.Anim <= 0.001 then return end
+    if Phone.Anim <= 0.001 then
+        nextScreenRender = 0
+        return
+    end
+
+    if not screenRenderDue() then return end
 
     render.PushRenderTarget(uiTarget)
     render.Clear(0, 0, 0, 255, true, true)

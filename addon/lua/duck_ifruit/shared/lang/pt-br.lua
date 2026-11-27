@@ -180,6 +180,7 @@ DuckIFruit.Lang.Add("pt-br", {
     ["qmenu.flat"] = "Usar o celular 2D simples",
     ["qmenu.flatHelp"] = "O celular 2D fica num canto da tela: sem braço, sem câmera em terceira pessoa e nada nas suas mãos. Um servidor pode forçá-lo. Marque a caixa de cima para manter a sua escolha, 2D ou 3D, mesmo quando o servidor forçar. Modelos com esqueleto fora do padrão ou mãos enormes recebem o 2D sozinhos.",
     ["qmenu.brightness"] = "Brilho",
+    ["qmenu.uifps"] = "Taxa de atualização da tela (0 = todo quadro)",
     ["qmenu.camDistance"] = "Distância",
     ["qmenu.camPitch"] = "Altura preferida (graus)",
     ["qmenu.camYaw"] = "Lado preferido (graus)",

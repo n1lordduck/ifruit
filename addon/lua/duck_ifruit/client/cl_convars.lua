@@ -3,6 +3,7 @@ local definitions = {
     { "ifruit_wallpaper", "1", "Wallpaper (1 to 3 built in, 4 gallery photo)" },
     { "ifruit_wallpaperphoto", "", "Gallery photo used as the wallpaper" },
     { "ifruit_brightness", "0.7", "Screen brightness (0.3 to 1)" },
+    { "ifruit_uifps", "30", "Most times per second the phone screen is redrawn (0 redraws every frame)" },
     { "ifruit_prefsversion", "0", "Preferences version, used to migrate new defaults (do not edit)" },
     { "ifruit_flat", "0", "Use the simple 2D phone instead of the 3D one (0 or 1)" },
     { "ifruit_ignoreforce", "0", "Your 2D or 3D choice wins even if the server forces 2D (0 or 1)" },

@@ -5,7 +5,7 @@ local CATEGORY = "iFruit"
 local TAB = "Utilities"
 
 local DEFAULT_CVARS = {
-    "ifruit_flat", "ifruit_ignoreforce", "ifruit_key", "ifruit_wallpaper", "ifruit_brightness", "ifruit_size", "ifruit_gripstyle",
+    "ifruit_flat", "ifruit_ignoreforce", "ifruit_key", "ifruit_wallpaper", "ifruit_brightness", "ifruit_uifps", "ifruit_size", "ifruit_gripstyle",
     "ifruit_gripangle", "ifruit_gripcurl", "ifruit_camdist", "ifruit_camyaw", "ifruit_campitch",
     "ifruit_orbitspeed", "ifruit_preload", "ifruit_roll", "ifruit_tilt", "ifruit_modelyaw",
 }
@@ -14,6 +14,7 @@ local SLIDERS = {
     phone = {
         { "qmenu.wallpaper", "ifruit_wallpaper", 1, 4, 0 },
         { "qmenu.brightness", "ifruit_brightness", 0.3, 1, 2 },
+        { "qmenu.uifps", "ifruit_uifps", 0, 120, 0 },
     },
     camera = {
         { "qmenu.camDistance", "ifruit_camdist", 10, 40, 0 },
