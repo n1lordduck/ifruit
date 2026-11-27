@@ -31,9 +31,13 @@ Lock.Setup = nil
 
 local lastClosedAt = -math.huge
 
+local modeConVar
+
 ---@return string
 function Lock.Mode()
-    local mode = GetConVar("ifruit_lockmode"):GetString()
+    modeConVar = modeConVar or GetConVar("ifruit_lockmode")
+
+    local mode = modeConVar:GetString()
 
     return table.HasValue(MODES, mode) and mode or "none"
 end

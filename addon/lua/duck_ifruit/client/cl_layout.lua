@@ -32,6 +32,7 @@ end
 function Layout.ToggleHidden(id)
     Layout.Hidden[id] = not Layout.Hidden[id] or nil
     save()
+    if Phone.DropVisibleAppsCache then Phone.DropVisibleAppsCache() end
 end
 
 ---@param apps table[] apps in their default order
@@ -72,10 +73,12 @@ function Layout.Move(list, from, to)
     for index, app in ipairs(list) do Layout.Order[index] = app.Id end
 
     save()
+    if Phone.DropVisibleAppsCache then Phone.DropVisibleAppsCache() end
 end
 
 function Layout.Reset()
     Layout.Order = {}
     Layout.Hidden = {}
     save()
+    if Phone.DropVisibleAppsCache then Phone.DropVisibleAppsCache() end
 end

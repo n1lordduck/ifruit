@@ -47,7 +47,15 @@ local function listed(ply)
     return Contacts.Search == "" or string.find(string.lower(Phone.Nick(ply)), Contacts.Search, 1, true) ~= nil
 end
 
-local function refreshList()
+local REFRESH_SECONDS = 0.25
+
+local function refreshList(force)
+    local now = RealTime()
+
+    if not force and now < (Contacts.NextRefresh or 0) then return end
+
+    Contacts.NextRefresh = now + REFRESH_SECONDS
+
     local selected = Contacts.List[Contacts.Sel]
 
     Contacts.List = {}
@@ -66,7 +74,7 @@ local function refreshList()
 end
 
 function Contacts.Open()
-    refreshList()
+    refreshList(true)
 end
 
 local function statusOf(ply)
@@ -164,6 +172,7 @@ local function toggleFavorite()
 
     favorites[key] = not favorites[key] or nil
     saveFavorites()
+    Contacts.NextRefresh = 0
 end
 
 local function cycleCircle()
@@ -174,6 +183,7 @@ local function cycleCircle()
     local key = Phone.PlayerKey(ply)
 
     Phone.Circles.Cycle(key)
+    Contacts.NextRefresh = 0
 
     local tag = Phone.Circles.Describe(key)
 
@@ -184,6 +194,7 @@ local function askSearch()
     Phone.AskText(Phone.L("contacts.searchTitle"), Contacts.Search, 24, function(text)
         Contacts.Search = string.lower(string.Trim(text))
         Contacts.Sel = 1
+        Contacts.NextRefresh = 0
     end)
 end
 
@@ -192,6 +203,7 @@ function Contacts.ClearSearch()
     if Contacts.Search == "" then return false end
 
     Contacts.Search = ""
+    Contacts.NextRefresh = 0
     Contacts.Sel = 1
 
     return true

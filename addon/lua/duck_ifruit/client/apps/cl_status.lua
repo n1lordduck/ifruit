@@ -287,10 +287,18 @@ local function drawList(w, h)
     Phone.DrawWhatUpHeader(w, 2)
 end
 
+local ready = {}
+
 local function material(item)
     local path = imagePath(item.id)
 
-    if file.Exists(path, "DATA") then return Phone.LocalMaterial(path) end
+    if ready[item.id] then return Phone.LocalMaterial(path) end
+
+    if file.Exists(path, "DATA") then
+        ready[item.id] = true
+
+        return Phone.LocalMaterial(path)
+    end
 
     local requestedAt = Status.Loading[item.id]
 

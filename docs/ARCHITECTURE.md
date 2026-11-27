@@ -100,6 +100,10 @@ While the phone is open the server removes attack, use and reload, clears impuls
 
 The engine stores the depth of every pixel in the alpha channel of a render target or of the screen copy. A material that blends with that alpha makes anything close to the camera transparent, which showed up as playermodels that came out black in photos and in the call video while the far scenery was fine. Every screen copy and every `RenderView` target in the addon therefore draws opaque (no `$vertexalpha`), and `render.SetWriteDepthToDestAlpha(false)` is set around `RenderView`. `tests/materials_test.lua` scans the sources to keep it that way.
 
+## Per-frame cost on the client
+
+Everything that runs while the screen is redrawn (30 times a second) avoids work that repeats: player names are cleaned once and remembered (`Phone.Nick`, a contacts draw with 64 players went from 4 s to 0.07 s per 300 draws), file existence checks are cached for a few seconds, the contacts list, the home app list, the weather answer and the key hints are rebuilt a few times a second instead of every draw, and the HUD hook returns at once when the phone is closed and nothing is on screen. Add new per-frame code the same way: no `file.Exists`, sorting, `GetConVar` or string cleaning inside a `Draw` function.
+
 ## Performance on busy servers
 
 The phone is built so that a player who is not using it costs almost nothing, on the client and on the server.

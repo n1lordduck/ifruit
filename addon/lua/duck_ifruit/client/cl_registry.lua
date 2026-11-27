@@ -43,6 +43,7 @@ function Phone.RegisterApp(id, def)
 
     Phone.Apps[id] = def
     rebuildAppList()
+    if Phone.DropVisibleAppsCache then Phone.DropVisibleAppsCache() end
 
     return true
 end
@@ -55,10 +56,36 @@ function Phone.UnregisterApp(id)
 
     Phone.Apps[id] = nil
     rebuildAppList()
+    if Phone.DropVisibleAppsCache then Phone.DropVisibleAppsCache() end
 end
+
+local VISIBLE_CACHE_SECONDS = 0.2
+
+local visibleCache = { at = -math.huge }
+
+local function dropVisibleCache()
+    visibleCache.at = -math.huge
+end
+
+Phone.DropVisibleAppsCache = dropVisibleCache
 
 ---@return table[]
 function Phone.GetVisibleApps()
+    local now = RealTime()
+
+    if visibleCache.list and visibleCache.editing == (Phone.HomeEditing == true) and now - visibleCache.at < VISIBLE_CACHE_SECONDS then
+        return visibleCache.list
+    end
+
+    local list = Phone.ComputeVisibleApps()
+
+    visibleCache.at, visibleCache.list, visibleCache.editing = now, list, Phone.HomeEditing == true
+
+    return list
+end
+
+---@return table[]
+function Phone.ComputeVisibleApps()
     local visible = {}
 
     for _, app in ipairs(Phone.AppList) do

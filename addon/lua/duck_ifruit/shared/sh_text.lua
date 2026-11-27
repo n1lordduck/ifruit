@@ -51,10 +51,18 @@ end
 ---@param maxChars number|nil
 ---@return string text that is valid UTF-8 with no control, direction or zero width characters
 function Text.Sanitize(text, maxChars)
-    text = validUtf8(string.gsub(tostring(text or ""), "%c", " "))
+    text = tostring(text or "")
 
-    for _, invisible in ipairs(INVISIBLE) do
-        text = string.gsub(text, invisible, "")
+    if string.find(text, "^[%w ]*$") then
+        return maxChars and Text.Truncate(string.Trim(text), maxChars) or string.Trim(text)
+    end
+
+    text = validUtf8(string.gsub(text, "%c", " "))
+
+    if string.find(text, "[\226\239]") then
+        for _, invisible in ipairs(INVISIBLE) do
+            text = string.gsub(text, invisible, "")
+        end
     end
 
     if maxChars then text = Text.Truncate(text, maxChars) end
@@ -62,10 +70,26 @@ function Text.Sanitize(text, maxChars)
     return string.Trim(text)
 end
 
+local NAME_CACHE_LIMIT = 512
+
+local nameCache, nameCacheSize = {}, 0
+
 ---@param ply Player
 ---@return string name safe to store, send and draw
 function Phone.Nick(ply)
-    local name = Text.Sanitize(ply:Nick(), NAME_LIMIT)
+    local raw = ply:Nick()
+    local cached = nameCache[raw]
 
-    return name ~= "" and name or "?"
+    if cached then return cached end
+
+    local name = Text.Sanitize(raw, NAME_LIMIT)
+
+    if name == "" then name = "?" end
+
+    if nameCacheSize >= NAME_CACHE_LIMIT then nameCache, nameCacheSize = {}, 0 end
+
+    nameCache[raw] = name
+    nameCacheSize = nameCacheSize + 1
+
+    return name
 end

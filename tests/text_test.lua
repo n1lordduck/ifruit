@@ -28,4 +28,15 @@ local name = DuckIFruit.Nick(ply)
 check("player names are cleaned and limited", utf8.len(name) <= 32 and not name:find("\226\128\174", 1, true) and not name:find("\n", 1, true))
 check("an empty name falls back to a mark", DuckIFruit.Nick({ Nick = function() return "\226\128\174" end }) == "?")
 
+local calls = 0
+local counted = { Nick = function() calls = calls + 1 return "Same Name" end }
+DuckIFruit.Nick(counted)
+local firstCalls = calls
+for _ = 1, 50 do DuckIFruit.Nick(counted) end
+check("a cleaned name is remembered", DuckIFruit.Nick(counted) == "Same Name" and calls == firstCalls + 51)
+
+local start = os.clock()
+for _ = 1, 20000 do Text.Sanitize("PlainAsciiName 123") end
+check("plain names take the fast path", os.clock() - start < 0.5)
+
 counter.finish()

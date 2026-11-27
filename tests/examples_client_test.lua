@@ -4,6 +4,8 @@ local here = arg[0]:match("^(.*)/[^/]*$") or "."
 dofile(here .. "/gmod_stubs.lua")
 
 SERVER, CLIENT = false, true
+local fakeNow = 0
+RealTime = function() fakeNow = fakeNow + 2 return fakeNow end
 TEXT_ALIGN_CENTER, TEXT_ALIGN_LEFT, TEXT_ALIGN_RIGHT = 1, 0, 2
 KEY_B = 12
 

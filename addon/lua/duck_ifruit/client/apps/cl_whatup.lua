@@ -160,10 +160,27 @@ local function layoutFor(message)
     return cached
 end
 
+local imageExists = {}
+
+local function chatImageExists(name)
+    local known = imageExists[name]
+
+    if known == nil then
+        known = file.Exists(Phone.ChatMediaPath(name), "DATA")
+        imageExists[name] = known
+    end
+
+    return known
+end
+
+function Phone.ForgetChatImage(name)
+    imageExists[name] = nil
+end
+
 local function drawChatImage(name, x, y)
     D.Rect(x, y, IMAGE_WIDTH, IMAGE_HEIGHT, Color(0, 0, 0, 90))
 
-    if not file.Exists(Phone.ChatMediaPath(name), "DATA") then return end
+    if not chatImageExists(name) then return end
 
     local material = Phone.LocalMaterial(Phone.ChatMediaPath(name))
 

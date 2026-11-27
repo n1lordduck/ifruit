@@ -28,19 +28,48 @@ for i = 1, 70 do
     stars[i] = { x = math.random(0, Phone.W), y = math.random(0, 460), a = math.random(60, 200) }
 end
 
+local EXISTS_SECONDS = 2
+
+local existsCache = {}
+
+local function photoExists(name)
+    local entry = existsCache[name]
+    local now = RealTime()
+
+    if entry and now < entry.until_ then return entry.exists end
+
+    entry = { exists = file.Exists(Phone.PhotoPath(name), "DATA"), until_ = now + EXISTS_SECONDS }
+    existsCache[name] = entry
+
+    return entry.exists
+end
+
+local convarCache = {}
+
+local function convarOf(name)
+    local convar = convarCache[name]
+
+    if not convar then
+        convar = GetConVar(name)
+        convarCache[name] = convar
+    end
+
+    return convar
+end
+
 ---@param cvarName string
 ---@return string|nil photo gallery photo named by the convar, nil when it is missing
 local function photoFrom(cvarName)
-    local name = GetConVar(cvarName):GetString()
+    local name = convarOf(cvarName):GetString()
 
-    if name == "" or not file.Exists(Phone.PhotoPath(name), "DATA") then return nil end
+    if name == "" or not photoExists(name) then return nil end
 
     return name
 end
 
 ---@return string|nil file name of the gallery photo used as wallpaper, nil when it is missing
 local function galleryPhoto()
-    if GetConVar("ifruit_wallpaper"):GetInt() ~= GALLERY_WALLPAPER then return nil end
+    if convarOf("ifruit_wallpaper"):GetInt() ~= GALLERY_WALLPAPER then return nil end
 
     return photoFrom("ifruit_wallpaperphoto")
 end
@@ -110,13 +139,13 @@ local function drawWallpaper(w, h)
         return
     end
 
-    drawBuiltInWallpaper(GetConVar("ifruit_wallpaper"):GetInt(), w, h)
+    drawBuiltInWallpaper(convarOf("ifruit_wallpaper"):GetInt(), w, h)
 end
 
 ---@param w number
 ---@param h number
 function Phone.DrawLockWallpaper(w, h)
-    local choice = GetConVar("ifruit_lockwallpaper"):GetInt()
+    local choice = convarOf("ifruit_lockwallpaper"):GetInt()
 
     if choice == 0 then
         drawWallpaper(w, h)

@@ -193,25 +193,36 @@ local Weather = {
 }
 
 local providers = {}
+local sortedCache
+local weatherCache = { at = -math.huge }
 
 function Phone.RegisterWeatherProvider(id, def)
     if type(id) ~= "string" or type(def) ~= "table" or type(def.Get) ~= "function" then return false end
     def.Id = id
     def.Priority = def.Priority or 50
     providers[id] = def
+    sortedCache = nil
+    weatherCache.at = -math.huge
 
     return true
 end
 
 function Phone.UnregisterWeatherProvider(id)
     providers[id] = nil
+    sortedCache = nil
+    weatherCache.at = -math.huge
 end
 
 local function sortedProviders()
+    if sortedCache then return sortedCache end
+
     local list = {}
 
     for _, def in pairs(providers) do list[#list + 1] = def end
     table.sort(list, function(a, b) return a.Priority > b.Priority end)
+
+    sortedCache = list
+
     return list
 end
 
@@ -221,11 +232,26 @@ local function providerInfo(def)
     if ok and type(info) == "table" and info.label then return info end
 end
 
+local WEATHER_CACHE_SECONDS = 1
+
 function Phone.WeatherInfo()
+    local now = RealTime()
+
+    if now - weatherCache.at < WEATHER_CACHE_SECONDS then return weatherCache.info end
+
+    weatherCache.at = now
+    weatherCache.info = nil
+
     for _, def in ipairs(sortedProviders()) do
         local info = providerInfo(def)
-        if info then return info end
+
+        if info then
+            weatherCache.info = info
+            break
+        end
     end
+
+    return weatherCache.info
 end
 
 function Phone.HasWeatherProvider()

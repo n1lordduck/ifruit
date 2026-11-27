@@ -57,6 +57,12 @@ function Phone.ChatMediaPath(name)
     return CHAT_MEDIA_DIR .. "/" .. name
 end
 
+local function forgetChatImage(name)
+    file.Delete(Phone.ChatMediaPath(name))
+
+    if Phone.ForgetChatImage then Phone.ForgetChatImage(name) end
+end
+
 local function chatPath(otherSid)
     return CHAT_DIR .. "/" .. Phone.MySid() .. "_" .. otherSid .. ".json"
 end
@@ -76,7 +82,7 @@ function Phone.SaveChat(sid)
     while #msgs > MAX_STORED do
         local removed = table.remove(msgs, 1)
 
-        if removed.img then file.Delete(Phone.ChatMediaPath(removed.img)) end
+        if removed.img then forgetChatImage(removed.img) end
     end
 
     file.Write(chatPath(sid), util.TableToJSON({ name = Phone.ChatNames[sid] or sid, msgs = msgs, unread = Phone.ChatUnread[sid] or 0 }))
@@ -91,7 +97,7 @@ function Phone.DeleteChat(sid)
 
     for _, msg in ipairs(Phone.ChatHist[sid]) do
         if msg.img then
-            file.Delete(Phone.ChatMediaPath(msg.img))
+            forgetChatImage(msg.img)
             images = images + 1
         end
     end
@@ -454,6 +460,7 @@ net.Receive("IFruit_ChatImage", function()
     local name = fromSid .. "_" .. ts .. "_" .. math.random(1000, 9999) .. ".jpg"
 
     file.Write(Phone.ChatMediaPath(name), data)
+    if Phone.ForgetChatImage then Phone.ForgetChatImage(name) end
     recordMessage(fromSid, fromName, toSid, text, ts, name)
 end)
 
@@ -548,6 +555,7 @@ net.Receive("IFruit_ChatAck", function()
     local name = Phone.MySid() .. "_" .. ts .. "_" .. id .. ".jpg"
 
     file.Rename(entry.path, Phone.ChatMediaPath(name))
+    if Phone.ForgetChatImage then Phone.ForgetChatImage(name) end
     recordMessage(Phone.MySid(), Phone.Nick(LocalPlayer()), entry.sid, entry.text, ts, name)
 end)
 

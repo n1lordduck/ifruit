@@ -48,6 +48,8 @@ end
 
 function Phone.RequestRedraw()
     nextScreenRender = 0
+
+    if Phone.DropHintCache then Phone.DropHintCache() end
 end
 
 ---@return string
@@ -157,7 +159,11 @@ local function drawKeyHint(label, key, x, y)
     D.Text(key, "IFruit_Hud", x - keyWidth / 2, y, Color(20, 20, 24), TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 end
 
-local function currentHints()
+local HINT_CACHE_SECONDS = 0.1
+
+local hintCache = { at = -math.huge }
+
+local function computeHints()
     if Phone.Input then
         return { { "hint.send", "ENTER" }, { "hint.cancelEmpty", "BACKSPACE" } }
     end
@@ -179,6 +185,22 @@ local function currentHints()
     withZoom[#withZoom + 1] = { "hint.zoom", "key.rightMouse" }
 
     return withZoom
+end
+
+function Phone.DropHintCache()
+    hintCache.at = -math.huge
+end
+
+local function currentHints()
+    local now = RealTime()
+    local target = Phone.GetScreenTarget()
+
+    if hintCache.target == target and hintCache.input == Phone.Input and now - hintCache.at < HINT_CACHE_SECONDS then return hintCache.list end
+
+    hintCache.at, hintCache.target, hintCache.input = now, target, Phone.Input
+    hintCache.list = computeHints()
+
+    return hintCache.list
 end
 
 local function drawHints()
@@ -287,8 +309,14 @@ local function drawAppHud()
     end
 end
 
+local function hudIdle()
+    if Phone.IsOpen or Phone.Flash > 0 or #Phone.Toasts > 0 then return false end
+
+    return not (Phone.Reel and Phone.Reel.IsProcessing()) and not (Phone.Media and Phone.Media.Upload and Phone.Media.Upload.Progress())
+end
+
 hook.Add("HUDPaint", "DuckIFruit.DrawHud", function()
-    if Phone.Shooting then return end
+    if Phone.Shooting or hudIdle() then return end
 
     safeHud("app", drawAppHud)
 

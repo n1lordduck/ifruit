@@ -54,4 +54,11 @@ check("the layout is saved to disk", saved ~= nil)
 Layout.Reset()
 check("reset restores the default order and shows everything", ids(Layout.Arrange(defaults, false)) == "a,b,c,d")
 
+local drops = 0
+Phone.DropVisibleAppsCache = function() drops = drops + 1 end
+Layout.ToggleHidden("a")
+Layout.Move(Layout.Arrange(defaults, true), 1, 2)
+Layout.Reset()
+check("every layout change drops the visible apps cache", drops == 3)
+
 counter.finish()
