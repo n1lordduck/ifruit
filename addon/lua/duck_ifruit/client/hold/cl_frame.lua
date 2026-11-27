@@ -199,16 +199,6 @@ function Hold.IsPresenting(ply)
     return app.Presenting == true
 end
 
-local function screenDirection(ply, towardEye, center, isSelfie)
-    if isSelfie or ply ~= LocalPlayer() or not Phone.CamPos then
-        return towardEye
-    end
-
-    local towardCamera = (Phone.CamPos - center):GetNormalized()
-
-    return LerpVector(0.5, towardEye, towardCamera):GetNormalized()
-end
-
 local function offsetConVar(isSelfie, isPresenting)
     if isSelfie then return "ifruit_selfie" end
     if isPresenting then return "ifruit_present" end
@@ -266,7 +256,7 @@ function Hold.Frame(ply)
     local center = eye + forward * offset.x + right * offset.y + up * offset.z
     local towardEye = (eye - center):GetNormalized()
 
-    local normal = screenDirection(ply, towardEye, center, isSelfie)
+    local normal = towardEye
 
     if isPresenting then
         normal = forward

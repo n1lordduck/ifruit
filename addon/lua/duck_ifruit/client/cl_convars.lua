@@ -15,7 +15,7 @@ local definitions = {
     { "ifruit_ear", "0 6.5 -1", "Phone position at the ear during a call: forward side height" },
 
     { "ifruit_size", "0.0105", "Phone size (units per pixel)" },
-    { "ifruit_hold", "15 5 -4", "Phone position: forward side height" },
+    { "ifruit_hold", "13 6 -14", "Phone position: forward side height" },
     { "ifruit_selfie", "28 9 -2", "Phone position in selfie: forward side height" },
     { "ifruit_present", "22 4 0", "Phone position when showing a QR: forward side height" },
     { "ifruit_handgrip", "4 2", "Old grip (style 0): wrist to phone center, up back" },
@@ -24,7 +24,7 @@ local definitions = {
     { "ifruit_gripcurl", "1", "How much the fingers curl (0 to 1.5)" },
     { "ifruit_camdist", "22", "Camera distance to the phone" },
     { "ifruit_camyaw", "30", "Preferred camera side in degrees (positive: player right)" },
-    { "ifruit_campitch", "12", "Preferred camera pitch in degrees" },
+    { "ifruit_campitch", "20", "Preferred camera pitch in degrees" },
     { "ifruit_orbitspeed", "0.35", "Camera orbit speed with the mouse (lower is calmer)" },
     { "ifruit_roll", "0", "Hand roll in degrees" },
     { "ifruit_tilt", "12", "Tilt of the top of the phone" },
@@ -35,7 +35,7 @@ for _, definition in ipairs(definitions) do
     CreateClientConVar(definition[1], definition[2], true, false, definition[3])
 end
 
-local PREFS_VERSION = 3
+local PREFS_VERSION = 4
 
 local function resetWhenStillOldDefault(name, oldDefault)
     local convar = GetConVar(name)
@@ -45,10 +45,22 @@ local function resetWhenStillOldDefault(name, oldDefault)
     end
 end
 
+local function resetWhenStillOldText(name, oldDefault)
+    local convar = GetConVar(name)
+
+    if convar:GetString() == oldDefault then
+        RunConsoleCommand(name, convar:GetDefault())
+    end
+end
+
 local MIGRATIONS = {
     [1] = function() resetWhenStillOldDefault("ifruit_brightness", 1) end,
     [2] = function() resetWhenStillOldDefault("ifruit_key", KEY_B) end,
     [3] = function() resetWhenStillOldDefault("ifruit_key", 0) end,
+    [4] = function()
+        resetWhenStillOldText("ifruit_hold", "15 5 -4")
+        resetWhenStillOldDefault("ifruit_campitch", 12)
+    end,
 }
 
 local function migratePreferences()

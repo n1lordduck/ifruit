@@ -339,6 +339,22 @@ local noFrameHeight = tipHeight(noFrame)
 Hold.EaseOffScreen(ids, noFrame, chain, { 50, 50, 50 }, axis, {})
 check("a grip without a frame (the flat grip) is left alone", tipHeight(noFrame) == noFrameHeight)
 
+-- the phone never turns toward the camera
+
+local viewer = newPlayer()
+local previousLocal = LocalPlayer
+LocalPlayer = function() return viewer end
+
+Phone.CamPos = Vector(100, 80, 70)
+local frameOne = Hold.Frame(viewer)
+Phone.CamPos = Vector(-100, -60, 90)
+local frameTwo = Hold.Frame(viewer)
+Phone.CamPos = nil
+LocalPlayer = previousLocal
+
+check("the screen direction does not depend on where the camera is", (frameOne.n - frameTwo.n):Length() < 1e-9)
+check("the phone position does not depend on the camera either", (frameOne.P - frameTwo.P):Length() < 1e-9)
+
 -- phone at the ear during a call
 
 local earer = newPlayer()

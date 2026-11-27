@@ -45,6 +45,7 @@ The UI is 400x800 logical pixels, drawn into a 512x1024 render target in `PreRen
 - `hold/cl_arm.lua` solves the right arm with IK in world space inside `BuildBonePositions`. The callback re-registers itself when the model changes, on respawn, or when it stops running for more than 90 frames. Weapons hidden while the phone is out are restored on release, death and disconnect.
 - `hold/cl_phonemodel.lua` draws the `.mdl` with the screen material swapped for a render target. Without the file it falls back to a generated mesh.
 - `hold/cl_occlusion.lua` approximates the body with spheres on the bones; `hold/cl_camera.lua` tests angle and height candidates and keeps the first one where no part of the screen is behind the body.
+- The phone is fixed to the character: its screen always faces the player's eyes and it is held low in front of the body (`ifruit_hold`, default 13 6 -14), as in the GTA reference. It never turns toward the camera; the orbit camera moves around it instead.
 - Large hands: `cl_arm.lua` measures the middle finger the first time and scales the phone and grip (`Hold.HandRatio`, `Hold.PhoneScale`). Players with a model that has no standard arm bones get the flat 2D phone.
 
 ## 2D phone

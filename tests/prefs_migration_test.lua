@@ -15,6 +15,7 @@ local function newConVar(name, default)
 
     function convar:GetInt() return math.floor(tonumber(self.value) or 0) end
     function convar:GetFloat() return tonumber(self.value) or 0 end
+    function convar:GetString() return tostring(self.value) end
     function convar:GetDefault() return self.default end
 
     convars[name] = convar
@@ -48,7 +49,7 @@ end
 scenario(KEY_B, 0.7, 1)
 check("the default key is now N", convars.ifruit_key:GetDefault() == tostring(KEY_N))
 check("a player still on the old B default moves to N", convars.ifruit_key:GetInt() == KEY_N)
-check("the preferences version is bumped", convars.ifruit_prefsversion:GetInt() == 3)
+check("the preferences version is bumped", convars.ifruit_prefsversion:GetInt() == 4)
 
 scenario(30, 0.7, 1)
 check("a player who chose another key keeps it", convars.ifruit_key:GetInt() == 30)
@@ -61,5 +62,26 @@ check("an up to date profile is left alone", convars.ifruit_key:GetInt() == KEY_
 
 scenario(0, 0.7, 2)
 check("a profile with no key configured gets N", convars.ifruit_key:GetInt() == KEY_N)
+
+scenario(KEY_N, 0.7, 3)
+convars.ifruit_hold.value = "15 5 -4"
+convars.ifruit_campitch.value = "12"
+convars.ifruit_prefsversion.value = "3"
+Stubs.timers = {}
+local runMigration = migrate()
+convars.ifruit_hold.value = "15 5 -4"
+convars.ifruit_campitch.value = "12"
+convars.ifruit_prefsversion.value = "3"
+runMigration()
+check("the old hold position moves to the lower default", convars.ifruit_hold:GetString() == convars.ifruit_hold:GetDefault())
+check("the old camera pitch moves to the new default", convars.ifruit_campitch:GetFloat() == 20)
+
+local customRun = migrate()
+convars.ifruit_hold.value = "10 3 -8"
+convars.ifruit_campitch.value = "30"
+convars.ifruit_prefsversion.value = "3"
+customRun()
+check("a hold position the player chose is kept", convars.ifruit_hold:GetString() == "10 3 -8")
+check("a camera pitch the player chose is kept", convars.ifruit_campitch:GetFloat() == 30)
 
 print(counter.failures == 0 and "ALL PASSED" or "FAILURES")
