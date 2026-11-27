@@ -42,6 +42,9 @@ Phone.IsOpen = false
 Phone.Anim = 1
 
 local toasts, opened, wentHome = {}, {}, 0
+Phone.Sys = { Get = function() return false end }
+Phone.PlayAlert = function(sound) Stubs.played = Stubs.played or {}; Stubs.played[#Stubs.played + 1] = sound end
+Phone.PushNotification = function(_, title, text) toasts[#toasts + 1] = text end
 Phone.Toast = function(title, text) toasts[#toasts + 1] = text end
 Phone.OpenApp = function(id) opened[#opened + 1] = id end
 Phone.GoHome = function() wentHome = wentHome + 1 end

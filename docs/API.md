@@ -130,6 +130,14 @@ Server functions and hooks:
 
 Client: `DuckIFruit.Calls.Dial(ply, video)`, `.Answer()`, `.HangUp()`, `.Pose()` and the console commands `ifruit_answer` and `ifruit_hangup`, handy to bind. Operator settings: `calls.enabled`, `calls.video`, `calls.ringSeconds`, `calls.maxMinutes`.
 
+## Notifications, quick settings and the lock screen
+
+- `Phone.PushNotification(appId, title, text)` stores a notification (shown on the lock screen and in the quick settings panel) and pops a toast unless Do Not Disturb is on. `Phone.Notify(title, text)` does the same without an app. Opening the app of a notification removes it.
+- `Phone.Sys.Get("dnd" | "silent" | "airplane")`, `Phone.Sys.Set(flag, on)` and `Phone.Sys.Toggle(flag)` read and change the phone modes. `Phone.PlayAlert(path)` plays a sound only when the phone is not silent or in Do Not Disturb: use it for rings and alerts instead of `surface.PlaySound`.
+- Airplane mode is enforced on the server for calls (`Phone.IsAirplane(ply)`).
+- The panel opens with UP on the first row of the home screen, or with the `ifruit_shade` command. The lock screen supports swipe, PIN and pattern (`ifruit_lockmode`); the code is stored hashed in `ifruit_lockcode`.
+- `Phone.AddOverlay(id, provider, priority)` shows a screen over everything (the lock screen and the panel use it). The provider returns the screen table or nil, and the screen is a normal app table with `Draw`, `Key`, `Hints` and `Back`; when `Back` is missing or returns false the phone is put away. Set `Blocking = true` to stop other apps from opening behind it.
+
 ## Storage and maps
 
 `DuckIFruit.Storage` (client) owns the player's local files: `DeletePhotos(names|nil)`, `DeleteReels(names|nil)`, `ClearCache()`, `Trim()` (applies `ifruit_keepphotos` and `ifruit_keepreels`, also run when the phone opens), `PhotoBytes`, `ReelBytes`, `CacheBytes` and `FormatBytes`. Passing no names deletes everything. `DuckIFruit.MapAvailable()` and `DuckIFruit.MapPlayersAllowed()` tell whether the server allows the Maps app and the player markers; the operator settings `maps.enabled` and `maps.showPlayers` are published as global booleans.

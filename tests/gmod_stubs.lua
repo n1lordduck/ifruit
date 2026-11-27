@@ -215,3 +215,5 @@ function Stubs.counter()
     end
     return state
 end
+
+table.KeyFromValue = table.KeyFromValue or function(tbl, value) for k, v in pairs(tbl) do if v == value then return k end end end

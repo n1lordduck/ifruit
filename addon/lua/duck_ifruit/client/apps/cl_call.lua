@@ -63,6 +63,11 @@ end
 function Calls.Dial(ply, video)
     if Calls.state ~= "idle" or not IsValid(ply) then return end
 
+    if Phone.Sys.Get("airplane") then
+        Phone.Toast(Phone.L("app.call"), Phone.L("call.airplane"))
+        return
+    end
+
     net.Start("IFruit_CallDial")
     net.WriteString(Phone.PlayerKey(ply))
     net.WriteBool(video == true)
@@ -111,8 +116,8 @@ end
 
 local function startRinging()
     stopRinging()
-    surface.PlaySound(RING_SOUND)
-    timer.Create(RING_TIMER, RING_SECONDS, 0, function() surface.PlaySound(RING_SOUND) end)
+    Phone.PlayAlert(RING_SOUND)
+    timer.Create(RING_TIMER, RING_SECONDS, 0, function() Phone.PlayAlert(RING_SOUND) end)
 end
 
 local ENDED_TEXTS = {
@@ -121,6 +126,7 @@ local ENDED_TEXTS = {
     busy = "call.busy",
     unavailable = "call.unavailable",
     disabled = "call.disabled",
+    airplane = "call.airplane",
 }
 
 local function announceEnd(reason)
@@ -154,7 +160,7 @@ end
 local function enterState(state)
     if state == "incoming" then
         startRinging()
-        Phone.Toast(Phone.L("app.call"), Phone.L("call.ringToast", partnerName(), string.upper(input.GetKeyName(Phone.PhoneKeyCode()) or "?")))
+        Phone.PushNotification("call", Phone.L("app.call"), Phone.L("call.ringToast", partnerName(), string.upper(input.GetKeyName(Phone.PhoneKeyCode()) or "?")))
     elseif state == "active" then
         stopRinging()
     end

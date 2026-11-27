@@ -27,7 +27,31 @@ end
 
 ---@return table|nil
 function Phone.GetScreenTarget()
-    return Phone.Current or Phone.Home
+    return Phone.ActiveOverlay() or Phone.Current or Phone.Home
+end
+
+local overlays = {}
+
+---@param id string
+---@param provider fun(): table|nil returns the screen to show over everything, or nil
+---@param priority number higher wins
+function Phone.AddOverlay(id, provider, priority)
+    overlays[id] = { provider = provider, priority = priority or 0 }
+end
+
+---@return table|nil
+function Phone.ActiveOverlay()
+    local best, bestPriority
+
+    for _, overlay in pairs(overlays) do
+        local screen = overlay.provider()
+
+        if screen and (not bestPriority or overlay.priority > bestPriority) then
+            best, bestPriority = screen, overlay.priority
+        end
+    end
+
+    return best
 end
 
 local TOAST_REPEAT_WINDOW = 1.5
@@ -78,13 +102,13 @@ function Phone.Toast(title, text)
         born = CurTime(),
     }
 
-    surface.PlaySound("buttons/button14.wav")
+    Phone.PlayAlert("buttons/button14.wav")
 end
 
 ---@param title string
 ---@param text string
 function Phone.Notify(title, text)
-    Phone.Toast(tostring(title), tostring(text or ""))
+    Phone.PushNotification(nil, tostring(title), tostring(text or ""))
 end
 
 function Phone.ReportAppError(app, callName, err)
@@ -201,6 +225,7 @@ function Phone.OpenApp(id)
     local app = Phone.Apps[id]
 
     if not app then return end
+    if Phone.ActiveOverlay() and Phone.ActiveOverlay().Blocking and id ~= "call" then return end
     if app.Hidden and Phone.CallApp(app, "Hidden") then return end
 
     if Phone.Current then
@@ -217,6 +242,14 @@ function Phone.OpenApp(id)
 end
 
 function Phone.Back()
+    local overlay = Phone.ActiveOverlay()
+
+    if overlay then
+        if not Phone.CallApp(overlay, "Back") then Phone.SetOpen(false) end
+
+        return
+    end
+
     local app = Phone.Current
 
     if not app then

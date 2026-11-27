@@ -574,6 +574,13 @@ local items = {
     { label = "settings.deletePhotos", kind = "action", action = "photos" },
     { label = "settings.deleteReels", kind = "action", action = "reels" },
     { label = "settings.clearCache", kind = "action", action = "cache" },
+    { header = "settings.sectionSound" },
+    { label = "shade.airplane", kind = "toggle", cvar = "ifruit_airplane" },
+    { label = "shade.dnd", kind = "toggle", cvar = "ifruit_dnd" },
+    { label = "shade.silent", kind = "toggle", cvar = "ifruit_silent" },
+    { header = "settings.sectionSecurity" },
+    { label = "settings.lockMode", kind = "lockmode" },
+    { label = "settings.lockGrace", kind = "slider", cvar = "ifruit_lockgrace", min = 0, max = 120, step = 5, digits = 0, zeroText = "settings.lockAlways" },
     { header = "settings.sectionPhone" },
     { kind = "info", text = "phoneKey" },
     { kind = "info", text = "changeKey" },
@@ -647,7 +654,18 @@ local function sliderValue(item)
     return string.format("%." .. item.digits .. "f", value)
 end
 
+local LOCK_MODES = { "none", "swipe", "pin", "pattern" }
+
+local function cycleLockMode(direction)
+    local index = table.KeyFromValue(LOCK_MODES, Phone.Lock.Mode()) or 1
+
+    index = (index - 1 + direction) % #LOCK_MODES + 1
+
+    Phone.Lock.Choose(LOCK_MODES[index])
+end
+
 local function itemValue(item)
+    if item.kind == "lockmode" then return Phone.L("lock.mode." .. Phone.Lock.Mode()) end
     if item.kind == "language" then return languageLabel() end
     if item.kind == "slider" then return sliderValue(item) end
 
@@ -788,6 +806,7 @@ local function adjust(direction)
     local item = items[Settings.Sel]
 
     if item.kind == "language" then cycleLanguage(direction) end
+    if item.kind == "lockmode" then cycleLockMode(direction) end
     if item.kind == "slider" then adjustSlider(item, direction) end
     if item.kind == "toggle" then flipToggle(item) end
 end
@@ -817,6 +836,10 @@ local function activate()
 
     if item.kind == "toggle" then flipToggle(item) end
     if item.kind == "action" then runAction(item) end
+
+    if item.kind == "lockmode" and (Phone.Lock.Mode() == "pin" or Phone.Lock.Mode() == "pattern") then
+        Phone.Lock.Choose(Phone.Lock.Mode())
+    end
 end
 
 function Settings.Key(name)

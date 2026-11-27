@@ -10,6 +10,13 @@ local definitions = {
     { "ifruit_preload", "1", "Download Snapmatic reels and photos in the background after joining (0 or 1)" },
     { "ifruit_preloaddelay", "3", "Seconds to wait after joining before downloading starts" },
 
+    { "ifruit_dnd", "0", "Do not disturb: notifications are kept but make no sound and show no pop-up (0 or 1)" },
+    { "ifruit_silent", "0", "Silent: no ring and no notification sound (0 or 1)" },
+    { "ifruit_airplane", "0", "Airplane mode: no calls and no WhatUp messages (0 or 1)" },
+    { "ifruit_lockmode", "none", "Lock screen: none, swipe, pin or pattern" },
+    { "ifruit_lockcode", "", "Hash of the lock code (do not edit)" },
+    { "ifruit_lockgrace", "10", "Seconds the phone stays unlocked after being put away (0 locks every time)" },
+
     { "ifruit_mapplayers", "1", "Show other players on the Maps app (0 or 1)" },
     { "ifruit_keepphotos", "0", "Keep only this many of your newest photos, older ones are deleted automatically (0 keeps all)" },
     { "ifruit_keepreels", "0", "Keep only this many of your newest reels, older ones are deleted automatically (0 keeps all)" },

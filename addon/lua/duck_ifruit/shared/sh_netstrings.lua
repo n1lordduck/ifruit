@@ -34,6 +34,7 @@ Phone.NetStrings = {
     "IFruit_CallEnd",
     "IFruit_CallOptions",
     "IFruit_CallState",
+    "IFruit_Airplane",
 }
 
 Phone.APIVersion = 1

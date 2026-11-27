@@ -15,7 +15,7 @@ DuckIFruit = {}
 
 for _, path in ipairs({
     "shared/sh_framework.lua", "shared/sh_config.lua", "shared/sh_settings.lua",
-    "server/sv_util.lua", "server/sv_settings.lua", "server/sv_moderation.lua", "server/sv_state.lua", "server/sv_calls.lua",
+    "server/sv_util.lua", "server/sv_settings.lua", "server/sv_moderation.lua", "server/sv_state.lua", "server/sv_system.lua", "server/sv_calls.lua",
 }) do
     Stubs.load(root, path)
 end
@@ -148,5 +148,28 @@ Phone.ResetSetting("calls.maxMinutes")
 
 dial(alice, alice, false)
 check("nobody can call themselves", lastState(alice).reason == "unavailable")
+
+
+advance(1)
+Stubs.deliver("IFruit_Airplane", carol, true)
+dial(alice, carol, false)
+check("nobody can call a phone in airplane mode", lastState(alice).reason == "unavailable")
+
+dial(carol, alice, false)
+check("a phone in airplane mode cannot call", lastState(carol).reason == "airplane")
+
+advance(1)
+Stubs.deliver("IFruit_Airplane", carol, false)
+dial(carol, alice, false)
+check("turning airplane mode off allows calls again", lastState(carol).state == "ringing")
+hangUp(carol)
+
+dial(alice, bob, false)
+reply(bob, true)
+advance(1)
+Stubs.deliver("IFruit_Airplane", bob, true)
+check("airplane mode ends the call in progress", lastState(alice).state == "idle")
+advance(1)
+Stubs.deliver("IFruit_Airplane", bob, false)
 
 print(counter.failures == 0 and "ALL PASSED" or "FAILURES")

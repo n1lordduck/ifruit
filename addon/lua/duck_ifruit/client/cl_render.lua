@@ -74,6 +74,13 @@ local function drawStatusBar(target)
     D.Text(clockText(), "IFruit_18B", 28, 14, color)
     D.Text(Phone.TempText(), "IFruit_15B", Phone.W - 28, 16, color, TEXT_ALIGN_RIGHT)
     D.Circle(Phone.W - 92, 26, 5, Color(255, 205, 60), 12)
+
+    local x = Phone.W - 112
+
+    for _, badge in ipairs(Phone.Sys.Badges()) do
+        D.Text(badge, "IFruit_11", x, 18, color, TEXT_ALIGN_RIGHT)
+        x = x - 40
+    end
 end
 
 local function drawBrightness()

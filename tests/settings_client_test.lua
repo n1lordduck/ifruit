@@ -42,12 +42,14 @@ Phone.Storage = {
 local toasts = {}
 Phone.Toast = function(_, text) toasts[#toasts + 1] = text end
 
-for name, default in pairs({ ifruit_wallpaper = "1", ifruit_brightness = "0.7", ifruit_mapplayers = "1", ifruit_callopenmic = "1", ifruit_keepphotos = "0", ifruit_keepreels = "0" }) do
+for name, default in pairs({ ifruit_wallpaper = "1", ifruit_brightness = "0.7", ifruit_mapplayers = "1", ifruit_callopenmic = "1", ifruit_keepphotos = "0", ifruit_keepreels = "0", ifruit_airplane = "0", ifruit_dnd = "0", ifruit_silent = "0", ifruit_lockmode = "none", ifruit_lockgrace = "10" }) do
     CreateConVar(name, default)
 end
 
 GetConVar = function(name) return Stubs.convars[name] end
 RunConsoleCommand = function(name, value) Stubs.convars[name]:SetString(value) end
+
+Phone.Lock = { Mode = function() return GetConVar("ifruit_lockmode"):GetString() end, Choose = function() end }
 
 local apps = {}
 Phone.RegisterApp = function(id, def) apps[id] = def end
@@ -121,8 +123,10 @@ check("the cache action clears the cache", ran[3] == "cache" and toasts[#toasts]
 app.Key("enter")
 check("pressing ENTER after an action starts a new confirmation", #ran == 3)
 
+for _ = 1, 30 do app.Key("down") end
+local lastSelectable = app.Sel
 app.Key("down")
-check("the info lines are not selectable", app.Sel == 14)
+check("the info lines at the end are not selectable", app.Sel == lastSelectable and lastSelectable == 21)
 
 for _ = 1, 40 do app.Draw(400, 800) end
 check("the list scrolls to keep the selection visible", app.Scroll > 0)

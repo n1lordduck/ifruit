@@ -91,6 +91,8 @@ local function drawWallpaper(w, h)
     surface.DrawLine(baseX, baseY - 170, baseX, baseY - 205)
 end
 
+Phone.DrawWallpaper = drawWallpaper
+
 local function pendingNotes()
     return Phone.PendingNotes and Phone.PendingNotes() or 0
 end
@@ -184,6 +186,11 @@ function Home.Key(name)
         local app = Phone.GetVisibleApps()[Home.Sel]
         if app then Phone.OpenApp(app.Id) end
 
+        return
+    end
+
+    if name == "up" and Home.Sel <= COLS and Phone.OpenShade then
+        Phone.OpenShade()
         return
     end
 

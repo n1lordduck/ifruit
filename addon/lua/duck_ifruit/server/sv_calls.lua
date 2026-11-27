@@ -106,6 +106,7 @@ end
 
 local function canCall(ply)
     if not Phone.GetSetting("calls.enabled") then return false, "disabled" end
+    if Phone.IsAirplane(ply) then return false, "airplane" end
     if not ply:Alive() or ply:GetNWBool("IFruitLocked") then return false, "unavailable" end
     if Phone.Moderation.IsBlocked(Phone.PlayerKey(ply)) then return false, "unavailable" end
     if hook.Run("DuckIFruitCanCall", ply) == false then return false, "unavailable" end
