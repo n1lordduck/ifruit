@@ -12,6 +12,10 @@
 A phone for Garry's Mod, inspired by the phones of the GTA series. It is a real 3D model in the player's hand with an animated arm, a camera that orbits around it, and a set of apps that actually do something: a photo and reel feed, chat between online players, a camera, maps, paint and more. Developers can add their own apps, weather sources and payment providers.
 
 <p align="center">
+  <img src="assets/showcase.gif" alt="iFruit showcase">
+</p>
+
+<p align="center">
   <img src="assets/screenshots/01_snapmatic.png" width="49%">
   <img src="assets/screenshots/05_camera.png" width="49%">
 </p>

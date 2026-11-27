@@ -1,4 +1,5 @@
 [img]https://raw.githubusercontent.com/n1lordduck/ifruit/main/assets/banner.png[/img]
+[img]https://raw.githubusercontent.com/n1lordduck/ifruit/main/assets/showcase.gif[/img]
 
 A phone for Garry's Mod, inspired by the phones of the GTA series. A real 3D model in your hand, a photo and reel feed, chat with players online, a camera, maps, paint and more. Press [b]N[/b] to take it out.
 
