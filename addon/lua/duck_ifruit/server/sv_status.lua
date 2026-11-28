@@ -142,12 +142,24 @@ local function findStatus(id)
     end
 end
 
-local function hasViewed(status, key)
-    for _, view in ipairs(status.views) do
-        if view.sid == key then return true end
-    end
+local viewSets = setmetatable({}, { __mode = "k" })
 
-    return false
+local function viewSetOf(status)
+    local set = viewSets[status]
+
+    if set then return set end
+
+    set = {}
+
+    for _, view in ipairs(status.views) do set[view.sid] = true end
+
+    viewSets[status] = set
+
+    return set
+end
+
+local function hasViewed(status, key)
+    return viewSetOf(status)[key] == true
 end
 
 local function removeStatus(status)
@@ -239,6 +251,7 @@ net.Receive("IFruit_StatusView", function(_, ply)
     if #status.views >= MAX_VIEWS_PER_STATUS then return end
 
     status.views[#status.views + 1] = { sid = key, name = Phone.Nick(ply), at = os.time() }
+    viewSetOf(status)[key] = true
 
     saveStatuses()
 end)

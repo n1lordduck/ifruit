@@ -102,6 +102,18 @@ Phone.Unread = 0
 Stubs.onReady()
 check("the total unread count is rebuilt from the saved chats", Phone.Unread == 3)
 
+local reads, realRead = 0, file.Read
+file.Read = function(...) reads = reads + 1 return realRead(...) end
+file.Time = function() return Stubs.mtime or 1 end
+Phone.RequestThreads()
+local afterFirst = reads
+Phone.RequestThreads()
+check("an unchanged conversation is not parsed again", reads == afterFirst)
+Stubs.mtime = 2
+Phone.RequestThreads()
+check("a changed conversation is parsed again", reads > afterFirst)
+file.Read = realRead
+
 Stubs.airplane = true
 Stubs.toServer = {}
 Phone.SendMessage(bob.key, "hi")

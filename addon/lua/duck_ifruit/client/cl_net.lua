@@ -120,11 +120,30 @@ function Phone.RequestChat(sid)
     Phone.LoadChat(sid)
 end
 
+local threadCache = {}
+
 local function readThread(fileName)
     local sid = string.match(fileName, "^%d+_(%d+)%.json$")
     if not sid then return nil end
 
-    local raw = file.Read(CHAT_DIR .. "/" .. fileName, "DATA")
+    local path = CHAT_DIR .. "/" .. fileName
+    local modified = file.Time and file.Time(path, "DATA")
+    local cached = threadCache[fileName]
+
+    if cached and modified and cached.modified == modified then
+        cached.thread.online = Phone.IsOnline(sid)
+
+        return cached.thread
+    end
+
+    local thread = Phone.ParseThread(sid, file.Read(path, "DATA"))
+
+    threadCache[fileName] = modified and thread and { modified = modified, thread = thread } or nil
+
+    return thread
+end
+
+function Phone.ParseThread(sid, raw)
     local data = raw and util.JSONToTable(raw)
     local last = data and data.msgs and data.msgs[#data.msgs]
     if not last then return nil end
