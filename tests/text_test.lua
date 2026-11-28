@@ -39,4 +39,14 @@ local start = os.clock()
 for _ = 1, 20000 do Text.Sanitize("PlainAsciiName 123") end
 check("plain names take the fast path", os.clock() - start < 0.5)
 
+local sid = "76561198123456789"
+local encoded = Text.EncodeSidMap({ [sid] = 2, ["76561198000000001"] = 1 })
+local safe = true
+for key in pairs(encoded) do if key:match("^%d+$") or not key:match("^p%d+$") then safe = false end end
+check("saved keys are never digit only", safe and encoded["p" .. sid] == 2)
+check("a saved map reads back to the same ids", Text.DecodeSidMap(encoded)[sid] == 2 and Text.DecodeSidMap(encoded)["76561198000000001"] == 1)
+check("digit only and float keys from old data are dropped", next(Text.DecodeSidMap({ ["76561198123456789"] = 1, ["7.6561198123457e+16"] = 1 })) == nil)
+check("garbage in gives an empty map", next(Text.DecodeSidMap("x")) == nil and next(Text.DecodeSidMap(nil)) == nil)
+check("a key made from an id gives the id back", Text.SidOf(Text.KeyOf(sid)) == sid and Text.SidOf("12") == nil)
+
 counter.finish()

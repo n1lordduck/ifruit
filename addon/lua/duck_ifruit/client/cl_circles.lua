@@ -13,15 +13,14 @@ Phone.Circles = Circles
 
 local function load()
     local raw = file.Read(CIRCLES_FILE, "DATA")
-    local data = raw and util.JSONToTable(raw)
 
-    return istable(data) and data or {}
+    return Phone.Text.DecodeSidMap(raw and util.JSONToTable(raw))
 end
 
 local mine = load()
 
 local function save()
-    file.Write(CIRCLES_FILE, util.TableToJSON(mine))
+    file.Write(CIRCLES_FILE, util.TableToJSON(Phone.Text.EncodeSidMap(mine)))
 end
 
 ---@param key string player key

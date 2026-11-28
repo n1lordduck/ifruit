@@ -31,8 +31,30 @@ local Circles = Phone.Circles
 
 Circles.Level = { Normal = NORMAL, Friend = FRIEND, Close = CLOSE, Blocked = BLOCKED }
 
+local Text = Phone.Text
+
+local function decodeCircles(raw)
+    local out = {}
+
+    for owner, list in pairs(Text.DecodeSidMap(raw)) do
+        out[owner] = Text.DecodeSidMap(list)
+    end
+
+    return out
+end
+
+local function encodeCircles(map)
+    local out = {}
+
+    for owner, list in pairs(map) do out[Text.KeyOf(owner)] = Text.EncodeSidMap(list) end
+
+    return out
+end
+
+Phone.Circles.Encode, Phone.Circles.Decode = encodeCircles, decodeCircles
+
 ---@type table<string, table<string, number>> circles[owner][other] = level
-local circles = Util.ReadJson(CIRCLE_FILE, {})
+local circles = decodeCircles(Util.ReadJson(CIRCLE_FILE, {}))
 
 local store = Util.ReadJson(STATUS_FILE, { nextId = 1, list = {} })
 
@@ -43,7 +65,7 @@ local function scheduleSave(name, path, data)
 end
 
 local function saveCircles()
-    scheduleSave("Circles", CIRCLE_FILE, function() return circles end)
+    scheduleSave("Circles", CIRCLE_FILE, function() return encodeCircles(circles) end)
 end
 
 local function saveStatuses()

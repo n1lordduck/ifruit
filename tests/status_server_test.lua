@@ -155,4 +155,10 @@ check("a blocked sender's messages are not delivered", (function()
     return #messagesTo(owner, "IFruit_Chat") == before and #messagesTo(stranger, "IFruit_Chat") > 0
 end)())
 
+Stubs.timers["DuckIFruit.SaveCircles"]()
+local savedCircles = Stubs.files["duck_ifruit/circles.json"]
+check("the circles file never uses digit only keys", savedCircles ~= nil and savedCircles:find('"76561198000000001"', 1, true) == nil and savedCircles:find('"p76561198000000001"', 1, true) ~= nil)
+local reloaded = Phone.Circles.Decode(util.JSONToTable(savedCircles))
+check("the circles file reads back", reloaded[owner.key] ~= nil and reloaded[owner.key][stranger.key] == 3)
+
 counter.finish()

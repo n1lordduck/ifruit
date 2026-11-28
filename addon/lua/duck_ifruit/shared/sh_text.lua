@@ -70,6 +70,44 @@ function Text.Sanitize(text, maxChars)
     return string.Trim(text)
 end
 
+---@param sid string a SteamID64
+---@return string key safe to use as a JSON object key (digit only keys lose their last digits in util.JSONToTable)
+function Text.KeyOf(sid)
+    return "p" .. tostring(sid)
+end
+
+---@param key any
+---@return string|nil sid the SteamID64 inside a key made by KeyOf
+function Text.SidOf(key)
+    return type(key) == "string" and string.match(key, "^p(%d+)$") or nil
+end
+
+---@param map table<string, any> keyed by SteamID64
+---@return table<string, any> copy keyed by KeyOf, ready for util.TableToJSON
+function Text.EncodeSidMap(map)
+    local out = {}
+
+    for sid, value in pairs(map) do out[Text.KeyOf(sid)] = value end
+
+    return out
+end
+
+---@param raw any table that came out of util.JSONToTable
+---@return table<string, any> map keyed by SteamID64, keys that are not safe are dropped
+function Text.DecodeSidMap(raw)
+    local out = {}
+
+    if type(raw) ~= "table" then return out end
+
+    for key, value in pairs(raw) do
+        local sid = Text.SidOf(key)
+
+        if sid then out[sid] = value end
+    end
+
+    return out
+end
+
 local NAME_CACHE_LIMIT = 512
 
 local nameCache, nameCacheSize = {}, 0

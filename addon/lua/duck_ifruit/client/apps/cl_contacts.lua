@@ -19,13 +19,13 @@ local STAR_COLOR = Color(255, 200, 60)
 local function loadFavorites()
     local raw = file.Read(FAVORITES_FILE, "DATA")
 
-    return raw and util.JSONToTable(raw) or {}
+    return Phone.Text.DecodeSidMap(raw and util.JSONToTable(raw))
 end
 
 local favorites = loadFavorites()
 
 local function saveFavorites()
-    file.Write(FAVORITES_FILE, util.TableToJSON(favorites))
+    file.Write(FAVORITES_FILE, util.TableToJSON(Phone.Text.EncodeSidMap(favorites)))
 end
 
 local function isFavorite(ply)

@@ -29,7 +29,7 @@ local sent = Stubs.toServer[#Stubs.toServer]
 check("every change is sent to the server", sent and sent.name == "IFruit_CircleSet" and sent.values[3] == "5" and sent.values[4] == 0)
 
 Circles.Set("7", 2)
-check("the list is saved on disk", Stubs.files["duck_ifruit/circles.json"] ~= nil and Stubs.files["duck_ifruit/circles.json"]:find('"7"', 1, true) ~= nil)
+check("the list is saved on disk", Stubs.files["duck_ifruit/circles.json"] ~= nil and Stubs.files["duck_ifruit/circles.json"]:find('"p7"', 1, true) ~= nil)
 
 local label, color = Circles.Describe("7")
 check("a close friend has a label", label ~= nil and color ~= nil)
