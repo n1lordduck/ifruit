@@ -165,4 +165,29 @@ check("the call screen is reachable without the code", overlays.lock() == nil)
 Phone.Calls.state = "idle"
 check("the lock screen returns when the call ends", overlays.lock() == Lock)
 
+Lock.Choose("swipe")
+clock = clock + 60
+close()
+open()
+check("the swipe lock is back before the slide test", Phone.Locked == true)
+Phone.IsOpen = true
+Lock.Key("up", 0)
+check("sliding up unlocks the phone", Phone.Locked == false)
+check("the lock screen stays on screen while it slides away", overlays.lock() == Lock and Lock.Unlocking())
+local pushed = 0
+cam = { PushModelMatrix = function() pushed = pushed + 1 end, PopModelMatrix = function() end }
+Matrix = function() return { Translate = function() end } end
+Vector = Vector or function() return {} end
+Phone.CallApp = function() end
+Phone.DrawStatusBar = function() end
+Phone.Home = {}
+Phone.DrawLockWallpaper = function() end
+Lock.Draw(400, 800)
+check("the slide draws the lock screen moved up", pushed == 1)
+Lock.Key("up", 0)
+check("keys are ignored while it slides", Phone.Locked == false)
+clock = clock + 1
+check("the lock screen is gone once the slide ends", overlays.lock() == nil and not Lock.Unlocking())
+Phone.IsOpen = false
+
 counter.finish()

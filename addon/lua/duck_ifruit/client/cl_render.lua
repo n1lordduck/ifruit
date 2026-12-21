@@ -85,6 +85,8 @@ local function drawStatusBar(target)
     end
 end
 
+Phone.DrawStatusBar = drawStatusBar
+
 local function drawBrightness()
     brightnessConVar = brightnessConVar or GetConVar("ifruit_brightness")
 

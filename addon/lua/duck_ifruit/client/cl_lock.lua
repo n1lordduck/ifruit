@@ -13,6 +13,8 @@ local PATTERN_MIN = 4
 local MAX_FAILS = 5
 local LOCKOUT_SECONDS = 30
 local GRID = 3
+local UNLOCK_SECONDS = 0.38
+local UNLOCK_DIM = 120
 
 local WHITE = Color(255, 255, 255)
 local SOFT = Color(255, 255, 255, 170)
@@ -76,7 +78,13 @@ local function say(textKey, ...)
     Lock.MessageUntil = RealTime() + 2.5
 end
 
+---@return boolean true while the lock screen is sliding away
+function Lock.Unlocking()
+    return Lock.UnlockStart ~= nil and RealTime() - Lock.UnlockStart < UNLOCK_SECONDS
+end
+
 function Lock.Unlock()
+    Lock.UnlockStart = Phone.IsOpen == true and RealTime() or nil
     Phone.Locked = false
     Lock.Fails = 0
     Lock.LockedOutUntil = nil
@@ -215,6 +223,8 @@ end)
 Phone.AddOverlay("lock", function()
     if Lock.Setup then return Lock end
 
+    if Lock.Unlocking() then return Lock end
+
     if Phone.Locked and Lock.Mode() ~= "none" and not callInProgress() then return Lock end
 
     if Phone.Locked and Lock.Mode() == "none" then Phone.Locked = false end
@@ -266,7 +276,7 @@ local function pinKey(name, key)
 end
 
 function Lock.Key(name, key)
-    if Lock.LockoutLeft() > 0 then return end
+    if Lock.LockoutLeft() > 0 or Lock.Unlocking() then return end
 
     local mode = activeMode()
 
@@ -427,7 +437,7 @@ local function drawPrompt(w)
     D.Text(text, "IFruit_15", w / 2, 345, failed and ERROR or SOFT, TEXT_ALIGN_CENTER)
 end
 
-function Lock.Draw(w, h)
+local function drawLocked(w, h)
     Phone.DrawLockWallpaper(w, h)
     D.Rect(0, 0, w, h, Color(0, 0, 0, 90))
     drawBadges(w)
@@ -457,4 +467,34 @@ function Lock.Draw(w, h)
     else
         drawPattern(w, h)
     end
+end
+
+local function smoothstep(t)
+    return t * t * (3 - 2 * t)
+end
+
+local function drawUnlock(w, h)
+    local progress = math.Clamp((RealTime() - Lock.UnlockStart) / UNLOCK_SECONDS, 0, 1)
+    local matrix = Matrix()
+
+    Phone.CallApp(Phone.Home, "Draw", w, h)
+    Phone.DrawStatusBar(Phone.Home)
+    D.Rect(0, 0, w, h, Color(0, 0, 0, UNLOCK_DIM * (1 - progress)))
+
+    matrix:Translate(Vector(0, -h * smoothstep(progress), 0))
+
+    cam.PushModelMatrix(matrix)
+    drawLocked(w, h)
+    cam.PopModelMatrix()
+
+    Phone.RequestRedraw()
+end
+
+function Lock.Draw(w, h)
+    if Lock.Unlocking() then
+        drawUnlock(w, h)
+        return
+    end
+
+    drawLocked(w, h)
 end
