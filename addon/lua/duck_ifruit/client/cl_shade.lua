@@ -14,6 +14,8 @@ local FIRST_NOTIFICATION = 7
 local NOTE_H = 64
 local BRIGHTNESS_STEP = 0.1
 local BRIGHTNESS_MIN, BRIGHTNESS_MAX = 0.3, 1
+local SLIDE_SECONDS = 0.3
+local SLIDE_DIM = 110
 
 local ON = Color(60, 130, 255)
 local OFF = Color(255, 255, 255, 30)
@@ -44,26 +46,52 @@ local tiles = {
     { label = "shade.settings", action = openSettings },
 }
 
+local function slideProgress()
+    if not Shade.SlideStart then return 1 end
+
+    return math.Clamp((RealTime() - Shade.SlideStart) / SLIDE_SECONDS, 0, 1)
+end
+
+---@return boolean true while the panel is sliding in or out
+function Shade.Sliding()
+    return Shade.SlideStart ~= nil and slideProgress() < 1
+end
+
 function Phone.OpenShade()
     Shade.Sel = 1
     Shade.Scroll = 0
+    Shade.Closing = false
+    Shade.SlideStart = Phone.IsOpen == true and RealTime() or nil
     Phone.ShadeOpen = true
 
     Phone.RequestRedraw()
 end
 
 function Phone.CloseShade()
+    if Phone.ShadeOpen and Phone.IsOpen == true then
+        Shade.Closing = true
+        Shade.SlideStart = RealTime()
+    end
+
     Phone.ShadeOpen = false
 
     Phone.RequestRedraw()
 end
 
 Phone.AddOverlay("shade", function()
-    return Phone.ShadeOpen and Shade or nil
+    if Phone.ShadeOpen then return Shade end
+
+    if Shade.Closing and Shade.Sliding() then return Shade end
+
+    Shade.Closing = false
+
+    return nil
 end, 50)
 
 hook.Add("DuckIFruitClosed", "DuckIFruit.CloseShade", function()
     Phone.ShadeOpen = false
+    Shade.Closing = false
+    Shade.SlideStart = nil
 end)
 
 local function tileOn(tile)
@@ -140,7 +168,7 @@ local function drawNotifications(w, h)
     end
 end
 
-function Shade.Draw(w, h)
+local function drawPanel(w, h)
     Phone.DrawWallpaper(w, h)
     D.Rect(0, 0, w, h, Color(10, 12, 22, 215))
 
@@ -151,6 +179,43 @@ function Shade.Draw(w, h)
 
     drawSlider(w)
     drawNotifications(w, h)
+end
+
+local function smoothstep(t)
+    return t * t * (3 - 2 * t)
+end
+
+local function slideOffset(h)
+    local progress = slideProgress()
+
+    if Shade.Closing then return -h * smoothstep(progress), progress end
+
+    return -h * (1 - smoothstep(progress)), 1 - progress
+end
+
+local function drawSliding(w, h)
+    local offset, dimming = slideOffset(h)
+    local matrix = Matrix()
+
+    Phone.DrawBehindOverlay(w, h)
+    D.Rect(0, 0, w, h, Color(0, 0, 0, SLIDE_DIM * (1 - dimming)))
+
+    matrix:Translate(Vector(0, offset, 0))
+
+    cam.PushModelMatrix(matrix)
+    drawPanel(w, h)
+    cam.PopModelMatrix()
+
+    Phone.RequestRedraw()
+end
+
+function Shade.Draw(w, h)
+    if Shade.Sliding() then
+        drawSliding(w, h)
+        return
+    end
+
+    drawPanel(w, h)
 end
 
 function Shade.Hints()
@@ -247,6 +312,8 @@ local function activateTile()
 end
 
 function Shade.Key(name, key)
+    if Shade.Closing then return end
+
     if key == KEY_C then
         Phone.ClearNotifications()
 

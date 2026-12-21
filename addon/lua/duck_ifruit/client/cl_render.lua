@@ -87,6 +87,16 @@ end
 
 Phone.DrawStatusBar = drawStatusBar
 
+---@param w number
+---@param h number
+function Phone.DrawBehindOverlay(w, h)
+    local target = Phone.Current or Phone.Home
+
+    Phone.CallApp(target, "Draw", w, h)
+
+    if not target.FullScreen then drawStatusBar(target) end
+end
+
 local function drawBrightness()
     brightnessConVar = brightnessConVar or GetConVar("ifruit_brightness")
 
