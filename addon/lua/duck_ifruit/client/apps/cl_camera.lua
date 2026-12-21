@@ -45,16 +45,72 @@ function Phone.DrawFiltered(mat, x, y, w, h, filter, u1, v1, u0, v0)
     end
 end
 
+local LIGHT_STEPS = {
+    { brightness = 0, size = 0 },
+    { brightness = 2, size = 380 },
+    { brightness = 4, size = 640 },
+}
+local LIGHT_LABELS = { "camera.light1", "camera.light2" }
+local LIGHT_FORWARD = 45
+local LIGHT_COLOR = { r = 255, g = 244, b = 225 }
+
+local function lightLevel()
+    return math.Clamp(GetConVar("ifruit_camlight"):GetInt(), 0, #LIGHT_STEPS - 1)
+end
+
+local function setLightSource(pos, ang)
+    Camera.LightPos = pos + ang:Forward() * LIGHT_FORWARD
+end
+
 function Camera.ViewOverride(ply, pos, ang, fov)
     Phone.CamPos = pos
     Camera.SmoothZoom = Lerp(math.min(1, FrameTime() * 8), Camera.SmoothZoom, Camera.Zoom)
     local zoomedFov = fov / Camera.SmoothZoom
-    if not Camera.Selfie then return pos, ang, zoomedFov end
+    if not Camera.Selfie then
+        setLightSource(pos, ang)
+
+        return pos, ang, zoomedFov
+    end
     local frame = Phone.Hold.FrameFor(ply)
     local origin = frame.P + frame.n * 1.5
+    local lookAng = (pos - origin):Angle()
 
-    return origin, (pos - origin):Angle(), zoomedFov
+    setLightSource(origin, lookAng)
+
+    return origin, lookAng, zoomedFov
 end
+
+function Camera.CycleLight()
+    local level = (lightLevel() + 1) % #LIGHT_STEPS
+
+    RunConsoleCommand("ifruit_camlight", tostring(level))
+
+    return level
+end
+
+local function lightActive()
+    return Phone.IsOpen == true and Phone.Current ~= nil and Phone.Current.Id == "camera" and lightLevel() > 0 and Camera.LightPos ~= nil
+end
+
+function Camera.LightEnabled()
+    return lightActive()
+end
+
+hook.Add("Think", "IFruit.CameraLight", function()
+    if not lightActive() then return end
+
+    local step = LIGHT_STEPS[lightLevel() + 1]
+    local light = DynamicLight(LocalPlayer():EntIndex() + 4096)
+
+    if not light then return end
+
+    light.pos = Camera.LightPos
+    light.r, light.g, light.b = LIGHT_COLOR.r, LIGHT_COLOR.g, LIGHT_COLOR.b
+    light.brightness = step.brightness
+    light.size = step.size
+    light.decay = step.size * 4
+    light.dietime = CurTime() + 0.1
+end)
 
 local PHOTO_QUALITIES = { 70, 58, 48, 38, 30 }
 
@@ -171,7 +227,16 @@ local function drawInfo(w, h)
 
     D.Text(string.format("%.1fx", Camera.SmoothZoom), "IFruit_Hud", w / 2, 30, color_white, TEXT_ALIGN_CENTER)
     D.Text(mode .. "  " .. filter, "IFruit_Hud", w / 2, 60, Color(255, 255, 255, 190), TEXT_ALIGN_CENTER)
-    if Camera.Selfie then D.Text(Phone.L("camera.selfie"), "IFruit_Hud", w / 2, 90, Color(255, 255, 255, 190), TEXT_ALIGN_CENTER) end
+    local row = 90
+
+    if Camera.Selfie then
+        D.Text(Phone.L("camera.selfie"), "IFruit_Hud", w / 2, row, Color(255, 255, 255, 190), TEXT_ALIGN_CENTER)
+        row = row + 30
+    end
+
+    if lightLevel() > 0 then
+        D.Text(Phone.L(LIGHT_LABELS[lightLevel()]), "IFruit_Hud", w / 2, row, Color(255, 226, 140, 230), TEXT_ALIGN_CENTER)
+    end
 end
 
 local function cropWidthFor(h)
@@ -284,6 +349,7 @@ function Camera.Hints()
         { "hint.grid", "G" },
         { "hint.selfTimer", "T" },
         { "hint.selfie", "X" },
+        { "hint.cameraLight", "F" },
         { "hint.exit", "BACKSPACE" },
     }
 end
@@ -328,6 +394,11 @@ function Camera.Key(name, key)
     if name == "right" then Camera.Filter = Camera.Filter % #Phone.Filters + 1 end
     if key == KEY_X then Camera.Selfie = not Camera.Selfie end
     if key == KEY_G then Camera.Grid = not Camera.Grid end
+    if key == KEY_F then
+        local level = Camera.CycleLight()
+
+        Phone.Toast(Phone.L("app.camera"), Phone.L(level == 0 and "camera.lightOff" or LIGHT_LABELS[level]))
+    end
 
     if key == KEY_T and not Camera.TimerEnd then
         Camera.TimerStep = Camera.TimerStep % #TIMER_STEPS + 1
