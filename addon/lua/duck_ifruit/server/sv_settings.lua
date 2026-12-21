@@ -31,8 +31,8 @@ local function announceConsoleChange(def)
 
     known[def.id] = value
 
-    Phone.Audit(nil, "config", string.format("%s: %s -> %s", def.id, tostring(previous), tostring(value)))
     hook.Run("DuckIFruitSettingChanged", def.id, previous, value, nil)
+    Phone.Audit(nil, "config", string.format("%s: %s -> %s", def.id, tostring(previous), tostring(value)))
 end
 
 local function createConVar(def)
@@ -108,8 +108,8 @@ function Phone.SetSetting(id, raw, actor)
     known[id] = readConVar(def, convars[id])
 
     if old ~= value then
-        Phone.Audit(actor, "config", string.format("%s: %s -> %s", id, tostring(old), tostring(value)))
         hook.Run("DuckIFruitSettingChanged", id, old, value, actor)
+        Phone.Audit(actor, "config", string.format("%s: %s -> %s", id, tostring(old), tostring(value)))
     end
 
     return true
