@@ -6,19 +6,8 @@ local CONVAR_FLAGS = bit.bor(FCVAR_ARCHIVE, FCVAR_PROTECTED)
 ---@type table<string, ConVar>
 local convars = {}
 
-local function createConVar(def)
-    if convars[def.id] then return end
-
-    local name = Settings.ConVarName(def.id)
-
-    convars[def.id] = CreateConVar(name, Settings.ToString(def, def.default), CONVAR_FLAGS, def.summary)
-end
-
-Settings.OnRegister = createConVar
-
-for _, def in pairs(Settings.Definitions) do
-    createConVar(def)
-end
+---@type table<string, any>
+local known = {}
 
 local function readConVar(def, convar)
     if def.type == "bool" then return convar:GetBool() end
@@ -32,6 +21,35 @@ local function readConVar(def, convar)
     end
 
     return convar:GetString()
+end
+
+local function announceConsoleChange(def)
+    local value = readConVar(def, convars[def.id])
+    local previous = known[def.id]
+
+    if value == previous then return end
+
+    known[def.id] = value
+
+    Phone.Audit(nil, "config", string.format("%s: %s -> %s", def.id, tostring(previous), tostring(value)))
+    hook.Run("DuckIFruitSettingChanged", def.id, previous, value, nil)
+end
+
+local function createConVar(def)
+    if convars[def.id] then return end
+
+    local name = Settings.ConVarName(def.id)
+
+    convars[def.id] = CreateConVar(name, Settings.ToString(def, def.default), CONVAR_FLAGS, def.summary)
+    known[def.id] = readConVar(def, convars[def.id])
+
+    cvars.AddChangeCallback(name, function() announceConsoleChange(def) end, "DuckIFruit.Setting." .. def.id)
+end
+
+Settings.OnRegister = createConVar
+
+for _, def in pairs(Settings.Definitions) do
+    createConVar(def)
 end
 
 ---@param id string
@@ -85,7 +103,9 @@ function Phone.SetSetting(id, raw, actor)
 
     local old = Phone.GetSetting(id)
 
+    known[id] = value
     convars[id]:SetString(Settings.ToString(def, value))
+    known[id] = readConVar(def, convars[id])
 
     if old ~= value then
         Phone.Audit(actor, "config", string.format("%s: %s -> %s", id, tostring(old), tostring(value)))

@@ -232,6 +232,15 @@ concommand.Add("ifruit_flatinfo", function()
     local box = layout()
 
     Phone:Print(string.format(
+        "2D choice: server forces 2D=%s, your ifruit_flat=%s, your ifruit_ignoreforce=%s, model unsupported=%s, result=%s",
+        tostring(GetGlobalBool("IFruitForce2D", false)),
+        tostring(GetConVar("ifruit_flat"):GetBool()),
+        tostring(GetConVar("ifruit_ignoreforce"):GetBool()),
+        tostring(modelUnsupported(LocalPlayer())),
+        tostring(Phone.ResolveFlatMode(LocalPlayer()))
+    ))
+
+    Phone:Print(string.format(
         "2D phone: active=%s progress=%.2f screen=%dx%d scale=%.3f pivot=%.0f,%.0f left edge=%.0f",
         tostring(Phone.FlatActive), progress, ScrW(), ScrH(), box.scale, box.pivotX, box.pivotY, box.leftEdge
     ))
