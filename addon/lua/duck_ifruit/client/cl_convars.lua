@@ -14,6 +14,7 @@ local definitions = {
     { "ifruit_silent", "0", "Silent: no ring and no notification sound (0 or 1)" },
     { "ifruit_airplane", "0", "Airplane mode: no calls and no WhatUp messages (0 or 1)" },
     { "ifruit_readreceipts", "1", "Tell people when you read their WhatUp messages and when you are typing (0 or 1)" },
+    { "ifruit_buckalerts", "1", "Show a pop-up and a notification when your BuckMe balance changes (0 or 1)" },
     { "ifruit_lockwallpaper", "0", "Lock screen wallpaper (0 same as home, 1 to 3 built in, 4 gallery photo)" },
     { "ifruit_lockphoto", "", "Gallery photo used on the lock screen" },
     { "ifruit_ringtone", "1", "Ringtone (number in the Settings list)" },

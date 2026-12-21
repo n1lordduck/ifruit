@@ -512,7 +512,9 @@ local function recordChange(value)
 
         if #history > HISTORY_MAX then history[#history] = nil end
 
-        Phone.PushNotification("buckme", "BuckMe", signed(delta), true)
+        if GetConVar("ifruit_buckalerts"):GetBool() then
+            Phone.PushNotification("buckme", "BuckMe", signed(delta), true)
+        end
     end
 
     lastValue = value
@@ -616,6 +618,7 @@ local items = {
     { label = "shade.dnd", kind = "toggle", cvar = "ifruit_dnd" },
     { label = "shade.silent", kind = "toggle", cvar = "ifruit_silent" },
     { label = "settings.readReceipts", kind = "toggle", cvar = "ifruit_readreceipts" },
+    { label = "settings.buckAlerts", kind = "toggle", cvar = "ifruit_buckalerts" },
     { header = "settings.sectionSecurity" },
     { label = "settings.lockMode", kind = "lockmode" },
     { label = "settings.lockGrace", kind = "slider", cvar = "ifruit_lockgrace", min = 0, max = 120, step = 5, digits = 0, zeroText = "settings.lockAlways" },

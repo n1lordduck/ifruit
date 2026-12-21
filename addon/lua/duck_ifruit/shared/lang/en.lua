@@ -225,6 +225,7 @@ DuckIFruit.Lang.Add("en", {
     ["recents.empty"] = "No calls yet",
     ["recents.missed"] = "Missed",
     ["recents.declined"] = "Declined",
+    ["settings.buckAlerts"] = "BuckMe balance alerts",
     ["recents.outgoing"] = "Outgoing",
     ["recents.incoming"] = "Incoming",
     ["recents.armClear"] = "Press C again to clear the call history",

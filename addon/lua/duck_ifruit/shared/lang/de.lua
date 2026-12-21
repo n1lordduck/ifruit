@@ -225,6 +225,7 @@ DuckIFruit.Lang.Add("de", {
     ["recents.empty"] = "Noch keine Anrufe",
     ["recents.missed"] = "Verpasst",
     ["recents.declined"] = "Abgelehnt",
+    ["settings.buckAlerts"] = "BuckMe-Kontostandmeldungen",
     ["recents.outgoing"] = "Ausgehend",
     ["recents.incoming"] = "Eingehend",
     ["recents.armClear"] = "C erneut drücken, um die Anrufliste zu leeren",

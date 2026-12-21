@@ -225,6 +225,7 @@ DuckIFruit.Lang.Add("ru", {
     ["recents.empty"] = "Звонков пока нет",
     ["recents.missed"] = "Пропущенный",
     ["recents.declined"] = "Отклонён",
+    ["settings.buckAlerts"] = "Уведомления о балансе BuckMe",
     ["recents.outgoing"] = "Исходящий",
     ["recents.incoming"] = "Входящий",
     ["recents.armClear"] = "Нажмите C ещё раз, чтобы очистить историю",
